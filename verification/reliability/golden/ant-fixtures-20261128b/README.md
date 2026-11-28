@@ -70,7 +70,19 @@ python scripts/asic/reliability.py check --selftest 폴더/selftest.json --out �
 
 ## 칩 대조 (같은 GDS, 고친 코드)
 
-`../ant-fixtures-20261128/README.md`의 칩 4건(코어, SOP28 칩, v2 칩 두 판)에 고친 코드를 다시 돌렸다. CHIP_RESULTS
+`../ant-fixtures-20261128/README.md`의 칩 4건과 17-pad 핀맵 칩 2건에 고친 코드를 다시 돌렸다. 칩 5건 모두 0건이고, 12개 검사마다 게이트 있는 넷 수와 가장 큰 식 값이 고치기 전 코드와 같다.
+
+| GDS | sha256 | Calibre ANT | KLayout(고친 코드) | 고치기 전과 같은 값 |
+| --- | --- | --- | --- | --- |
+| 17-pad 코어 `v_ternary8_top` | `fde9f6f9c6d7609247f595d57c7986976f6241c8a0f10af5f447aed8ffbd40bd` | 0건(`../chip-openflow17-20261128/`) | 0건 | 같음 |
+| 17-pad SOP28 칩 `ternary8_sop28` | `181d5a48…` | 0건(같은 폴더) | 0건 | 같음 |
+| 28-pad 코어 `v_ternary8_top` | `fa6ab910…` | 0건 | 0건 | 같음(첫 README 표와 같음) |
+| 28-pad SOP28 칩 `ternary8_sop28` | `967bcad6…` | 0건 | 0건 | 같음(첫 README 표와 같음) |
+| v2 칩(seal ring 없는 판·있는 판) | `521a5010…`·`be472028…` | 0건 | 0건 | 같음(첫 README 표와 같음) |
+
+17-pad 판의 검사별 최댓값(한계와 비교): ANT_02_1 코어 1.33 / 칩 2.37, ANT_02_2 53.62 / 53.62, ANT_02_3 196.12 / 0, ANT_05_1 0.14 / 0.41, ANT_05_2 0.32 / 0.32. 칩에는 맞닿음 입력 오류가 없다.
+
+실행 시간은 늘었다(WSL, 단독): 코어 6~7초 → 15~17초, 17-pad 칩 30초 → 121초. 넷 추출을 core·연결 층으로 하기 때문이다.
 
 ## 만든 방법
 

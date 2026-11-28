@@ -163,12 +163,12 @@
       "open_source": "KLayout 0.28.16 antenna 검사 12개(scripts/asic/drc_antenna.py, deck 식을 넷마다 그대로 계산)",
       "commercial": "Calibre v2023.4_17.10, 키트 ANT deck 무수정(sha256 80dc257e…94b5)",
       "verdict": "match",
-      "scope": "키트 ANT deck 12개 검사, fixture 102개 + 칩 3건(오픈소스 흐름 코어·SOP28 칩, v2 칩)",
-      "note": "fixture 102개 모두 대상 검사 발동 여부 일치(Calibre 위반 45·위반 없음 57, 제외 0). ANT_06 등호 경계 2개(Calibre 위반)도 deck 식을 같은 순서의 배정밀도로 계산해 일치. 칩: 17-pad 핀맵의 코어 v_ternary8_top(fde9f6f9…)·SOP28 ternary8_sop28(181d5a48…)·v2 칩(seal ring 없는 판·있는 판) 모두 KLayout 0 ↔ Calibre ANT 0(같은 GDS sha256). 이력: 28-pad 칩·그 코어도 KLayout 0 ↔ Calibre ANT 0",
-      "pr_check": "reliability-table이 PR마다 ANT fixture 102개를 KLayout으로 다시 판정해 golden과 비교(reliability.py check). asic-gate가 흐름의 코어·칩 GDS에서 antenna 0건을 확인(asic-antenna·asic-chip-antenna, 미확인 허용 없음)",
-      "evidence": ["golden/ant-fixtures-20261128/golden.json", "golden/ant-fixtures-20261128/README.md", "golden/chip-openflow17-20261128/summary.json", "golden/chip-openflow-20261128/summary.json", "golden/chip-v2-20261128/summary.json"],
+      "scope": "키트 ANT deck 12개 검사, fixture 125개(첫 묶음 102개 + 해석 확인 C10 23개) + 칩 3건(오픈소스 흐름 코어·SOP28 칩, v2 칩)",
+      "note": "fixture 102개 모두 대상 검사 발동 여부 일치(Calibre 위반 45·위반 없음 57, 제외 0). ANT_06 등호 경계 2개(Calibre 위반)도 deck 식을 같은 순서의 배정밀도로 계산해 일치. 칩: 17-pad 핀맵의 코어 v_ternary8_top(fde9f6f9…)·SOP28 ternary8_sop28(181d5a48…)·v2 칩(seal ring 없는 판·있는 판) 모두 KLayout 0 ↔ Calibre ANT 0(같은 GDS sha256). 이력: 28-pad 칩·그 코어도 KLayout 0 ↔ Calibre ANT 0. 2026-11-29 C10 23개: 처음 18개 일치, 0116(같은 층 꼭짓점 맞닿음)은 KLayout이 놓쳤고 0109·0111·0112·0114(맞닿기만 한 연결)는 KLayout 입력 오류였음. 넷을 Calibre 연결 의미(같은 층 꼭짓점은 따로, CONNECT … BY는 넓이 있는 겹침만, BY 없는 CONNECT는 변 맞닿음도 이음)로 다시 만든 뒤 22개 일치, 0129(dbu 0.0005)는 양쪽 거부. 0114는 Calibre 판정으로 정의를 고침. 칩 5건(17-pad·28-pad·v2)도 고친 코드로 0건, 검사별 최댓값이 고치기 전과 같음",
+      "pr_check": "reliability-table이 PR마다 ANT fixture 125개를 KLayout으로 다시 판정해 golden과 비교(reliability.py check). asic-gate가 흐름의 코어·칩 GDS에서 antenna 0건을 확인(asic-antenna·asic-chip-antenna, 미확인 허용 없음)",
+      "evidence": ["golden/ant-fixtures-20261128/golden.json", "golden/ant-fixtures-20261128/README.md", "golden/ant-fixtures-20261128b/golden.json", "golden/ant-fixtures-20261128b/README.md", "golden/chip-openflow17-20261128/summary.json", "golden/chip-openflow-20261128/summary.json", "golden/chip-v2-20261128/summary.json"],
       "unverified": [],
-      "updated": "2026-11-28"
+      "updated": "2026-11-29"
     }
   ]
 }

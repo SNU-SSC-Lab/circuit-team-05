@@ -166,7 +166,7 @@ verification/reliability/
 | `synth` | 합성 | 일치(Genus는 기준점 1건) | RTL `ac5d641`의 Genus netlist ↔ RTL 109/109, Yosys netlist ↔ RTL 72/72 짝 형식 증명 + 포트·클록 구조 검사 + 리셋 뒤 출발 조건. Conformal LEC도 Equivalent(Genus·CI Yosys 0.33. 0.68은 net 이름 매핑 필요) | `asic-gate`가 CI가 만든 Yosys netlist를 그 PR의 RTL과 대조(`asic-synth-equiv`). Genus는 기준점에서만(저장소 밖) |
 | `pnr-sta` | P&R·STA | 일치(STA 계산만) | 같은 입력에서 OpenSTA ↔ Tempus 끝점 72개 slack 차 setup 최대 0.253 ns, hold 최대 0.353 ns. 흐름의 `estimated.spef`는 RC 0. 흐름의 SDC를 Tempus가 그대로 읽고 같은 제약·slack을 낸다(`sdc-tempus-20261128`). Innovus 배치와는 비교하지 않는다(아래 3절) | 없음. 흐름 STA는 배선 RC 0(`wire-rc-zero`), `asic-chip-timing`은 미검증 허용 |
 | `pex` | PEX | 근거 없음 | Calibre xRC 기준 자료 확보, OpenRCX 보정·대조 전 | 미검증 `pex`, `wire-rc-zero` |
-| `antenna` | antenna | 일치 | KLayout antenna 검사 12개(SPEC 0020)가 Calibre ANT fixture 102개와 모두 일치, 칩 3건(GDS 4개) KLayout 0 ↔ Calibre 0 | `reliability-table`: ANT fixture를 다시 판정해 golden과 대조. `asic-gate`: 코어·칩 antenna 0건(`asic-antenna`·`asic-chip-antenna`, 미확인 허용 없음) |
+| `antenna` | antenna | 일치 | KLayout antenna 검사 12개(SPEC 0020)가 Calibre ANT fixture 125개(C10 23개 포함, 제외 1)와 모두 일치, 칩 3건(GDS 4개) KLayout 0 ↔ Calibre 0 | `reliability-table`: ANT fixture를 다시 판정해 golden과 대조. `asic-gate`: 코어·칩 antenna 0건(`asic-antenna`·`asic-chip-antenna`, 미확인 허용 없음) |
 
 DRC 규칙 판정 칸의 기준은 Calibre `v2023.4_17.10`, 키트 DRC deck sha256 `6c01207311236d148dc183576fa8f5156e1a21d40a19609322c810fa919c4f0f`(`scripts/asic/drc_catalog.py`의 `SOURCE_SHA`와 같은 파일)이다. Calibre가 거부한 2개는 `0169-OFFGRID_MET1-finer-dbu`, `0170-OFFGRID_MET1-incompatible-dbu`이며, 원인은 규칙 파일 정밀도(1000)와 fixture 데이터베이스 정밀도가 다르다는 Calibre 오류다. 이 2개는 불일치나 근거 없음으로 세지 않고 사유가 붙은 제외로 보여 준다.
 
