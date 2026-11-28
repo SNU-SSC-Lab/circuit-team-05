@@ -63,7 +63,9 @@ python scripts/asic/reliability.py check --selftest 폴더/selftest.json --out �
 
 ## 변형본·칩 대조
 
-- 변형본 golden 두 개(`../drc-mutations-20261128/`, `../drc-mutations-20261128b/`)에도 이 21개 규칙의 Calibre 결과가 들어 있다(deck 전체 실행). `check-mutations --kit`의 대조 결과는 SPEC 0021과 대응표 `drc-mutations` 행에 있다.
-- 칩 GDS 대조 결과도 SPEC 0021 묶음 3 절에 있다.
+- 변형본 golden 두 개(`../drc-mutations-20261128/`, `../drc-mutations-20261128b/`)에도 이 21개 규칙의 Calibre 결과가 들어 있다(deck 전체 실행). `check-mutations`에서 134개 규칙 모두 한쪽만 위반 0이다(수는 SPEC 0021 묶음 3 절과 대응표 `drc-mutations` 행).
+- 변형본에서 Calibre가 이 21개 규칙을 낸 것은 1차 267회, 2차 938회다(KLayout도 모두 냄). `2.ACT.W2`·`7.CONT.S6`·`7.CONT.S7`·`7.CONT.S8`은 두 golden에서 한 번도 발동하지 않았다. 이 4개 규칙의 실제 형상 근거는 "둘 다 위반 없음"뿐이고, 위반 쪽 근거는 fixture뿐이다.
+- 1차 변형본 `0525-POB4-v3`(GPIO POB4 셀의 ACT를 0.2 µm 키움)에서 Calibre는 `3.PL1.W2`를 4건 냈다. 한쪽 poly 변만 닿는 게이트 끝이다. 이 결과로 `INT A <= 100 REGION`의 영역을 두 변이 서로 투영되는 부분만으로 정했다.
+- 칩 GDS 네 개(`../chip-openflow-20261128/`, `../chip-v2-20261128/`와 같은 sha256)에서 KLayout 구현 규칙 134개는 모두 0건이다. 같은 GDS의 Calibre DRC는 0·0·0건, v2 seal ring 판만 1건(`1.PWL.bad1`, 아직 KLayout에 없음)이다.
 
 서버 이름·주소·계정·경로는 넣지 않는다(SPEC 0019).
