@@ -152,7 +152,8 @@ class ReduceTests(unittest.TestCase):
             'bulk': NOR_CDL.replace('MM2 Y B VSS VSS', 'MM2 Y B VSS net05'),
             'third device': NOR_CDL.replace('MM2 Y B VSS', 'MM2 net05 B VSS'),
             'subcircuit pin': NOR_CDL.replace('.ENDS NOR2X1', 'X1 net05 Y BUF\n.ENDS NOR2X1'),
-            'other device': NOR_CDL.replace('.ENDS NOR2X1', 'C1 net05 VSS 1f\n.ENDS NOR2X1'),
+            # Other element letters (C, Q ...) now stop with an error (SPEC 0024); a diode still pins the net.
+            'other device': NOR_CDL.replace('.ENDS NOR2X1', 'D1 net05 VSS ndiode W=1u L=1u\n.ENDS NOR2X1'),
             'mixed model': NOR_CDL.replace('MM0 Y B net05 VDD pmos4', 'MM0 Y B net05 VDD nmos4'),
             'mixed bulk': NOR_CDL.replace('MM0 Y B net05 VDD pmos4', 'MM0 Y B net05 VSS pmos4'),
             'repeated gate': NOR_CDL.replace('MM0 Y B net05', 'MM0 Y A net05'),
@@ -179,7 +180,8 @@ class ReduceTests(unittest.TestCase):
         text = ('.SUBCKT N3 A B C Y VDD VSS\nM1 Y A n1 VSS nmos4 W=6u L=0.5u\n'
                 'M2 n1 B n2 VSS nmos4 W=6u L=0.5u\nM3 n2 C VSS VSS nmos4 W=6u L=0.5u\n.ENDS\n')
         reduced, summary = reduce_text(text)
-        self.assertEqual(summary['N3'], {'mos_in': 3, 'mos_after_parallel': 3, 'chains': 1, 'chain_groups': 1})
+        self.assertEqual(summary['N3'], {'mos_in': 3, 'mos_after_parallel': 3, 'chains': 1, 'chain_groups': 1,
+                                         'passive_in': 0, 'passive_after_parallel': 0})
         self.assertEqual(len([line for line in device_lines(reduced) if 'chain_gate' in line]), 3)
 
     def test_split_gates_merge_only_identical_chains(self):

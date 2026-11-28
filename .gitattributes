@@ -9,3 +9,4 @@
 *.vlt text eol=lf
 *.yml text eol=lf
 *.yaml text eol=lf
+*.cdl text eol=lf
