@@ -30,4 +30,6 @@
 
 - [0021 DRC 미이식 규칙 묶음 1](0021-drc-port-batch1.md): 금속·via·PAD 17개 규칙을 KLayout으로 옮겨 fixture 228개·변형본 두 golden에서 Calibre와 일치, verified DRC 113개
 
+- [0023 DRC 미이식 규칙 묶음 4](0023-drc-port-batch4.md): SKEW와 POLY2 저항 10개 규칙을 KLayout으로 옮겨 fixture 49개·변형본 두 golden에서 Calibre와 일치(verified DRC 124개), deck 전역 플래그 NONSIMPLE·ACUTE·OFFGRID는 입력 오류
+
 index.json은 검사 대상 파일과 확인한 규약의 버전을 기록한다. SHA256은 파일 내용으로 계산한 식별값이다. 사람이 읽는 설명은 각 SPEC의 RFC 확인 항목에 둔다.

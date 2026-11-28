@@ -2,7 +2,7 @@
 
 2026-11-24 · SPEC 0018 · PR #10 위의 후속 작업
 
-**Calibre 원본의 활성 검사 209개와 비활성 7개를 목록화했다. 이 중 96개를 KLayout 기하 검사로 옮겨 정상·위반 등 427개 도형 시험을 통과했다. 나머지 113개와 원본 도구 교차 대조는 미완료다.** (2026-11-28 갱신: 둘러싸기 경계 24개를 더해 451개가 되었고, Calibre로 같은 fixture를 실행해 96개 규칙 모두 판정이 같다. 451개 중 449개 일치, 2개는 Calibre 입력 거부로 제외. 근거는 `verification/reliability/table.md`, 규칙 상태는 SPEC 0019 3절.) (2026-11-28 갱신 2: SPEC 0021 묶음 1에서 금속·via·PAD 17개 규칙을 더 옮겼다. 이미 받아 둔 Calibre fixture 228개와 변형본 두 golden에서 모두 Calibre와 같아 verified 규칙은 113개, 미이식은 96개다. DRC fixture는 679개이며 677개 일치, 2개 제외.) 이 수치는 구현 항목 수이며 공정 검증률이나 제작 준비율이 아니다.
+**Calibre 원본의 활성 검사 209개와 비활성 7개를 목록화했다. 이 중 96개를 KLayout 기하 검사로 옮겨 정상·위반 등 427개 도형 시험을 통과했다. 나머지 113개와 원본 도구 교차 대조는 미완료다.** (2026-11-28 갱신: 둘러싸기 경계 24개를 더해 451개가 되었고, Calibre로 같은 fixture를 실행해 96개 규칙 모두 판정이 같다. 451개 중 449개 일치, 2개는 Calibre 입력 거부로 제외. 근거는 `verification/reliability/table.md`, 규칙 상태는 SPEC 0019 3절.) (2026-11-28 갱신 2: SPEC 0021 묶음 1에서 금속·via·PAD 17개 규칙을 더 옮겼다. 이미 받아 둔 Calibre fixture 228개와 변형본 두 golden에서 모두 Calibre와 같아 verified 규칙은 113개, 미이식은 96개다. DRC fixture는 679개이며 677개 일치, 2개 제외.) (2026-11-28 갱신 3: SPEC 0023 묶음 4에서 SKEW와 POLY2 저항 10개 규칙을 더 옮겼다. fixture 49개와 변형본 두 golden에서 모두 Calibre와 같아 verified 규칙은 124개, 미이식은 85개다. DRC fixture는 728개이며 726개 일치, 2개 제외.) 이 수치는 구현 항목 수이며 공정 검증률이나 제작 준비율이 아니다.
 
 전체 번호·원본 줄·본문 해시·이전 검사·추가 구현·부족한 조건은 [전체 대조표](nspl-drc-rule-matrix.md)와 [기계 판독 목록](../../verification/asic/drc-rules.json)에 있다. 담당자에게 전달할 글은 [별도 요청문](pdk-support-request.md)에 정리했다. 발송하지 않았다.
 
@@ -17,11 +17,11 @@
 
 원본 위치·SHA-256은 목록 JSON의 `sources`에 있다. Calibre 원본은 `6c012073...19c4f0f`, Assura 원본은 `09ce215f...581109`다. 검사는 전체 해시를 비교하며 위 줄임 표기를 입력으로 사용하지 않는다. 원본 PDK는 수정하거나 Git에 복사하지 않는다.
 
-숫자 규칙 외에 OFFGRID 42개와 SKEW도 209개에 포함된다. 전역 `FLAG NONSIMPLE/OFFGRID/ACUTE/SKEW`는 별도 미이식 항목이다. Calibre의 별도 ANT deck 전체를 이식한 작업도 아니다. (2026-11-28 갱신: 별도 ANT deck의 12개 검사는 SPEC 0020에서 `scripts/asic/drc_antenna.py`로 옮겼다. fixture 102개의 판정이 Calibre와 같다. 대조표 끝의 "키트 ANT deck" 절에 검사별 줄 번호가 있다.)
+숫자 규칙 외에 OFFGRID 42개와 SKEW도 209개에 포함된다. 전역 `FLAG NONSIMPLE/OFFGRID/ACUTE/SKEW`는 별도 미이식 항목이다(2026-11-28 갱신 3: SPEC 0023에서 입력 검사로 옮겼다. 자기 교차 다각형·예각·`OFFGRID_*` 규칙이 잡지 않는 grid 밖 꼭짓점은 입력 오류로 판정하지 않고, `FLAG SKEW`는 SKEW 규칙으로 대신한다. 규칙 없는 층의 OFFGRID만 Calibre 대조가 없다). Calibre의 별도 ANT deck 전체를 이식한 작업도 아니다. (2026-11-28 갱신: 별도 ANT deck의 12개 검사는 SPEC 0020에서 `scripts/asic/drc_antenna.py`로 옮겼다. fixture 102개의 판정이 Calibre와 같다. 대조표 끝의 "키트 ANT deck" 절에 검사별 줄 번호가 있다.)
 
 ## 실제로 늘린 검사와 시험
 
-96개에는 grid, well·active·poly·implant·금속 폭, 일부 간격·enclosure, contact/via 치수, 겹침·배치 누락 조건이 포함된다. 복잡한 원본 식을 bbox로 대신 계산하지 않는다. 전위가 같은 well/다른 well, `WITH WIDTH`의 넓은 금속 구분, finger 합계·guard ring·BJT·diode의 복잡한 조건은 미구현으로 남겼다. (2026-11-28 갱신 2: `WITH WIDTH`의 넓은 금속 구분은 SPEC 0021에서 옮겼다. 넓은 부분은 다각형 전체가 아니라 열림(반 폭만큼 줄였다 키움)으로 구한 부분이고, 폭 10.00 µm는 넓은 쪽이다. 넓은 금속과 같은 층 금속의 간격(`*.S2`)은 KLayout 기본 차폐를 끄고 잰다. 둘 다 Calibre fixture로 정했다.)
+96개에는 grid, well·active·poly·implant·금속 폭, 일부 간격·enclosure, contact/via 치수, 겹침·배치 누락 조건이 포함된다. 복잡한 원본 식을 bbox로 대신 계산하지 않는다. 전위가 같은 well/다른 well, `WITH WIDTH`의 넓은 금속 구분, finger 합계·guard ring·BJT·diode의 복잡한 조건은 미구현으로 남겼다. (2026-11-28 갱신 2: `WITH WIDTH`의 넓은 금속 구분은 SPEC 0021에서 옮겼다. 넓은 부분은 다각형 전체가 아니라 열림(반 폭만큼 줄였다 키움)으로 구한 부분이고, 폭 10.00 µm는 넓은 쪽이다. 넓은 금속과 같은 층 금속의 간격(`*.S2`)은 KLayout 기본 차폐를 끄고 잰다. 둘 다 Calibre fixture로 정했다.) (2026-11-28 갱신 3: POLY2 저항 규칙은 SPEC 0023에서 deck 유도층 `PPRES`·`POLY2_RES`·`PRES_DEF`·`PHRES_DEF` 그대로 옮겼다. 저항 길이(`14.PL2PR.L`)는 LVSD와 겹친 PPRES 끝 변 사이의 INT로 잰다.)
 
 도형(지금 451개)은 PDK 숫자를 별도로 지정한 시험 정의(`scripts/asic/drc_cases.py`)에서 만든다. 검사 코드의 값을 가져와 기대값을 만들지 않는다. 모든 구현 규칙에는 정상·위반이 있으며 다음 조건도 포함한다.
 
@@ -57,7 +57,7 @@
 | 코어 | 96개 | 0개 | 4.633초 |
 | 제안 SOP28 | 96개 | 0개 | 13.595초 |
 
-(2026-11-28 갱신 2: 같은 두 GDS와 v2 칩 두 판에 구현 규칙 113개를 실행해 모두 0건이었다. 같은 GDS의 Calibre DRC는 0건이고, v2 seal ring 판만 아직 옮기지 않은 `1.PWL.bad1` 1건이다. 기록은 `verification/reliability/golden/drc-fixtures-20261128c/README.md`.)
+(2026-11-28 갱신 2: 같은 두 GDS와 v2 칩 두 판에 구현 규칙 113개를 실행해 모두 0건이었다. 같은 GDS의 Calibre DRC는 0건이고, v2 seal ring 판만 아직 옮기지 않은 `1.PWL.bad1` 1건이다. 기록은 `verification/reliability/golden/drc-fixtures-20261128c/README.md`.) (2026-11-28 갱신 3: SKEW·POLY2 저항 11개를 더한 124개로 네 GDS를 다시 실행해도 모두 0건이고 전역 입력 플래그도 없다. SOP28 칩과 v2 칩 두 판의 GPIO 저항 7개가 PPRES로 잡힌다. 기록은 `verification/reliability/golden/drc-fixtures-20261128e/README.md`.)
 
 두 GDS 모두 원본 NODRC 면적과 실제 제외 면적은 0이었다. 오류 0건이어도 상태는 `incomplete`, `qualified_process_drc`는 false다. 아직 없는 113개 검사, 전역 입력 플래그, 원본 도구와의 대조를 통과한 결과가 아니다. 원본 NODRC 영역과 층별 제외 면적도 보고서에 기록한다.
 

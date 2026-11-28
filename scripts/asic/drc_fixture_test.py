@@ -49,8 +49,14 @@ def main():
         record['gds'] = path.name
         record['case_sha256'] = reliability.case_sha256(case)
         try:
-            run = antenna_check if case['rule'] in ANTENNA else check
-            result = run(saved, saved.cell('fixture'), [case['rule']])
+            if case['rule'] in ANTENNA:
+                result = antenna_check(saved, saved.cell('fixture'), [case['rule']])
+            else:
+                # Global input flags are reported, not raised: Calibre warns on ACUTE and still judges the
+                # rule (SKEW fixtures 0218/0220/0221). drc.py and drc_audit.py raise (SPEC 0023).
+                result = check(saved, saved.cell('fixture'), [case['rule']], flags='report')
+                record['input_flags'] = {flag: value['count'] for flag, value in result['input_flags'].items()
+                                         if value['count']}
             value = result['rules'][case['rule']]
             record.update(value)
             passed = (value['errors'] > 0) == case['fail'] and not case['raises']
