@@ -227,7 +227,7 @@ deck 식을 유도층(`drc_geometry.py`)과 규칙 표(`drc_ports.py`)로 옮겼
 2. 변형본 두 golden(`check-mutations --kit`)에서 verified DRC 규칙 145개 모두 불일치 0.
 3. 칩 GDS(v2 두 판, 28-pad 코어·칩, 17-pad 코어·칩)에서 KLayout 145개 규칙 0건(Calibre는 v2 seal ring 판만 미이식 `1.PWL.bad1` 1건).
 4. `check-pending` 통과(336 정의 + 521 moved = 857, 정의 중 2개는 Calibre 거부 제외).
-5. 기준점 PR이라 `baseline-guard`가 실패한다(도재겸 우회 머지).
+5. 기준점 PR이라 `baseline-guard`가 실패한다(SPEC 0019의 기준점 PR 우회 머지 대상).
 
 ### 실행 결과 (묶음 3, 2026-11-28~29, 로컬, KLayout 0.28.16)
 
