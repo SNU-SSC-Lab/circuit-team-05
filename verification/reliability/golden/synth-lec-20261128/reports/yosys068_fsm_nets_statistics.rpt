@@ -1,0 +1,19 @@
+Mapping and compare statistics
+================================================================================
+                     Compare Result       Golden            Revised
+--------------------------------------------------------------------------------
+Root module name                          v_ternary8_top    v_ternary8_top    
+
+Primary inputs                                 7                  7
+   Mapped                                      7                  7
+
+Primary outputs                                6                  6
+   Mapped                                      6                  6
+      Equivalent                  6
+
+State key points                              69                 66
+   Mapped                                     66                 66
+      Equivalent                 66
+   Unmapped                                    3                  0
+      Unreachable                              3                  0
+================================================================================

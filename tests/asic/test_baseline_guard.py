@@ -278,12 +278,12 @@ class SnapshotTests(unittest.TestCase):
     def test_working_tree_snapshot(self):
         head = baseline_guard.snapshot(ROOT, run_fixtures=True)
         verified = [r for r, s in head['rules'].items() if s == 'verified']
-        self.assertEqual(len(verified), 113+12)  # DRC deck rules + ANT deck RULECHECKs
-        self.assertEqual(len(head['fixtures']), 451+102+228)
+        self.assertEqual(len(verified), 124+12)  # DRC deck rules + ANT deck RULECHECKs
+        self.assertEqual(len(head['fixtures']), 451+102+228+49)
         self.assertEqual(set(head['fixture_rules'].values()), set(verified))
-        # the mutation golden has no fixtures; the pending golden (857) does. Its 102 ANT entries and 228 batch-1
-        # entries are the same case_sha256 as golden/ant-fixtures-20261128 and golden/drc-fixtures-20261128c
-        # (moved, not edited), so they count once.
+        # the mutation golden has no fixtures; the pending golden (857) does. Its 102 ANT entries, 228 batch-1
+        # and 49 batch-4 entries are the same case_sha256 as golden/ant-fixtures-20261128, drc-fixtures-20261128c
+        # and drc-fixtures-20261128e (moved, not edited), so they count once.
         self.assertEqual(len(head['golden_fixtures']), 451+857)
         self.assertIn('verification/reliability/golden/drc-fixtures-20261128b/golden.json', head['golden'])
         self.assertIn('verification/reliability/golden/drc-mutations-20261128/golden.json', head['golden'])
@@ -304,7 +304,7 @@ class SnapshotTests(unittest.TestCase):
     def test_snapshot_at_reads_git(self):
         at = baseline_guard.snapshot_at('HEAD', ROOT, run_fixtures=True)
         self.assertEqual(at['rules'], baseline_guard.snapshot(ROOT)['rules'])
-        self.assertEqual(len(at['fixtures']), 451+102+228)
+        self.assertEqual(len(at['fixtures']), 451+102+228+49)
         self.assertIsNone(baseline_guard.snapshot_at('HEAD', ROOT)['fixtures'])  # data only by default
         with self.assertRaises(ValueError):
             baseline_guard.snapshot_at('no-such-ref-0019', ROOT)
@@ -667,7 +667,9 @@ class NormaliseTests(unittest.TestCase):
         with mock.patch.object(drc_cases_pending.drc_cases_pending_c1a, 'cases',
                                lambda: [dict(case, shapes=Lying(case['shapes'])) for case in real()]):
             records = drc_cases_pending.records()
-        lying = [dict(case, shapes=Lying(case['shapes'])) for case in real()]
+        # records() leaves out the C1a fixtures of moved rules (SKEW, SPEC 0023)
+        lying = [dict(case, shapes=Lying(case['shapes'])) for case in real()
+                 if case['rule'] not in drc_cases_pending.MOVED_RULES]
         got = [r for r in records if r['group'] == 'C1a']
         self.assertTrue(all(type(r['case']['shapes']) is list for r in got))
         # Whatever json saw is what the record holds and what was hashed: hash and GDS builder agree.

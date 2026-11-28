@@ -1,0 +1,32 @@
+4,5c4,5
+< set log file $env(L1_OUT)/lec.log -replace
+< read library -liberty -both $env(L1_IN)/NSPL_0p5um_Digital_CMOS_2P3M_5V_V1p1_12T_std_tt.lib
+---
+> set log file $L1_OUT/lec.log -replace
+> read library -liberty -both $L1_IN/NSPL_0p5um_Digital_CMOS_2P3M_5V_V1p1_12T_std_tt.lib
+7,11c7,11
+<   $env(L1_IN)/rtl/accumulator_reg.v $env(L1_IN)/rtl/adder12.v $env(L1_IN)/rtl/dot8_controller.v \
+<   $env(L1_IN)/rtl/illegal_flag_reg.v $env(L1_IN)/rtl/nibble_rx.v $env(L1_IN)/rtl/result_tx.v \
+<   $env(L1_IN)/rtl/ternary_decoder.v $env(L1_IN)/rtl/ternary_term.v $env(L1_IN)/rtl/v_ternary8_top.v \
+<   $env(L1_IN)/rtl/weight_shift_reg.v
+< read design -verilog -revised $env(L1_NET)
+---
+>   $L1_IN/rtl/accumulator_reg.v $L1_IN/rtl/adder12.v $L1_IN/rtl/dot8_controller.v \
+>   $L1_IN/rtl/illegal_flag_reg.v $L1_IN/rtl/nibble_rx.v $L1_IN/rtl/result_tx.v \
+>   $L1_IN/rtl/ternary_decoder.v $L1_IN/rtl/ternary_term.v $L1_IN/rtl/v_ternary8_top.v \
+>   $L1_IN/rtl/weight_shift_reg.v
+> read design -verilog -revised $L1_NET
+18,23c18,23
+< report verification -verbose > $env(L1_OUT)/verification.rpt
+< report statistics > $env(L1_OUT)/statistics.rpt
+< report mapped points -summary > $env(L1_OUT)/mapped_summary.rpt
+< report unmapped points > $env(L1_OUT)/unmapped.rpt
+< report compare data -class nonequivalent > $env(L1_OUT)/nonequivalent.rpt
+< report compare data -class abort > $env(L1_OUT)/abort.rpt
+---
+> report verification -verbose > $L1_OUT/verification.rpt
+> report statistics > $L1_OUT/statistics.rpt
+> report mapped points -summary > $L1_OUT/mapped_summary.rpt
+> report unmapped points > $L1_OUT/unmapped.rpt
+> report compare data -class nonequivalent > $L1_OUT/nonequivalent.rpt
+> report compare data -class abort > $L1_OUT/abort.rpt

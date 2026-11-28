@@ -89,11 +89,11 @@ python scripts/asic/reliability.py import-mutations --counts counts.csv --manife
 
 KLayout 구현이 없는 규칙의 fixture golden이다. 항목 형식은 DRC fixture golden과 같고, `group`(묶음)과 `deck`(DRC/ANT)이 더 있다. `reliability.py check`는 이 파일을 읽지 않고, `python scripts/asic/reliability.py check-pending`이 fixture 정의(`scripts/asic/drc_cases_pending.py`)와 1:1인지와, Calibre가 판정한 fixture에서 정의의 `fail`이 Calibre 판정과 같은지만 확인한다. fixture 정의는 생성한 파일을 그대로 옮겨 `case_sha256`이 Calibre가 읽은 GDS의 manifest 값과 같게 한다. 가설(`fail`)이 Calibre와 다르면 정의를 Calibre 판정으로 고치고, golden 항목에 Calibre가 읽은 정의의 해시를 `run_case_sha256`으로 남긴다. Calibre가 입력을 거부한 fixture는 정의를 고치지 않고 `refused`와 사유로 남긴다(사유가 붙은 제외, 첫 묶음의 0169·0170과 같음). `raises`는 우리 GDS 작성기나 KLayout이 오류를 내는 경우에만 쓴다.
 
-규칙을 KLayout으로 옮기면 그 fixture를 `scripts/asic/drc_cases.py`로 옮기고(같은 `case_sha256`), 규칙을 `drc_cases_pending.py`의 `MOVED_RULES`에 넣는다. golden 항목은 pending 파일을 고치지 않고 새 fixture golden 폴더로 그대로 복사한다(`meta.moved_from`·`moved_from_sha256`). `check-pending`은 pending golden에 남은 항목 중 다음을 모두 만족하는 것만 `moved`로 센다: 규칙이 `MOVED_RULES`에 있고, `drc-rules.json`에서 verified이며(그래서 `check`가 그 규칙의 fixture golden 항목을 모두 `drc_cases.py`와 대조하고 하나라도 사라지면 실패한다), pending 정의가 없고, fixture golden에 같은 해시·규칙·Calibre 판정이 있다. 하나라도 어긋나면 실패다. 첫 사례는 키트 ANT deck 12개 검사(102개, `golden/ant-fixtures-20261128/`, SPEC 0020), 두 번째는 DRC deck 금속·via·PAD 17개 규칙(228개, `golden/drc-fixtures-20261128c/`, SPEC 0021)이다. 옮긴 규칙은 변형본 golden 두 개(`check-mutations --kit`)에서도 Calibre와 같아야 verified로 올린다.
+규칙을 KLayout으로 옮기면 그 fixture를 `scripts/asic/drc_cases.py`로 옮기고(같은 `case_sha256`), 규칙을 `drc_cases_pending.py`의 `MOVED_RULES`에 넣는다. golden 항목은 pending 파일을 고치지 않고 새 fixture golden 폴더로 그대로 복사한다(`meta.moved_from`·`moved_from_sha256`). `check-pending`은 pending golden에 남은 항목 중 다음을 모두 만족하는 것만 `moved`로 센다: 규칙이 `MOVED_RULES`에 있고, `drc-rules.json`에서 verified이며(그래서 `check`가 그 규칙의 fixture golden 항목을 모두 `drc_cases.py`와 대조하고 하나라도 사라지면 실패한다), pending 정의가 없고, fixture golden에 같은 해시·규칙·Calibre 판정이 있다. 하나라도 어긋나면 실패다. 첫 사례는 키트 ANT deck 12개 검사(102개, `golden/ant-fixtures-20261128/`, SPEC 0020), 두 번째는 DRC deck 금속·via·PAD 17개 규칙(228개, `golden/drc-fixtures-20261128c/`, SPEC 0021), 세 번째는 SKEW·POLY2 저항 11개 규칙(49개, `golden/drc-fixtures-20261128e/`, SPEC 0023)이다. 전역 플래그 ACUTE·NONSIMPLE의 fixture는 규칙이 아니라 옮기지 않고, KLayout 입력 검사 시험이 pending 항목과 대조한다(SPEC 0023). 옮긴 규칙은 변형본 golden 두 개(`check-mutations --kit`)에서도 Calibre와 같아야 verified로 올린다.
 
 ### 합성 대조 (`golden/synth-YYYYMMDD/summary.json`)
 
-같은 RTL로 Genus netlist를 받고(서버), 로컬에서 Genus netlist와 Yosys netlist를 각각 RTL과 대조한다. 흐름 검사 `asic-synth-equiv`와 같은 스크립트다. 검사는 포트·클록 구조 검사, 다음 상태 형식 증명, 리셋 뒤 출발 조건(유계 SAT)이다. Genus netlist는 저장소에 넣지 않고 sha256만 적는다. 판정은 오픈소스 형식 검증이므로 상용 LEC(Conformal) 결과를 받으면 함께 적는다.
+같은 RTL로 Genus netlist를 받고(서버), 로컬에서 Genus netlist와 Yosys netlist를 각각 RTL과 대조한다. 흐름 검사 `asic-synth-equiv`와 같은 스크립트다. 검사는 포트·클록 구조 검사, 다음 상태 형식 증명, 리셋 뒤 출발 조건(유계 SAT)이다. Genus netlist는 저장소에 넣지 않고 sha256만 적는다. 같은 RTL·netlist를 Conformal LEC으로도 대조해 상용 판정을 따로 남긴다(`golden/synth-lec-YYYYMMDD/`, 아래).
 
 ```
 python scripts/asic/synth_equiv.py --netlist <Genus netlist> --liberty <키트 tt Liberty> --out <새 폴더> --cell-models <키트 Verilog 셀 모델>
@@ -104,17 +104,26 @@ python scripts/asic/synth_equiv.py --netlist <결과>/synth/netlist.v --liberty 
 - Yosys가 FSM을 다시 부호화하면 합성 로그(`synth.log`)의 `FSM_RECODE` 표가 필요하다. 없으면 상태 레지스터를 짝짓지 못해 실패한다.
 - 같은 팀 시험을 두 netlist에 돌린 결과(시험, 증명 아님)와 일부러 고친 netlist가 실패하는 확인을 함께 적는다. golden에는 상용 출력(Genus netlist 해시·`report_gates`)과 오픈소스 판정 기록을 나눠 적는다. 예시는 `golden/synth-20261128/`이다.
 
+### 합성 상용 판정 (`golden/synth-lec-YYYYMMDD/summary.json`)
+
+Conformal LEC으로 RTL(golden) ↔ netlist(revised)를 대조한다. 키트 Liberty를 `read library -liberty -both`로 읽고 `set flatten model -seq_constant`, `add compared points -all`, `compare`를 쓴다. 2026-11-28 실행(`golden/synth-lec-20261128/`)에서 배운 것:
+
+- 레거시 dofile은 `$env(X)`를 풀지 못한다. 셸 환경 변수는 `$X`로 쓴다.
+- Yosys netlist는 flop 인스턴스 이름이 일련번호이고 상태 레지스터를 one-hot으로 다시 부호화한다. `read fsm encoding <표> -golden`(합성 로그 `FSM_RECODE` 표를 Conformal 형식으로 옮긴 것)과 `set mapping method -nets`를 함께 쓴다. 부호표만 주면 기능 기반 매핑이 짝을 잘못 지어 Non-equivalent가 날 수 있다(0.68 netlist에서 26개).
+- 판정 조건: `report verification`의 Compare Results가 PASS, Non-eq 0, Abort 0, 미매핑은 unreachable만. golden에는 `verification.rpt`·`statistics.rpt`·`unmapped.rpt`와 dofile 변경 diff, 실패한 실행의 보고서를 함께 둔다.
+
 ## 6. 첫 사례
 
 2026-11-28 실행이 첫 기준점이다. Calibre `v2023.4_17.10`, 키트 deck 무수정으로 다음을 받았다.
 
-- DRC fixture 427개(첫 묶음 기록): 425 일치, 2개 Calibre 거부(dbu). 아래 둘러싸기 묶음과 합치면 451개 중 449개 일치, 2개 제외(금속·via·PAD 묶음 228개를 더한 지금은 679개 중 677개 일치, 2개 제외). 입력 묶음 sha256 `a125b25350f984c46dde3d9c73f172bd085508ac540eddb35b86709e18a394d8`, 생성 커밋 `303bcb6` → `golden/drc-fixtures-20261128/`
+- DRC fixture 427개(첫 묶음 기록): 425 일치, 2개 Calibre 거부(dbu). 아래 둘러싸기 묶음과 합치면 451개 중 449개 일치, 2개 제외(금속·via·PAD 묶음 228개와 SKEW·POLY2 저항 묶음 49개를 더한 지금은 728개 중 726개 일치, 2개 제외). 입력 묶음 sha256 `a125b25350f984c46dde3d9c73f172bd085508ac540eddb35b86709e18a394d8`, 생성 커밋 `303bcb6` → `golden/drc-fixtures-20261128/`
 - 둘러싸기 경계 fixture 24개(`0427`~`0450`): 24개 모두 정의의 기대값과 같음 → `golden/drc-fixtures-20261128b/`. 두 묶음을 합쳐 fixture 451개 중 449개 일치, 2개 제외(2026-11-28 첫 기준점 기록)
 - 키트 셀 변형본 695개(1차, `mutate.py`): 81개 Calibre 거부(자기 교차) → `golden/drc-mutations-20261128/`
 - 키트 셀 604개 + 코어 창 196개 변형본 800개(2차, `mutate_v2.py`): Calibre 거부 0 → `golden/drc-mutations-20261128b/`
 - 오픈소스 흐름 코어·SOP28 칩의 DRC·ANT·LVS → `golden/chip-openflow-20261128/`(28-pad 핀맵). 핀맵을 17개 사용으로 바꾼 뒤(같은 날 3차) 새 코어·칩 GDS의 DRC·ANT·코어/칩 LVS → `golden/chip-openflow17-20261128/`
 - v2 칩의 DRC·ANT·LVS → `golden/chip-v2-20261128/`
-- 2차(같은 날): 아직 KLayout에 없는 113개 규칙·전역 플래그·ANT deck 12개 검사의 fixture 857개 → `golden/drc-unported-20261128/`(ANT 102개는 KLayout 이식 뒤 `golden/ant-fixtures-20261128/`로, 금속·via·PAD 17개 규칙의 228개는 `golden/drc-fixtures-20261128c/`로 옮김), 코어·SOP28 칩·표준셀 34종·GPIO 9종 LVS → `golden/lvs-20261128/`, OpenSTA ↔ Tempus 타이밍 → `golden/sta-20261128/`, ngspice ↔ Spectre → `golden/spice-20261128/`, Calibre xRC 기준 자료(파일은 저장소 밖) → `golden/pex-reference-20261128/`, 같은 RTL의 Genus·Yosys netlist ↔ RTL 형식 증명(Genus netlist는 저장소 밖) → `golden/synth-20261128/`
+- 2차(같은 날): 아직 KLayout에 없는 113개 규칙·전역 플래그·ANT deck 12개 검사의 fixture 857개 → `golden/drc-unported-20261128/`(ANT 102개는 KLayout 이식 뒤 `golden/ant-fixtures-20261128/`로, 금속·via·PAD 17개 규칙의 228개는 `golden/drc-fixtures-20261128c/`로, SKEW·POLY2 저항 11개 규칙의 49개는 `golden/drc-fixtures-20261128e/`로 옮김), 코어·SOP28 칩·표준셀 34종·GPIO 9종 LVS → `golden/lvs-20261128/`, OpenSTA ↔ Tempus 타이밍 → `golden/sta-20261128/`, ngspice ↔ Spectre → `golden/spice-20261128/`, Calibre xRC 기준 자료(파일은 저장소 밖) → `golden/pex-reference-20261128/`, 같은 RTL의 Genus·Yosys netlist ↔ RTL 형식 증명(Genus netlist는 저장소 밖) → `golden/synth-20261128/`
+- 3차(같은 날, 서버 묶음 K4·L1): 흐름의 새 SDC를 Tempus가 읽은 기록 → `golden/sdc-tempus-20261128/`, Conformal LEC RTL ↔ Genus·Yosys 0.33·0.68 → `golden/synth-lec-20261128/`
 
 ## 7. 2026-11-28 실행에서 배운 절차
 
@@ -130,7 +139,7 @@ python scripts/asic/synth_equiv.py --netlist <결과>/synth/netlist.v --liberty 
 - 묶음마다 `REQUEST.md`(정확한 명령·header 변경), `SHA256SUMS`(입력), 결과 README(도구 판, deck·입력 sha256, 실제 명령, 지시서와 다르게 한 점)를 둔다.
 - 결과 CSV는 열을 고정한다(`gds,target_rule,target_rule_count,other_rules_fired,status,calibre_exit,run_ms`). `status`는 실행 상태일 뿐이고, 의도와의 비교는 로컬에서 한다.
 - 저장소에는 판정에 필요한 요약(`golden.json` 또는 `summary.json` + `README.md`)과 해시만 넣는다. DSPF·SPEF·svdb·GDS·원본 보고서는 저장소 밖 근거 묶음에 두고, README에는 실행일과 sha256으로 가리킨다. 로컬 컴퓨터 경로도 적지 않는다.
-- 두 도구를 비교할 때는 입력을 같게 만든 방법을 적는다. 이름 형식 차이(SPEF의 인스턴스 `X` 접두어, 넷 이름 대소문자)를 로컬에서 고쳤다면 고친 규칙과 개수, 고친 파일의 sha256을 남긴다. 한 도구만 읽는 제약 문법(OpenSTA 전용 `delete_from_list`)은 다른 도구용 사본을 만들고 정확한 diff를 적는다.
+- 두 도구를 비교할 때는 입력을 같게 만든 방법을 적는다. 이름 형식 차이(SPEF의 인스턴스 `X` 접두어, 넷 이름 대소문자)를 로컬에서 고쳤다면 고친 규칙과 개수, 고친 파일의 sha256을 남긴다. 한 도구만 읽는 제약 문법(OpenSTA 전용 `delete_from_list`)은 다른 도구용 사본을 만들고 정확한 diff를 적는다. 흐름 SDC는 2026-11-28부터 표준 `get_ports` 나열이라 Tempus가 그대로 읽는다(`golden/sdc-tempus-20261128/`).
 
 ### deck 수정이 불가피할 때
 

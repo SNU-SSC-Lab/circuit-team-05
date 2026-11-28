@@ -767,4 +767,182 @@ def cases():
          base + '100x100 pads at pitch 120 (gap 20): fails by space although pitch = 120.')
     c1b(rule, 'pads-70-pitch-110-gap-40', [pad(0, 0, 70), pad(110, 0, 70)], False,
          base + '70x70 pads at pitch 110 (gap 40): deck passes although pitch < 120 (13.PAD.A fires).')
+
+    # ---- Batch 4 of the unported DRC deck rules (SPEC 0023): DRAWN SKEW and the POLY2 resistor rules
+    # 14.PL2PR.*. The 49 fixtures Calibre judged on 2026-11-28 (golden/drc-fixtures-20261128e), moved from
+    # drc_cases_pending_c1a.py (SKEW, 0216-0221) and drc_cases_pending_c1c.py (14.PL2PR, 0000-0042) when
+    # drc_ports.py ported the rules. The code is those files', with names changed for this file's rules
+    # (prefixes c1a_/c1c_, no import, layer names of this file), so every case_sha256 is the one Calibre read.
+    # The ACUTE and NONSIMPLE fixtures of C1a stay pending: they test input flags, not rules (SPEC 0023).
+    # The rationale strings are the deck reading behind each `fail`; Calibre agreed with all.
+    KEY, RES, LVSD, PHRI = 1, 51, 60, 21
+
+    def c1a_round(v):
+        return round(v+0.0, 3)+0.0
+
+    def c1a_rect(layer, x1, y1, x2, y2):
+        return [layer, [c1a_round(x1), c1a_round(y1), c1a_round(x2), c1a_round(y2)]]
+
+    def c1a_poly(layer, points):
+        return [layer, [[c1a_round(x), c1a_round(y)] for x, y in points]]
+
+    def c1a(rule, label, shapes, fail, why, hierarchy=False, uncertain=False):
+        """C1a adds a CHIPBOUNDARY (layer 0) frame 10 um around the shapes (the deck's BULK)."""
+        xs = [v for layer, s in shapes for v in ([p[0] for p in s] if isinstance(s[0], list) else [s[0], s[2]])]
+        ys = [v for layer, s in shapes for v in ([p[1] for p in s] if isinstance(s[0], list) else [s[1], s[3]])]
+        frame = c1a_rect(0, min(xs)-10, min(ys)-10, max(xs)+10, max(ys)+10)
+        emit(rule, label, shapes+[frame], fail, hierarchy)
+
+    # SKEW (DRAWN SKEW)
+    octagon = c1a_poly(MET1, [(1, 0), (3, 0), (4, 1), (4, 3), (3, 4), (1, 4), (0, 3), (0, 1)])
+    c1a('SKEW', 'rectangle', [c1a_rect(MET1, 0, 0, 4, 4)], False, 'DRAWN SKEW: orthogonal edges only')
+    c1a('SKEW', 'octagon-45-degree', [octagon], False, 'DRAWN SKEW: 45-degree edges are allowed')
+    c1a('SKEW', 'slope-1-to-2-edge', [c1a_poly(MET1, [(0, 0), (4, 0), (4, 2), (0, 4)])], True, 'edge (4,2)-(0,4) has slope -1/2')
+    c1a('SKEW', 'near-45-off-by-one-grid', [c1a_poly(MET1, [(0, 0), (4, 0), (4, 2), (2, 4.01), (0, 4.01)])], True,
+         'edge (4,2)-(2,4.01) is 0.01 off 45 degrees (PDF allows 0.01 deviation in 45-degree dimensions; deck DRAWN SKEW does not)')
+    c1a('SKEW', 'slope-edge-child-rotated', [c1a_poly(MET1, [(0, 0), (4, 0), (4, 2), (0, 4)])], True, 'slope -1/2 edge in a rotated child', hierarchy=True)
+    c1a('SKEW', 'slope-edge-on-key-layer', [c1a_poly(KEY, [(0, 0), (4, 0), (4, 2), (0, 4)])], True,
+         'DRAWN SKEW is expected to cover every input layer, including KEY (layer 1)', uncertain=True)
+
+    # 14.PL2PR: C1c builds the resistor in integer nm on the 10 nm grid.
+    def c1c(rule, label, shapes, fail, why, hierarchy=False, family=None):
+        emit(rule, label, shapes, fail, hierarchy)
+
+    def c1c_nm(v):
+        """um -> integer nm; refuses values that are not on the 10 nm grid."""
+        value = int(round(v * 1000))
+        if value % 10:
+            raise ValueError(f'off-grid value {v}')
+        return value
+
+    def c1c_um(v):
+        return round(v / 1000, 3)
+
+    def c1c_box(layer, x1, y1, x2, y2):
+        """Box from nm integers."""
+        if not (x1 < x2 and y1 < y2):
+            raise ValueError(f'degenerate box {layer} {(x1, y1, x2, y2)}')
+        for v in (x1, y1, x2, y2):
+            if v % 10:
+                raise ValueError(f'off-grid coordinate {v} nm')
+        return [layer, [c1c_um(x1), c1c_um(y1), c1c_um(x2), c1c_um(y2)]]
+
+    def c1c_grow(b, l, bo=None, r=None, t=None):
+        """Grow box b=(x1,y1,x2,y2) by l (or per side l,bo,r,t); negative shrinks."""
+        bo = l if bo is None else bo
+        r = l if r is None else r
+        t = l if t is None else t
+        return (b[0] - l, b[1] - bo, b[2] + r, b[3] + t)
+
+    def c1c_rect(layer, b):
+        return c1c_box(layer, *b)
+
+    def c1c_f10(v):
+        """Floor to the 10 nm grid."""
+        return v - (v % 10)
+
+    def c1c_contact(x, y, m1=True):
+        """0.6 um contact at lower-left (x, y) nm, with a 0.6 um MET1 enclosure pad."""
+        shapes = [c1c_box(CONT, x, y, x + 600, y + 600)]
+        if m1:
+            shapes.append(c1c_box(MET1, x - 600, y - 600, x + 1200, y + 1200))
+        return shapes
+
+    def p2res(W=2, L=5, ncont=1, s=0.6, e2l=0.5, e2r=0.5, gap=0.0, lvsd_ext=0.5,
+              res_m=(1.5, 1.5, 1.5, 1.5), hres=False, phri=(1, 1, 1, 1), ox=0, oy=0,
+              lvsd=True, res=True):
+        """Resistor body along x.  POLY2 y in [oy, oy+W]; LVSD cuts the body between the
+        two contact columns (length L) and overhangs the poly2 sides by lvsd_ext so that
+        14.PL2PR.L edge set B is non-empty.  RES encloses all poly2 (14.PL2PR.bad1)."""
+        W, L, s, e2l, e2r, gap, ext = map(c1c_nm, (W, L, s, e2l, e2r, gap, lvsd_ext))
+        ox, oy = c1c_nm(ox), c1c_nm(oy)
+        cl = ox + e2l
+        lv1 = cl + 600 + gap
+        lv2 = lv1 + L
+        cr = lv2 + gap
+        p2 = (ox, oy, cr + 600 + e2r, oy + W)
+        stack = ncont * 600 + (ncont - 1) * s
+        y0 = oy + c1c_f10((W - stack) // 2)
+        shapes = [c1c_rect(POLY2, p2)]
+        if lvsd:
+            shapes.append(c1c_box(LVSD, lv1, oy - ext, lv2, oy + W + ext))
+        rb = c1c_grow(p2, *map(c1c_nm, res_m))
+        if res:
+            shapes.append(c1c_rect(RES, rb))
+        if hres:
+            shapes.append(c1c_rect(PHRI, c1c_grow(p2, *map(c1c_nm, phri))))
+        for cx in (cl, cr):
+            ys = [y0 + k * (600 + s) for k in range(ncont)]
+            for y in ys:
+                shapes.append(c1c_box(CONT, cx, y, cx + 600, y + 600))
+            shapes.append(c1c_box(MET1, cx - 600, ys[0] - 600, cx + 1200, ys[-1] + 1200))
+        return shapes, dict(p2=p2, res=rb, lvsd=(lv1, lv2))
+
+    PR = '14.PL2PR.'
+    base = 'p2res W=2 L=5 1 contact/head, contact abuts LVSD, PL2 enc 0.5, RES enc 1.5'
+    for W, f in [(2, False), (1.99, True), (2.01, False), (1.5, True)]:
+        c1c(PR + 'W', f'width-{W}', p2res(W=W)[0], f,
+             f'WITH WIDTH PPRES < 2 (PPRES = POLY2 AND LVSD AND RES); body width {W}. {base}')
+    c1c(PR + 'W', 'width-1.99-child-rotated', p2res(W=1.99)[0], True,
+         'same as width-1.99 inside rotated/mirrored leaf/middle hierarchy', hierarchy=True)
+    for L, f in [(4, False), (3.99, True), (4.01, False), (2, True)]:
+        c1c(PR + 'L', f'length-{L}', p2res(L=L)[0], f,
+             f'INT F < 4.0 between the PPRES edges coincident with LVSD (body cut ends); LVSD length {L}. '
+             'LVSD overhangs POLY2 sides by 0.5 so edge set B (PPRES edges not coincident-inside LVSD) is non-empty.')
+    c1c(PR + 'L', 'length-3-lvsd-flush-width', p2res(L=3, lvsd_ext=0)[0], False,
+         'HYPOTHESIS PROBE: LVSD exactly as wide as POLY2 -> every PPRES edge is COIN INSIDE LVSD, '
+         'B empty, E (WITH EDGE D B) empty, so the deck body cannot flag even L=3. Expect 0 if read correctly.')
+    for s, f in [(0.6, False), (0.59, True), (0.61, False), (0.3, True)]:
+        c1c(PR + 'S1', f'cont-space-{s}', p2res(W=3, ncont=2, s=s)[0], f,
+             f'EXT (POLY2_ON_CONT AND RES-with-LVSD) < 0.6; two contacts per head (W=3) spaced {s}.')
+    for g, f in [(0, False), (0.01, True), (-0.01, True), (0.5, True)]:
+        c1c(PR + 'S2', f'cont-to-lvsd-{g}', p2res(gap=g)[0], f,
+             f'contact must abut LVSD: errors are CONT AND LVSD (overlap) and CONT without an edge '
+             f'COIN with LVSD; gap {g} (negative = overlap).')
+    for d, f in [(1.0, False), (0.99, True), (1.01, False), (0.5, True)]:
+        c1c(PR + 'E1', f'phri-enc-{d}', p2res(hres=True, phri=(d, d, d, d))[0], f,
+             f'ENC (POLY2 AND RES AND PHRI) PHRI < 1.0; p2hres with PHRI enclosing all POLY2 by {d} '
+             '(14.PL2PR.bad1 line 2 requires HR poly2 inside PHRI).')
+    for e, f in [(0.5, False), (0.49, True), (0.51, False), (0.2, True)]:
+        c1c(PR + 'E2', f'cont-enc-{e}', p2res(e2l=e, e2r=e)[0], f,
+             f'ENC CONT POLY2_RES < 0.5 for resistors with PRES_DEF; head end enclosure {e} '
+             '(side enclosure 0.7).')
+    c1c(PR + 'bad1', 'res-covers-poly2', p2res()[0], False, 'RES encloses all POLY2 by 1.5.')
+    c1c(PR + 'bad1', 'res-edge-coincident', p2res(res_m=(0, 1.5, 0, 1.5))[0], False,
+         'RES left/right edges coincide with POLY2 head ends: (POLY2 INTERACT A) NOT RES empty.')
+    c1c(PR + 'bad1', 'poly2-0.01-outside-res', p2res(res_m=(-0.01, 1.5, 1.5, 1.5))[0], True,
+         'RES left edge 0.01 inside POLY2 end -> 0.01 sliver of resistor POLY2 outside RES.')
+    s, g = p2res()
+    p2 = g['p2']
+    s = s + [c1c_box(POLY2, p2[2], p2[1], p2[2] + 6000, p2[1] + 1600)]
+    s += c1c_contact(p2[2] + 4700, p2[1] + 500)
+    c1c(PR + 'bad1', 'poly2-interconnect-leaves-res', s, True,
+         'POLY2 wire continues out of RES from the right head (same polygon) -> part NOT RES.')
+    c1c(PR + 'bad1', 'hres-phri-misses-head', p2res(hres=True, phri=(-0.01, 1, 1, 1))[0], True,
+         'second line: (POLY2 INTERACT (A AND PHRI)) NOT PHRI; PHRI left edge 0.01 inside POLY2. '
+         'Also probes whether 14.PL2PR.E1 measures the coincident AA/PHRI cut edge.')
+    c1c(PR + 'bad1', 'no-lvsd-not-a-resistor', p2res(lvsd=False, res_m=(-0.3, 1.5, 1.5, 1.5))[0], False,
+         'RECOGNITION PROBE: no LVSD -> PPRES/POLY2_RES empty -> A empty even though POLY2 leaves RES.')
+
+    def res_with(layer, y1, y2, lvsd=True, x1=2.0, x2=4.0):
+        s, g = p2res(lvsd=lvsd)
+        return s + [c1c_box(layer, c1c_nm(x1), c1c_nm(y1), c1c_nm(x2), c1c_nm(y2))]
+    # RES bottom edge at y=-1.5 (POLY2 y 0..2, LVSD -0.5..2.5)
+    for rule, layer, name in [('bad2', POLY1, 'POLY1'), ('bad3', ACT, 'ACT')]:
+        c1c(PR + rule, f'{name.lower()}-inside-res', res_with(layer, -1.4, -0.9), True,
+             f'{name} AND (RES INTERACT PRES_DEF): {name} box inside the resistor RES margin.')
+        c1c(PR + rule, f'{name.lower()}-abuts-res', res_with(layer, -2.5, -1.5), False,
+             f'{name} touches RES bottom edge from outside: AND is empty.')
+        c1c(PR + rule, f'{name.lower()}-0.01-into-res', res_with(layer, -2.49, -1.49), True,
+             f'{name} overlaps RES by 0.01.')
+        if rule == 'bad2':
+            c1c(PR + rule, 'poly1-in-res-without-lvsd', res_with(layer, -1.4, -0.9, lvsd=False), False,
+                 'RECOGNITION PROBE: RES has no LVSD inside -> no PRES_DEF -> not a resistor RES.')
+    c1c(PR + 'bad4', 'nsd-abuts-res', res_with(NSD, -2.5, -1.5), False,
+         '(PSD OR NSD) AND RES: NSD touches RES from outside.')
+    c1c(PR + 'bad4', 'nsd-0.01-into-res', res_with(NSD, -2.49, -1.49), True, 'NSD overlaps RES by 0.01.')
+    c1c(PR + 'bad4', 'psd-0.01-into-res', res_with(PSD, -2.49, -1.49), True, 'PSD overlaps RES by 0.01.')
+    s, g = p2res()
+    c1c(PR + 'bad4', 'nsd-covers-resistor', s + [c1c_rect(NSD, g['res'])], True,
+         'NSD over the whole RES (device table lists NSD=1 for Poly2 Res; deck body flags any implant in RES).')
     return result

@@ -1,0 +1,43 @@
+{
+ "meta": {
+  "run_date": "2026-11-28",
+  "tempus_version": "v23.14-s089_1",
+  "design": "v_ternary8_top (오픈소스 흐름 코어)",
+  "purpose": "흐름의 새 constraints.sdc(2행 = get_ports 나열)를 Tempus가 읽는지, 같은 날 remove_from_collection 사본과 같은 제약·slack이 나오는지",
+  "inputs_sha256": {
+   "final.v": "1ffd0df62cfd19918932dd9c11f1b55ed84f7b30b68f171b9550b87e0cad3d35",
+   "constraints.sdc (흐름의 새 SDC)": "af969d44482a78069a29432973a8d4a4b7c1545126e14a213953cd4d19667bb9",
+   "constraints_tempus.sdc (대조군, sta-20261128의 사본)": "2a041646012af645320c72cb10771496e520cf9e63efff97c31623fe0b7c6bd9",
+   "NSPL_0p5um_Digital_CMOS_2P3M_5V_V1p1_12T_std_tt.lib": "0c84f0d970d374ba5c9c4cf7aec22fec96e306f8be373bda9ef20ce2bb48de51",
+   "typical.case.spef": "d2907b81e98d1179fa46171e9b1c8dd55d9a25be625908e0166c05b666f83747",
+   "bestRC.case.spef": "70fa24c6abcd68d226381f29465f831bbb5e4074e4865e02bfa30670822d6630",
+   "worstRC.case.spef": "c25375c62b9423e1250a40d9a4a037b4081deadac8bbb7c5202e0f850917d5f0"
+  },
+  "sdc_line_2": "set data_in [get_ports {IN[0] IN[1] IN[2] IN[3] IN_VALID RST_N}]",
+  "runs": 8,
+  "exit_codes": "8회 모두 0, 회당 27~29초",
+  "source": "모든 값은 Tempus 출력(reports/의 written.sdc, sdc_messages.txt, *_paths.csv, check_timing.rpt)에서 옮겼다"
+ },
+ "new_sdc": {
+  "sdc_messages": "4회 모두 read_sdc 줄만 있다. CTE-25(건너뛴 명령)·TCLNL-312(빈 핀 목록) 등 SDC 경고·오류 없음",
+  "input_delay_ports": ["IN[0]", "IN[1]", "IN[2]", "IN[3]", "IN_VALID", "RST_N"],
+  "input_delay_ns": 50,
+  "driving_cell": "BUFX2 -pin Y (rise/fall × min/max), 같은 6개 포트",
+  "check_timing": "데이터 입력 6개는 no_input_delay·no_drive에 나오지 않는다. 나오는 것은 VDD·VSS(inout 전원 핀)와 CLK(no_drive)뿐"
+ },
+ "copy_sdc": {
+  "difference_from_new": "written.sdc 차이는 VDD·VSS 줄 10개뿐(all_inputs가 final.v의 inout 전원 핀도 고름). 데이터 포트 6개의 제약은 같다"
+ },
+ "slack_compare": {
+  "method": "조건마다 setup·hold 각각 끝점 72개의 {endpoint, slack} 집합을 new와 copy에서 비교",
+  "result": "4개 조건 × setup/hold 모두 같음(차 0)",
+  "worst_ns": {
+   "nospef": {"setup": 49.400, "hold": 1.907},
+   "typical": {"setup": 48.444, "hold": 1.895},
+   "bestRC": {"setup": 48.572, "hold": 1.902},
+   "worstRC": {"setup": 48.308, "hold": 1.888}
+  },
+  "same_as": "sta-20261128의 Tempus 값(typical 48.444 / 1.895 등)과 같다"
+ },
+ "other_messages": "IMPESI-4001(single 모드가 -siAware 옵션을 받지 않음, 진행), SPEF-1152(SPEF에 VDD/VSS 연결 일부 없음). 모든 실행에 같고 sta-20261128과도 같다"
+}

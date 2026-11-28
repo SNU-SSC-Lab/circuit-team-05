@@ -129,9 +129,10 @@ verification/reliability/
     drc-fixtures-20261128/   fixture 427개의 Calibre 판정(대상 규칙 발동·위반 수·대상 밖 발동 규칙), fixture 정의 해시, deck 해시, 도구 버전
     drc-fixtures-20261128b/  둘러싸기 규칙 fixture 24개(0427~0450, 일부 겹침·겹침 없음·안쪽 섬·바깥 근접)의 Calibre 판정
     drc-fixtures-20261128c/  금속·via·PAD 17개 규칙 fixture 228개(0553~0780)의 Calibre 판정(pending golden에서 항목 그대로 옮김, SPEC 0021)
+    drc-fixtures-20261128e/  SKEW·POLY2 저항 11개 규칙 fixture 49개(0781~0829)의 Calibre 판정(pending golden에서 항목 그대로 옮김, SPEC 0023)
     drc-mutations-20261128/  키트 셀 변형본 695개의 형상 해시와 Calibre 발동 규칙(81개는 Calibre 입력 거부)
     drc-mutations-20261128b/ 2차 변형본 800개(키트 셀 604 + 코어 창 196, 모두 Calibre 검사)
-    drc-unported-20261128/   pending golden: 미구현 113개 규칙·전역 플래그·ANT deck 12개 검사의 fixture 857개 Calibre 판정(ANT 102개·금속·via·PAD 228개는 옮겨짐, 파일은 그대로)
+    drc-unported-20261128/   pending golden: 미구현 113개 규칙·전역 플래그·ANT deck 12개 검사의 fixture 857개 Calibre 판정(ANT 102개·금속·via·PAD 228개·SKEW·POLY2 저항 49개는 옮겨짐, 파일은 그대로)
     ant-fixtures-20261128/   키트 ANT deck 12개 검사 fixture 102개의 Calibre 판정(위 pending golden에서 항목 그대로 옮김, SPEC 0020)
     chip-openflow-20261128/  오픈소스 흐름 코어·SOP28 칩(28-pad 핀맵, 이력)의 Calibre DRC·ANT·LVS 요약과 같은 GDS의 KLayout 판정
     chip-openflow17-20261128/ 17-pad 핀맵 흐름의 코어·SOP28 칩 Calibre DRC·ANT·코어/칩 LVS 요약·보고서와 같은 GDS의 KLayout 판정(현재 칩 행 근거)
@@ -139,6 +140,8 @@ verification/reliability/
     lvs-20261128/            코어·SOP28 칩(28-pad)·표준셀 34종·GPIO 9종 Calibre LVS
     sta-20261128/            같은 입력의 OpenSTA ↔ Tempus slack 비교
     synth-20261128/          같은 RTL의 Genus·Yosys netlist ↔ RTL 형식 증명과 같은 시험(Genus netlist는 저장소 밖, 해시만)
+    synth-lec-20261128/      같은 RTL·netlist의 Conformal LEC 판정(Genus·Yosys 0.33·0.68)
+    sdc-tempus-20261128/     흐름의 새 SDC를 Tempus가 읽은 기록(제약·끝점 slack이 사본 실행과 같음)
     spice-20261128/          ngspice ↔ Spectre 비교
     pex-reference-20261128/  Calibre xRC 기준 자료의 해시(파일은 저장소 밖)
 ```
@@ -147,17 +150,17 @@ verification/reliability/
 
 | 행 (`id`) | 단계 | 판정 | 근거 요약 | CI가 PR마다 확인하는 것 |
 | --- | --- | --- | --- | --- |
-| `drc-fixtures` | DRC 규칙 판정 | 일치 | 구현 113개 규칙의 fixture 679개 중 677개 대상 규칙 발동 여부 일치, 2개(0169·0170) Calibre 입력 거부로 제외(금속·via·PAD 228개는 SPEC 0021) | `reliability-table`: fixture를 다시 만들어 `verified` 규칙의 KLayout 판정이 fixture golden(`drc-fixtures-*`·`ant-fixtures-*`)과 같은지(`reliability.py check`) |
-| `drc-mutations` | DRC 실제 형상 변형본 | 일치 | 1차 609개 × 113개 규칙 = 68,817 판정 불일치 0(81개 거부·빈 셀 5개 제외), 2차 키트 셀 602개 × 113개 = 68,026 판정 불일치 0(빈 셀 2개 제외), 같은 코어 GDS를 준 기준점 대조로 코어 창까지 798개 × 113개 = 90,174 판정 불일치 0 | 경로 필터에 걸린 PR과 main push에서 키트 부분을 다시 만들어 대조(`check-mutations`). 코어 창 196개는 기준점 전용 |
-| `drc-unported` | DRC 미구현 규칙 | 근거 없음 | 96개 규칙 + ACUTE·NONSIMPLE fixture 527개의 Calibre golden 확보, KLayout 판정 없음(처음 755개 중 228개는 SPEC 0021에서 옮김) | 판정 대조 없음. 정의와 golden이 1:1인지(`check-pending`) |
+| `drc-fixtures` | DRC 규칙 판정 | 일치 | 구현 124개 규칙의 fixture 728개 중 726개 대상 규칙 발동 여부 일치, 2개(0169·0170) Calibre 입력 거부로 제외(금속·via·PAD 228개는 SPEC 0021, SKEW·POLY2 저항 49개는 SPEC 0023) | `reliability-table`: fixture를 다시 만들어 `verified` 규칙의 KLayout 판정이 fixture golden(`drc-fixtures-*`·`ant-fixtures-*`)과 같은지(`reliability.py check`) |
+| `drc-mutations` | DRC 실제 형상 변형본 | 일치 | 1차 609개 × 124개 규칙 = 75,516 판정 불일치 0(81개 거부·빈 셀 5개 제외), 2차 키트 셀 602개 × 124개 = 74,648 판정 불일치 0(빈 셀 2개 제외), 같은 코어 GDS를 준 기준점 대조로 코어 창까지 798개 × 124개 = 98,952 판정 불일치 0 | 경로 필터에 걸린 PR과 main push에서 키트 부분을 다시 만들어 대조(`check-mutations`). 코어 창 196개는 기준점 전용 |
+| `drc-unported` | DRC 미구현 규칙 | 근거 없음 | 85개 규칙 + ACUTE·NONSIMPLE fixture 478개의 Calibre golden 확보, 규칙 판정 없음(처음 755개 중 228개는 SPEC 0021, 49개는 SPEC 0023에서 옮김). ACUTE·NONSIMPLE 7개는 입력 검사 시험(`GlobalFlagTests`)이 Calibre와 대조 | 판정 대조 없음. 정의와 golden이 1:1인지(`check-pending`) |
 | `drc-chip-v2` | DRC 실제 칩 (v2, 상용 흐름) | 일치 | seal ring 없음 0 ↔ 0, 있음 0 ↔ 1(`1.PWL.bad1`, KLayout 미구현) | 없음. v2 GDS는 저장소 밖(11-27 결정), 기준점에서만 |
 | `drc-chip-openflow` | DRC 실제 칩 (오픈소스 흐름) | 일치 | 17-pad 핀맵의 코어·SOP28 칩 KLayout 0 ↔ Calibre 0(28-pad 판도 같음, 이력) | `asic-gate`가 PR마다 새 GDS의 구현 규칙 DRC 0건 확인. Calibre 대조는 기준점에서만 |
 | `lvs-core` | LVS 코어 | 일치 | 17-pad 핀맵 흐름의 같은 코어 GDS에서 Netgen 일치, Calibre CORRECT | `asic-gate`가 PR마다 오픈소스 LVS |
 | `lvs-cells` | LVS 표준셀 | 일치 | Calibre 34/34 CORRECT ↔ 우리 경로(KLayout 추출 + `lvs_reduce.py` + Netgen) 34/34 일치(2026-11-28 재검사, `cell-qualification.json`) | 셀 대조는 PR마다 하지 않음. 같은 줄이기·설정을 쓰는 코어 LVS는 `asic-gate` |
 | `lvs-chip` | LVS 칩·pad | 일치 | 17-pad 칩의 같은 GDS에서 Calibre 칩 LVS CORRECT ↔ 오픈소스 연결 검사 단선·합선 0 + 코어 Netgen 일치. 오픈소스 쪽 패드 내부 LVS는 없음 | 연결 검사·코어 LVS는 `asic-gate`. `asic-chip-lvs`는 미검증 허용 |
 | `spice` | SPICE 시뮬레이션 | 일치 | ngspice ↔ Spectre 최대 상대오차 과도 1.5%, DC 3.67%, 측정값 0.62%, GPIO 과도 0.92% | 없음(기준점에서만) |
-| `synth` | 합성 | 일치(Genus는 기준점 1건) | RTL `ac5d641`의 Genus netlist ↔ RTL 109/109, Yosys netlist ↔ RTL 72/72 짝 형식 증명 + 포트·클록 구조 검사 + 리셋 뒤 출발 조건. 판정은 오픈소스 형식 검증(상용 LEC 대조 아님) | `asic-gate`가 CI가 만든 Yosys netlist를 그 PR의 RTL과 대조(`asic-synth-equiv`). Genus는 기준점에서만(저장소 밖) |
-| `pnr-sta` | P&R·STA | 일치(STA 계산만) | 같은 입력에서 OpenSTA ↔ Tempus 끝점 72개 slack 차 setup 최대 0.253 ns, hold 최대 0.353 ns. 흐름의 `estimated.spef`는 RC 0. Innovus 배치와는 비교하지 않는다(아래 3절) | 없음. 흐름 STA는 배선 RC 0(`wire-rc-zero`), `asic-chip-timing`은 미검증 허용 |
+| `synth` | 합성 | 일치(Genus는 기준점 1건) | RTL `ac5d641`의 Genus netlist ↔ RTL 109/109, Yosys netlist ↔ RTL 72/72 짝 형식 증명 + 포트·클록 구조 검사 + 리셋 뒤 출발 조건. Conformal LEC도 Equivalent(Genus·CI Yosys 0.33. 0.68은 net 이름 매핑 필요) | `asic-gate`가 CI가 만든 Yosys netlist를 그 PR의 RTL과 대조(`asic-synth-equiv`). Genus는 기준점에서만(저장소 밖) |
+| `pnr-sta` | P&R·STA | 일치(STA 계산만) | 같은 입력에서 OpenSTA ↔ Tempus 끝점 72개 slack 차 setup 최대 0.253 ns, hold 최대 0.353 ns. 흐름의 `estimated.spef`는 RC 0. 흐름의 SDC를 Tempus가 그대로 읽고 같은 제약·slack을 낸다(`sdc-tempus-20261128`). Innovus 배치와는 비교하지 않는다(아래 3절) | 없음. 흐름 STA는 배선 RC 0(`wire-rc-zero`), `asic-chip-timing`은 미검증 허용 |
 | `pex` | PEX | 근거 없음 | Calibre xRC 기준 자료 확보, OpenRCX 보정·대조 전 | 미검증 `pex`, `wire-rc-zero` |
 | `antenna` | antenna | 일치 | KLayout antenna 검사 12개(SPEC 0020)가 Calibre ANT fixture 102개와 모두 일치, 칩 3건(GDS 4개) KLayout 0 ↔ Calibre 0 | `reliability-table`: ANT fixture를 다시 판정해 golden과 대조. `asic-gate`: 코어·칩 antenna 0건(`asic-antenna`·`asic-chip-antenna`, 미확인 허용 없음) |
 
@@ -169,14 +172,14 @@ DRC 규칙 판정 칸의 기준은 Calibre `v2023.4_17.10`, 키트 DRC deck sha2
 - golden은 **fixture 파일 내용 해시**로 묶는다. 생성기가 바뀌어 fixture 해시가 달라지면 그 fixture는 golden이 없는 것으로 본다(3절의 규칙 상태로 처리). (구현자 판단)
 - **실제 형상 변형본 golden**(`drc-mutations-20261128/`): 키트 표준셀·GPIO 셀의 도형 하나를 옮기기·키우기·줄이기·지우기로 바꾼 GDS 695개를 Calibre로 GDS마다 한 번씩 검사한 결과다. `scripts/asic/mutate.py`(seed 20261128, 셀당 6개)가 같은 형상을 다시 만들고, golden은 GDS 바이트 대신 **형상 해시**(층별 다각형 좌표의 sha256)로 묶는다. `reliability.py check-mutations`는 형상 해시가 golden과 같은 GDS마다 `verified` 규칙의 발동 여부를 Calibre와 비교하고, 하나라도 다르거나 형상 해시가 다르면 실패한다. Calibre가 거부한 81개(자기 교차 다각형)와 최상위 셀이 빈 5개는 사유가 붙은 제외다. 첫 대조에서 `ENC … OVERLAP`(둘러싸는 층에 일부만 겹친 도형도 위반)을 KLayout 구현이 놓친 13건이 나와 같은 작업에서 고쳤다. 고친 판정은 "안쪽 도형의 변이 둘러싸는 층 경계를 가로지른다(변의 일부는 안, 일부는 밖)"이며, 둘러싸는 층 도형이 안쪽 도형 안에 통째로 있거나 바깥에 가까이 있는 경우는 위반이 아니라는 것을 fixture `0427`~`0450`의 Calibre 결과(`drc-fixtures-20261128b/`)로 확인했다. (구현자 판단)
 - **2차 변형본 golden**(`drc-mutations-20261128b/`): `scripts/asic/mutate_v2.py`(seed 20261129)가 키트 셀과 오픈소스 흐름 코어 GDS의 30×30 µm 창을 한 번씩 고친 800개다(병합 의미로 편집해 Calibre 거부 0). 코어 GDS는 우리 RTL로 만든 결과라 저장소에 없고 RTL이 바뀌면 달라지므로, CI는 키트 셀 604개만 다시 만들어 비교하고 코어 창 196개는 `not_regenerated`(기준점 전용)로 수와 이유만 적는다. 같은 코어 GDS(sha256 일치)를 `--core-gds`로 주면 창도 비교한다. 일치로도 실패로도 세지 않는 것은 이 경우뿐이다. (구현자 판단)
-- **pending golden**(`drc-unported-20261128/`, `meta.pending: true`): 아직 KLayout으로 옮기지 않은 113개 규칙·전역 플래그(ACUTE·NONSIMPLE)·ANT deck 12개 검사의 fixture 857개(DRC 755 + ANT 102)를 Calibre로 판정한 결과다. 정의는 `scripts/asic/drc_cases_pending.py`에 있다. KLayout 판정이 없으므로 대조하지 않고, `reliability.py check`도 이 파일을 읽지 않는다. `reliability-table`의 `check-pending`은 golden 항목과 fixture 정의가 1:1이고 해시가 같은지, Calibre가 판정한 fixture에서 정의의 기대값(`fail`)이 Calibre와 같은지만 확인한다. Calibre가 입력을 거부한 0225·0226(자기 교차)은 사유가 붙은 제외다. 규칙을 옮길 때 이 golden이 그 규칙의 첫 근거가 된다. 옮긴 규칙의 항목은 파일을 고치지 않고 새 fixture golden으로 복사하며, `check-pending`은 pending 파일에 남은 그 항목을 규칙이 `MOVED_RULES`에 있고 verified일 때만 `moved`로 센다(2026-11-28 ANT 102개, `ant-fixtures-20261128/`, SPEC 0020; 금속·via·PAD 228개, `drc-fixtures-20261128c/`, SPEC 0021).
+- **pending golden**(`drc-unported-20261128/`, `meta.pending: true`): 아직 KLayout으로 옮기지 않은 113개 규칙·전역 플래그(ACUTE·NONSIMPLE)·ANT deck 12개 검사의 fixture 857개(DRC 755 + ANT 102)를 Calibre로 판정한 결과다. 정의는 `scripts/asic/drc_cases_pending.py`에 있다. KLayout 판정이 없으므로 대조하지 않고, `reliability.py check`도 이 파일을 읽지 않는다. `reliability-table`의 `check-pending`은 golden 항목과 fixture 정의가 1:1이고 해시가 같은지, Calibre가 판정한 fixture에서 정의의 기대값(`fail`)이 Calibre와 같은지만 확인한다. Calibre가 입력을 거부한 0225·0226(자기 교차)은 사유가 붙은 제외다. 규칙을 옮길 때 이 golden이 그 규칙의 첫 근거가 된다. 옮긴 규칙의 항목은 파일을 고치지 않고 새 fixture golden으로 복사하며, `check-pending`은 pending 파일에 남은 그 항목을 규칙이 `MOVED_RULES`에 있고 verified일 때만 `moved`로 센다(2026-11-28 ANT 102개, `ant-fixtures-20261128/`, SPEC 0020; 금속·via·PAD 228개, `drc-fixtures-20261128c/`, SPEC 0021; SKEW·POLY2 저항 49개, `drc-fixtures-20261128e/`, SPEC 0023).
 - 대응표 칸의 판정은 "일치 / 불일치 / 근거 없음(미검증)" 세 가지다. 수치 비교(타이밍 차이 등)는 기록만 하고, 허용 오차는 팀이 정할 때까지 게이트 조건으로 쓰지 않는다. 허용 오차를 근거 없이 정하면 조용한 기준 완화와 같아지기 때문이다. (구현자 판단)
 
 ### 3. 미검증 목록과 DRC 규칙 상태
 
-- 현재 항목(8개, `unverified.json`): `drc-unported-rules`, `drc-global-flags`, `gpio-internal-lvs`(ETRI 검증 셀로 처리, 근거 QnA #1125·#952), `pnr-sta-vs-innovus-tempus`, `sdc-portability`, `pex`, `wire-rc-zero`, `pinmap-25`. `synth-vs-genus`는 2026-11-28 같은 RTL의 Genus·Yosys netlist를 RTL과 형식 증명해 빠졌다(`golden/synth-20261128/`). `sdc-portability`는 흐름 SDC를 표준 문법으로 바꾼 뒤 "Tempus가 새 파일을 읽은 기록"만 남았다. `pnr-sta-vs-innovus-tempus`는 같은 날 도재겸 승인으로 "GPIO·패키지 지연을 넣은 칩 단위 타이밍"으로 줄였다. OpenROAD와 Innovus는 원래 다른 배치를 만들므로 두 배치를 맞추는 것은 판정의 신뢰성 근거가 아니고, 우리 배치는 이미 상용 도구(Calibre DRC·LVS, Tempus STA 대조)로 검사했기 때문이다. 처음 계획한 "오픈소스 LVS↔Calibre LVS 대조"는 같은 GDS의 코어·칩 Calibre LVS 결과로 빠졌고, 패드 내부는 `gpio-internal-lvs`에 남았다. `std-cell-netgen-11`(우리 Netgen 경로가 표준셀 11종을 확인 못 함)은 2026-11-28 원인을 찾아 고친 뒤 34/34 일치로 빠졌다(`golden/lvs-20261128/README.md`). `antenna`는 KLayout 검사와 Calibre 대조로 빠졌다(SPEC 0020).
+- 현재 항목(7개, `unverified.json`): `drc-unported-rules`, `drc-global-flags`, `gpio-internal-lvs`(ETRI 검증 셀로 처리, 근거 QnA #1125·#952), `pnr-sta-vs-innovus-tempus`, `pex`, `wire-rc-zero`, `pinmap-25`. `synth-vs-genus`는 2026-11-28 같은 RTL의 Genus·Yosys netlist를 RTL과 형식 증명해 빠졌다(`golden/synth-20261128/`). `sdc-portability`는 흐름 SDC를 표준 문법으로 바꾼 뒤 같은 날 Tempus가 새 파일을 읽은 기록으로 빠졌다(`golden/sdc-tempus-20261128/`). `pnr-sta-vs-innovus-tempus`는 같은 날 도재겸 승인으로 "GPIO·패키지 지연을 넣은 칩 단위 타이밍"으로 줄였다. OpenROAD와 Innovus는 원래 다른 배치를 만들므로 두 배치를 맞추는 것은 판정의 신뢰성 근거가 아니고, 우리 배치는 이미 상용 도구(Calibre DRC·LVS, Tempus STA 대조)로 검사했기 때문이다. 처음 계획한 "오픈소스 LVS↔Calibre LVS 대조"는 같은 GDS의 코어·칩 Calibre LVS 결과로 빠졌고, 패드 내부는 `gpio-internal-lvs`에 남았다. `std-cell-netgen-11`(우리 Netgen 경로가 표준셀 11종을 확인 못 함)은 2026-11-28 원인을 찾아 고친 뒤 34/34 일치로 빠졌다(`golden/lvs-20261128/README.md`). `antenna`는 KLayout 검사와 Calibre 대조로 빠졌다(SPEC 0020).
 - 각 항목은 id, 내용, 이유, 빠지려면 필요한 근거, `allows_checks`(이 항목 때문에 `unsupported`로 남아도 되는 흐름 검사), 관련 문서를 가진다. `asic-gate`는 모든 항목의 `allows_checks`를 합친 집합만 허용한다. 모르는 검사 이름이 있으면 `--gate`가 시작하지 않는다.
-- **DRC는 규칙 단위 상태로 관리한다.** `unported`(미구현) → `ported`(KLayout 구현, 자체 시험 통과, Calibre 근거 없음) → `verified`(그 규칙의 모든 fixture가 해시가 맞는 Calibre golden과 판정 일치). 현재 113개는 `verified`(금속·via·PAD 17개는 SPEC 0021), 96개는 `unported`. 키트 ANT deck 12개 검사는 같은 파일의 `antenna_rules`에 같은 상태로 두며 모두 `verified`다(SPEC 0020). 상태는 `verification/asic/drc-rules.json`의 구현 여부와 `golden_compared`로 정한다. 새 규칙을 옮기는 PR이 Calibre 재실행 없이 머지될 수 있어야 하고(기준점은 묶음 단위), 동시에 이미 검증된 규칙이 조용히 근거를 잃는 것은 막아야 하기 때문이다. (구현자 판단)
+- **DRC는 규칙 단위 상태로 관리한다.** `unported`(미구현) → `ported`(KLayout 구현, 자체 시험 통과, Calibre 근거 없음) → `verified`(그 규칙의 모든 fixture가 해시가 맞는 Calibre golden과 판정 일치). 현재 124개는 `verified`(금속·via·PAD 17개는 SPEC 0021, SKEW·POLY2 저항 11개는 SPEC 0023), 85개는 `unported`. 키트 ANT deck 12개 검사는 같은 파일의 `antenna_rules`에 같은 상태로 두며 모두 `verified`다(SPEC 0020). 상태는 `verification/asic/drc-rules.json`의 구현 여부와 `golden_compared`로 정한다. 새 규칙을 옮기는 PR이 Calibre 재실행 없이 머지될 수 있어야 하고(기준점은 묶음 단위), 동시에 이미 검증된 규칙이 조용히 근거를 잃는 것은 막아야 하기 때문이다. (구현자 판단)
 
 뒤로 가는 변경을 막는 규칙은 두 검사가 나눠 맡는다. `baseline-guard`(`scripts/asic/baseline_guard.py`, pull_request_target)는 PR 코드를 실행하지 않고 파일 내용만 비교한다(1절 위협 모형). fixture 정의를 실행해야 하는 규칙은 `reliability-table`의 `reliability.py check`(pull_request)가 맡는다.
 
@@ -285,7 +288,7 @@ flowchart TD
 | `scripts/pdk.py` | `input_ports`·`sdc_data_inputs`: netlist의 입력 포트에서 SDC 2행을 만든다(흐름과 MyChip PDK 검사의 OpenSTA가 같이 씀) |
 | `scripts/asic/synth_equiv.py` | gate netlist ↔ RTL: 포트·클록 구조 검사, 다음 상태 형식 증명(Yosys `equiv_*`), 리셋 뒤 출발 조건(유계 SAT). 흐름 검사 `asic-synth-equiv`가 PR마다 CI의 Yosys netlist에, 기준점에서 Genus netlist에 쓴다. 키트 Verilog 셀 모델 ↔ Liberty 대조(기준점) |
 | `verification/reliability/**` | 대응표·미검증 목록·golden·기준점 절차 |
-| `verification/asic/drc-rules.json` | 구현 규칙(2026-11-28 묶음 1 뒤 113개)의 golden 대조 여부(`golden_compared`)와 남은 일(`remaining`) |
+| `verification/asic/drc-rules.json` | 구현 규칙(2026-11-28 묶음 1·4 뒤 124개)의 golden 대조 여부(`golden_compared`)와 남은 일(`remaining`) |
 | `.github/workflows/asic.yml` | 워크플로 `ASIC gate`, job `asic-gate`(경로 필터, OpenROAD 실행 라이브러리 apt 설치와 `ldd` 확인)와 `reliability-table` |
 | `.github/workflows/baseline.yml` | 워크플로 `Baseline guard`, job `baseline-guard`(pull_request_target, 워크플로 커밋의 guard 사본이 base·head를 데이터로만 비교)와 `baseline-label` |
 | `.github/CODEOWNERS` | 기준 파일·`drc-rules.json`·guard·워크플로·CODEOWNERS·흐름 판정 코드·LVS 판정 코드 변경에 도재겸 리뷰 요청(필수 승인 아님, 1절 기준점 PR 흐름) |
@@ -435,6 +438,28 @@ OpenSTA 3.1.0에서 바꾸기 전후가 같다(로컬 WSL, 같은 `final.v`·Lib
 **`pnr-sta-vs-innovus-tempus` 범위 조정(2026-11-28 도재겸 승인).** 내용을 "GPIO·패키지 지연을 넣은 칩 단위 타이밍"으로 줄였다. 두 P&R 도구는 같은 입력에서도 원래 다른 배치를 만들기 때문에, OpenROAD 배치를 Innovus 배치와 맞추는 것은 판정 도구의 신뢰성 근거가 아니다. 우리 배치는 이미 상용 도구로 검사했다(Calibre DRC·LVS, Tempus STA 대조). `allows_checks`(`asic-chip-timing`)는 그대로다.
 
 로컬 확인(WSL, 새 clone): `tests/asic`, `run_asic.py --target chip --gate`(종료 0), `reliability.py check`, `tests/policy`, `check-docs`, `check-pr`. 결과 수치는 PR 본문에 적는다.
+
+### 2026-11-28 Tempus SDC·Conformal LEC 기준점 (K4·L1)
+
+앞 절에서 서버 요청으로 남긴 두 묶음을 받았다. 대응표·미검증 목록·golden을 바꾸므로 기준점 PR이다(`baseline-guard` 우회 대상). 기존 golden 파일은 고치지 않고 새 폴더 두 개만 더했다.
+
+**`sdc-portability` 닫음(`golden/sdc-tempus-20261128/`).** Tempus `v23.14-s089_1`로 흐름의 새 `constraints.sdc`(`af969d44…`)와 대조군 사본(`remove_from_collection`, `2a041646…`)을 SPEF 없음·Calibre 3 corner에서 각각 돌렸다(8회, 모두 종료 0).
+
+| 조건 | 결과 |
+| --- | --- |
+| SDC 경고·오류 | 새 SDC 4회 모두 없음(옛 2행의 `CTE-25`, `TCLNL-312` 없음) |
+| 제약(`write_sdc`) | 입력 6개(`IN[0]`~`IN[3]`, `IN_VALID`, `RST_N`)에 `set_input_delay 50`과 driving cell BUFX2. 대조군과의 차이는 VDD·VSS 줄뿐(`final.v`의 inout 전원 핀) |
+| 끝점 slack | 4조건 × setup/hold 끝점 72개가 대조군과 같음(차 0). 최악 typical 48.444 / 1.895 ns로 `sta-20261128`과 같음 |
+
+**`synth` 행에 상용 판정 추가(`golden/synth-lec-20261128/`).** Conformal LEC `24.10-s500`으로 RTL(`ac5d641`)과 세 netlist를 대조했다.
+
+| 대조 | dofile | 결과 |
+| --- | --- | --- |
+| RTL ↔ Genus | 요청서 `lec.do`에서 `$env(…)`만 고친 것 | PASS, EQ 70(PO 6, DFF 64) |
+| RTL ↔ Yosys 0.33(CI와 같은 판) | + `read fsm encoding`(one-hot 부호표) | PASS, EQ 72 |
+| RTL ↔ Yosys 0.68+40 | + `set mapping method -nets` | PASS, EQ 72 |
+
+요청서의 둘째 실행(부호표만)으로는 Yosys 0.68이 통과가 아니었다(Non-eq 26). 기능 기반 매핑이 레지스터 짝을 잘못 지었고, net 이름 매핑을 더해 통과했다. 세 대조 모두 미매핑은 golden `result_shift_reg[15:13]` 3개(unreachable, RTL에서 항상 0)뿐이다. Yosys 통과는 사람이 준 FSM 부호표를 전제로 한다. 오픈소스 판정(`asic-synth-equiv`, `golden/synth-20261128/`)과 결론이 같다. PR마다 도는 판정은 여전히 오픈소스다.
 
 ## RFC 확인
 
