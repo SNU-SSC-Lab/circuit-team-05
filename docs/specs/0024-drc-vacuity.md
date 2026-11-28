@@ -1,0 +1,178 @@
+# SPEC 0024 DRC 미이식 규칙의 층 부재 판정
+
+- 상태: 구현·로컬 검증. `main`(16c6f59) 위의 `feat/drc-vacuity`.
+- 작성일: 2026-11-29.
+- 관련 규약: RFC 0001 HW01~HW06, RFC 0002 DOC01~DOC04·PR01·AUTO01.
+- 번호: 묶음 3(active·poly·implant·contact)이 0022를 쓰므로 비웠다.
+- 승인: 2026-11-28 도재겸(미이식 규칙을 하나씩 옮기는 대신 GDS마다 위반이 나올 수 없음을 증명하는 방식).
+
+## What
+
+키트 Calibre DRC deck의 활성 규칙 209개 중 KLayout으로 옮기지 않은 규칙(`drc-rules.json`의 `implementation`이 `unported`)을 GDS마다 두 가지로 나눈다.
+
+- **위반 불가(impossible)**: 규칙이 읽는 층 중 일부가 이 GDS에 없어서, 도형이 어떻든 Calibre가 위반을 낼 수 없다. 예: CAP(53) 층이 없으면 `15.CAP.*`는 출력이 비어 있다.
+- **위반 가능(possible)**: 그런 층 조합이 없다. 지금처럼 미검증(`drc-unported-rules`)으로 남는다.
+
+이것은 규칙을 옮긴 것이 아니다. 규칙의 판정을 KLayout이 하지 않는다. 입력 층이 없다는 사실만 쓴다.
+
+| 결과 | 수 |
+| --- | --- |
+| 분석한 규칙 | 활성 209개 전부(옮긴 규칙 포함) |
+| 판단할 수 없어 fail closed | 1개(`SKEW`, `DRAWN SKEW`) |
+| 17-pad SOP28 칩(흐름 출력)에서 미이식 85개 | 위반 불가 54개 · 위반 가능 31개 |
+| 코어(흐름 출력)에서 미이식 85개 | 위반 불가 58개 · 위반 가능 27개 |
+| Calibre golden 대조 | 2,894개 실행, 규칙 발동 8,765쌍, 어긋남 0 |
+
+## Why
+
+미이식 규칙 상당수는 우리 칩에 없는 소자·층(PIP 커패시터 CAP, BJT, 다이오드 DIODE, ESD 표시층)에 걸린다. 이 규칙들을 하나씩 KLayout으로 옮기면 품이 크고, 옮겨도 우리 칩에서는 늘 0건이다. 그런데 "옮기지 않았다"는 이유만으로 asic-drc가 계속 미검증으로 남는다. 반대로 칩에 실제로 있는 층에 걸린 규칙은 옮기거나 근거를 받아야 한다. 어느 규칙이 실제로 걸릴 수 있는지를 GDS마다 자동으로 가르면, 남은 일의 범위가 정확해진다. 새 층을 쓰는 설계가 들어오면 해당 규칙이 자동으로 다시 위반 가능이 된다.
+
+## How
+
+### 1. deck 의존성 분석 (`scripts/asic/drc_vacuity.py`, 생성물 `verification/asic/drc-vacuity.json`)
+
+deck의 `LAYER` 줄, 유도층(`NAME = ...`), `DMACRO`, 규칙 본문을 층 식으로 읽는다. 규칙마다 `empty_when`을 만든다. `empty_when`은 층 이름 묶음의 목록이다. 한 묶음의 층이 GDS에 모두 없으면 규칙의 출력이 빈다. 빈 목록 `[]`은 "늘 위반 가능"이다. 규칙 출력이 둘 이상이면 모든 출력이 빌 때만 규칙이 빈다.
+
+| 연산 | 결과가 비는 조건 |
+| --- | --- |
+| `A AND B` | A 또는 B가 빔 |
+| `A OR B`, `A XOR B` | A와 B가 모두 빔 |
+| `A NOT B` | A가 빔 |
+| `INTERACT`·`INSIDE`·`ENCLOSE`·`CUT`·`TOUCH`·`COIN[CIDENT] [INSIDE/OUTSIDE] EDGE`·`INSIDE EDGE`·`TOUCH [..] EDGE`·`WITH EDGE` (A에서 B로 고름) | A 또는 B가 빔 |
+| 위 연산에 개수 조건(`== 0`, `< 2` 등)이 붙음, `NOT ...` 형태 전부, `OUTSIDE`, `OUTSIDE EDGE` | A가 빔(B가 비면 A가 오히려 다 남을 수 있음) |
+| `INT A`, `EXT A` (한 층) | A가 빔 |
+| `INT/EXT/ENC A B` (두 층) | A 또는 B가 빔(두 층의 변 짝이 없으면 측정값이 없음) |
+| `SIZE`(INSIDE OF·UNDEROVER 등 포함)·`HOLES`·`DONUT`·`COPY`·`[NOT] RECTANGLE`·`[NOT] WITH WIDTH`·`[NOT] LENGTH`·`CONVEX EDGE`·`EXPAND EDGE`·`OFFGRID` | A가 빔 |
+| `EXTENT` | 늘 있음. 그래서 `BULK`·`PSUB`·`PWELL`도 늘 있음 |
+| `NET AREA RATIO`, `DFM PROPERTY` | 입력 층이 모두 빔(출력은 입력 층의 도형에서만 나옴. 더 좁게 보지 않음) |
+| 그 밖(`DRAWN SKEW`, 모르는 낱말·옵션, 괄호 없는 연이은 중위 연산, 정의 안 된 층, 4096항 초과) | 판단 불가 → 그 규칙은 늘 위반 가능(fail closed) |
+
+- 판단 불가는 그 규칙이 기대는 식 어디에 있어도 규칙 전체를 닫는다. 지금 deck에서는 `SKEW`(`DRAWN SKEW`) 하나뿐이고, `SKEW`는 이미 옮긴 규칙이다.
+- 넓게 본 연산(`conservative`)은 `3.PL1.ANT`(`NET AREA RATIO`)와 `19.IO.W1`(`DFM PROPERTY`)이다.
+- 분석 파일에는 규칙마다 `empty_when`, 근거 deck 줄(`deck_lines`: 규칙, 쓰인 유도층·LAYER·DMACRO 줄), `fail_closed`, `conservative`가 있다. deck sha256이 `drc_catalog.SOURCE_SHA`와 같을 때만 만든다. `drc_audit.py`는 실행할 때마다 키트 deck으로 분석을 다시 만들어 저장소 파일과 같은지 확인한다(다르면 실패).
+- 분석은 규칙의 구현 상태를 모른다. 어느 규칙이 미이식인지는 실행할 때 `drc-rules.json`에서 읽는다. 그래서 규칙을 옮기는 PR(묶음 3 등)은 이 파일을 고칠 필요가 없다.
+
+예(분석 파일에서):
+
+| 규칙 | `empty_when` | 뜻 |
+| --- | --- | --- |
+| `15.CAP.bad1` | `[["ACTi"], ["CAP"]]` | ACT나 CAP가 없으면 위반 불가 |
+| `15.CAP.bad2` | `[["CAP"], ["POLY1i", "POLY2i"]]` | CAP가 없거나, POLY1·POLY2가 둘 다 없으면 |
+| `5.NSD.bad1` | `[["NSDi"]]` | `NOT INTERACT`이므로 NSD만 본다 |
+| `1.PWL.bad1` | `[]` | PWELL이 PSUB(EXTENT)를 포함해 늘 있음 |
+
+### 2. GDS 층 확인 (KLayout)
+
+`drc_vacuity.census()`가 KLayout으로 최상위 셀 아래의 층마다 `pya.Region(cell.begin_shapes_rec(layer)).count()`를 센다. 텍스트만 있는 층은 0이다(`is_empty()`는 텍스트 때문에 틀린다. antenna 때의 사례). deck의 `LAYER NAME 번호`는 그 번호의 모든 datatype을 읽으므로 datatype을 합친다. 최상위 셀이 쓰지 않는 셀의 도형은 세지 않는다(Calibre도 `LAYOUT PRIMARY` 아래만 읽는다).
+
+### 3. 게이트 연결
+
+```diff
+  # scripts/asic/drc_audit.py
++ analysis = drc_vacuity.validate(args.pdk)                 # 저장소 분석 = 키트 deck 분석
++ census = drc_vacuity.census([{'gds': args.gds, 'top': args.top}])[0]   # layers.json
++ vacuity = drc_vacuity.verdicts(analysis, drc_vacuity.unported(catalog), drc_vacuity.present(census))
+- status = 'fail' if errors else 'incomplete'
++ status = 'fail' if errors else 'pass' if (위반 가능 0 and ported 0) else 'incomplete'
++ result: layers_present, unported_impossible{규칙: 없는 층}, unported_possible[규칙]
+
+  # scripts/asic/flow.py
+- checks['asic-drc'] = {'status': 'unsupported', 'detail': 'full NSPL rule coverage not yet qualified ...'}
++ checks['asic-drc'] = drc_decision(run_drc_audits(pdk, [코어, 칩], out))   # drc-audit-core/, drc-audit-chip/
+```
+
+- `asic-drc`: 코어와(칩 실행이면) 칩 GDS의 `drc_audit.py` 결과로 정한다. 하나라도 위반·오류면 `fail`. 모두 `pass`(구현 규칙 0건, 옮긴 규칙이 모두 verified, 미이식 규칙이 모두 위반 불가)면 `pass`. 그 밖은 지금처럼 `unsupported`이고, detail에 위반 가능 규칙 목록을 적는다. `unsupported`는 미검증 목록 `drc-unported-rules`의 `allows_checks`가 허용한다.
+- 요약(`drc-audit-*/summary.md`)에 "미이식 N개: 위반 불가 M개 · 위반 가능 K개", 위반 가능 규칙 목록, 없는 층별 위반 불가 규칙을 적는다.
+- `asic.yml`의 따로 도는 코어·칩 감사 단계는 그대로다(같은 `drc_audit.py`이므로 같은 요약이 나온다). 흐름은 감사를 한 번 더 돌린다(코어 약 3초, 칩 약 11초).
+
+#### 변경 전
+
+```mermaid
+flowchart TD
+    GDS["코어·칩 GDS"] --> AUD["drc_audit.py: 구현 124개"]
+    AUD --> ST["status incomplete (늘)"]
+    FLOW["flow.py"] --> DRC["asic-drc = unsupported (고정)"]
+```
+
+#### 변경 후
+
+```mermaid
+flowchart TD
+    DECK["키트 DRC deck"] --> ANA["drc_vacuity.py analyze → drc-vacuity.json (추가)"]
+    GDS["코어·칩 GDS"] --> AUD["drc_audit.py: 구현 124개"]
+    GDS --> CEN["KLayout 층 count() → layers.json (추가)"]
+    ANA --> VER["미이식 규칙: 위반 불가 / 위반 가능 (추가)"]
+    CEN --> VER
+    RULES["drc-rules.json 구현 상태"] --> VER
+    AUD --> ST["status: fail / pass / incomplete"]
+    VER --> ST
+    FLOW["flow.py"] --> RUN["코어·칩 drc_audit 실행 (추가)"] --> DRC["asic-drc = fail / pass / unsupported"]
+```
+
+### 4. Calibre로 검증 (`tests/asic/test_drc_vacuity.py`)
+
+분석이 "위반 불가"라 한 규칙을 Calibre가 그 GDS에서 낸 적이 있으면 분석이 틀린 것이다. 저장소의 Calibre golden 전부를 이것으로 대조한다. KLayout 없이 돈다.
+
+| golden | GDS의 층을 아는 방법 | 실행 |
+| --- | --- | --- |
+| fixture `drc-fixtures-*`, pending `drc-unported-20261128` | `case_sha256`이 같은 fixture 정의(`drc_cases.py`, `drc_cases_pending*.py`)의 도형 층 | 1,474개(ANT deck fixture·Calibre 거부 제외) |
+| 변형본 `drc-mutations-20261128`(695), `-20261128b`(800) | `drc-vacuity-corpus.json`의 KLayout 층 확인. `mutate.geometry_sha256`이 golden과 같은 GDS만 | 1,414개(Calibre 거부 81개 제외) |
+| 칩 `chip-openflow-20261128`, `chip-openflow17-20261128`, `chip-v2-20261128` | 같은 파일의 층 확인. 파일 sha256이 golden과 같은 GDS만 | 6개 |
+
+- 규칙마다 Calibre가 낸 위반 수 대신 "발동 여부"를 본다. 대상 규칙과 `other_rules`(대상 밖 규칙)를 모두 쓴다. 209개 규칙 전부를 대조한다(옮긴 규칙의 조건도 같은 분석이다).
+- 결과: 발동 8,765쌍(규칙 209, 즉 전부개) 중 "위반 불가"로 본 것 0. 분석이 "위반 불가"라 한 (GDS, 규칙) 쌍은 480,434개다.
+- 묶이지 않은 golden 항목이 하나라도 있으면 시험이 실패한다(층을 모르는 실행을 조용히 빼지 않는다).
+- `drc-vacuity-corpus.json`은 저장소 밖 GDS(변형본은 `--kit`으로 다시 만들 수 있다, 칩은 기준점 폴더)의 층 목록이다. golden이 아니라 우리 KLayout 결과이며, 해시로 golden에 묶인다. 다시 만드는 명령은 아래와 같다.
+
+```sh
+python scripts/asic/drc_vacuity.py analyze --pdk NSPL키트경로
+python scripts/asic/drc_vacuity.py corpus \
+  --mutations drc-mutations-20261128=변형본1차폴더 --mutations drc-mutations-20261128b=변형본2차폴더 \
+  --chip chip-openflow-20261128=코어.gds@v_ternary8_top ... --chip chip-v2-20261128=v2칩.gds
+python scripts/asic/drc_vacuity.py cross-check
+python scripts/asic/drc_vacuity.py gds --gds 칩.gds --top ternary8_sop28
+```
+
+저장소 밖 결과(C10 fixture 132개)도 같은 방법으로 대조했다(아래 실행 결과). golden이 저장소에 들어오면 시험이 자동으로 포함한다.
+
+### 5. 기록
+
+- 대응표 DRC 행과 `drc-unported-rules`는 "옮긴 규칙 N + 이 칩에서 위반 불가 M + 위반 가능 K"로 나눠 적는다. 위반 불가는 옮긴 것이 아니다.
+- CODEOWNERS: `drc_vacuity.py`, `drc-vacuity.json`, `drc-vacuity-corpus.json`.
+
+### 파일
+
+| 파일 | 내용 |
+| --- | --- |
+| `scripts/asic/drc_vacuity.py` | deck 분석, 판정, KLayout 층 확인, golden 대조, CLI |
+| `scripts/asic/drc_audit.py` | 분석 확인, 층 확인, 미이식 규칙 판정, `pass` 상태, 요약 |
+| `scripts/asic/flow.py` | `asic-drc`를 코어·칩 감사로 판정(`drc_decision`, `run_drc_audits`) |
+| `verification/asic/drc-vacuity.json` | 분석 결과(생성물) |
+| `verification/asic/drc-vacuity-corpus.json` | 변형본·칩 GDS 층 목록(생성물) |
+| `verification/reliability/**` | 대응표 DRC 행, 미검증 `drc-unported-rules` |
+| `tests/asic/test_drc_vacuity.py` | 연산 규칙, 분석 고정, Calibre 대조, 흐름 판정, KLayout 층 확인 |
+| `.github/CODEOWNERS`, `docs/specs/*` | 새 파일 리뷰 요청, 이 SPEC |
+
+## 합격 조건과 검증
+
+1. 연산 규칙 시험(`OperatorTests`)이 표의 규칙과 fail closed를 지킨다.
+2. 분석 파일 = 키트 deck 분석(`drc_audit.py` 실행마다, `SSC_TEST_NSPL_KIT`가 있으면 시험에서도).
+3. Calibre golden 전체에서 어긋남 0, 묶이지 않은 항목 0.
+4. 흐름 `run_asic --gate`(칩): 종료 코드 0. `asic-drc`는 위반 가능 규칙이 남으면 `unsupported`.
+5. `baseline-guard`는 대응표·미검증 목록 변경으로 실패한다(기준점 PR, 도재겸 우회 머지).
+
+{RESULTS}
+
+## 한계
+
+- **deck 해석은 우리 판단이다.** 연산마다 "비는 조건"은 SVRF 연산의 뜻에서 정했다(위 표). Calibre 대조는 "Calibre가 발동했는데 분석이 위반 불가"인 오류만 잡는다. 분석이 너무 넓게 "위반 가능"이라 하는 것은 안전 쪽이라 잡지 않는다.
+- **대조가 덮지 못하는 조건.** Calibre가 한 번도 발동하지 않은 규칙은 그 조건을 Calibre로 시험한 적이 없다. 발동한 규칙도 "이 층이 없으면 안 난다"를 직접 시험한 것은 아니고, 발동한 GDS마다 분석이 그 층들이 있다고 본 것만 확인한다.
+- **층 확인은 도형 유무만 본다.** 폭 0 PATH·면적 0 다각형도 "있음"으로 센다(안전 쪽). datatype을 가리지 않는다(deck과 같다).
+- **늘 위반 가능한 규칙.** PWELL은 PSUB(칩 전체 EXTENT)를 포함한다. 그래서 미이식 규칙 중 `1.PWL.bad1`은 `empty_when`이 비어 어느 GDS에서도 위반 불가가 되지 않는다. 옮겨야 한다(묶음 2).
+- **ESD 층 번호.** deck v1.1은 층 번호를 바꿨다(머리말: ESDI 109 → 26, ESD 26 → 52). 키트 GPIO가 들어간 칩에는 26번(ESDI) 도형이 38개 있고 52번(ESD)은 없다. 그래서 `19.IO.*`·`20.LU.*` 16개가 위반 불가다. deck이 읽는 대로의 판정이며 Calibre도 같은 칩에서 0건이다. GPIO가 예전 번호(26 = ESD)로 그려졌다면 ESD 규칙이 GPIO에 걸리지 않는 것은 키트 쪽 문제다. 이 SPEC은 판단하지 않는다.
+
+## RFC 확인
+
+RFC 0001의 연산·통신·오류·리셋 규칙과 정답 모델은 바꾸지 않는다. RTL을 바꾸지 않고 검사 판정만 더한다.
+
+RFC 0002 DOC01~DOC04에 따라 이 문서는 구현 계획과 결과 기록이며 제작 규약을 정하지 않는다. "위반 불가"는 키트 deck의 식과 GDS의 층 유무에서 나온 판단이며 Calibre 실행 결과가 아니다. 제출 승인도 아니다. 사실(Calibre 결과, 층 수)과 구현 판단(연산의 비는 조건)을 나눠 적었다. PR01·AUTO01에 따라 기능 브랜치에서 PR로 검토받고, 기준 파일 변경은 SPEC 0019대로 도재겸이 근거를 확인한 뒤 우회 머지한다.

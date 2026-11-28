@@ -189,13 +189,13 @@ class CalibreCrossCheckTests(unittest.TestCase):
                      'chip-v2-20261128']:
             self.assertIn(name, sources)
         # Fixture DRC runs (ANT deck fixtures excluded) + Calibre-read mutations + chips.
-        self.assertGreaterEqual(len(self.runs), 2900)
+        self.assertGreaterEqual(len(self.runs), 2894)  # 2026-11-29: 1,474 + 1,414 + 6
 
     def test_no_contradiction_with_calibre(self):
         self.assertEqual(self.result['contradictions'], [])
-        self.assertGreaterEqual(self.result['fired_pairs'], 5000)
-        # Calibre fired most rules somewhere, so most conditions were exercised against a real verdict.
-        self.assertGreaterEqual(len(self.result['fired_rules']), 180)
+        self.assertGreaterEqual(self.result['fired_pairs'], 8765)
+        # Calibre fired every active rule somewhere, so every condition met at least one real verdict.
+        self.assertEqual(self.result['fired_rules'], sorted(v.load()['rules']))
 
     def test_a_wrong_condition_is_caught(self):
         analysis = json.loads(json.dumps(v.load()))

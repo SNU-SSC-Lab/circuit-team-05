@@ -30,15 +30,15 @@
     {
       "id": "drc-unported",
       "stage": "DRC 미구현 규칙",
-      "open_source": "(미구현) KLayout으로 옮기지 않은 85개 규칙과 전역 OFFGRID 일부",
+      "open_source": "(미구현) KLayout으로 옮기지 않은 85개 규칙과 전역 OFFGRID 일부. 규칙마다 입력 층이 없으면 위반이 나올 수 없다는 층 부재 판정(SPEC 0024, 층 확인은 KLayout)",
       "commercial": "Calibre v2023.4_17.10, 키트 DRC deck 무수정(sha256 6c012073…c4f0f)",
       "verdict": "no_evidence",
       "scope": "85개 규칙 + ACUTE·NONSIMPLE의 fixture 478개",
-      "note": "Calibre golden 확보: Calibre가 판정한 476개 중 475개가 가설대로, 0227(꼭짓점만 닿은 다각형)은 Calibre가 NONSIMPLE로 보지 않아 정의의 fail을 고침. 0225·0226(자기 교차)은 Calibre가 입력을 거부해 사유가 붙은 제외. 규칙은 KLayout 판정이 없어 대조 전. ACUTE·NONSIMPLE 7개는 SPEC 0023 입력 검사 시험(GlobalFlagTests)이 Calibre 경고·거부와 대조(모두 같음). 처음 755개 중 금속·via·PAD 17개 규칙의 228개는 SPEC 0021, SKEW·POLY2 저항 11개 규칙의 49개는 SPEC 0023에서 옮겨 drc-fixtures 행으로 감(파일은 그대로, check-pending이 moved로 셈)",
-      "pr_check": "판정 대조는 하지 않음. reliability-table이 PR마다 fixture 정의(drc_cases_pending.py)와 golden이 1:1인지 확인(reliability.py check-pending)",
+      "note": "Calibre golden 확보: Calibre가 판정한 476개 중 475개가 가설대로, 0227(꼭짓점만 닿은 다각형)은 Calibre가 NONSIMPLE로 보지 않아 정의의 fail을 고침. 0225·0226(자기 교차)은 Calibre가 입력을 거부해 사유가 붙은 제외. 규칙은 KLayout 판정이 없어 대조 전. ACUTE·NONSIMPLE 7개는 SPEC 0023 입력 검사 시험(GlobalFlagTests)이 Calibre 경고·거부와 대조(모두 같음). 처음 755개 중 금속·via·PAD 17개 규칙의 228개는 SPEC 0021, SKEW·POLY2 저항 11개 규칙의 49개는 SPEC 0023에서 옮겨 drc-fixtures 행으로 감(파일은 그대로, check-pending이 moved로 셈). 2026-11-29 층 부재 판정(SPEC 0024): 17-pad 칩은 옮긴 124 + 위반 불가 54 + 위반 가능 31, 코어는 124 + 58 + 27. 위반 불가는 규칙을 옮긴 것이 아니다. deck 식으로 구한 \"비는 조건\"을 저장소의 Calibre golden 전부에 대조해 Calibre가 발동한 규칙을 위반 불가로 본 것 0(Calibre 실행 2,894개: fixture·pending 1,474, 변형본 1,414, 칩 6. 발동 8,765쌍, 209개 규칙 모두 한 번 이상 발동, 미이식 85개는 4,176쌍)",
+      "pr_check": "판정 대조는 하지 않음. reliability-table이 PR마다 fixture 정의(drc_cases_pending.py)와 golden이 1:1인지 확인(reliability.py check-pending). tests/asic가 PR마다 층 부재 분석을 Calibre golden 전부와 대조(test_drc_vacuity.py), asic-gate가 코어·칩 GDS마다 미이식 규칙을 위반 불가·위반 가능으로 판정(asic-drc)",
       "evidence": ["golden/drc-unported-20261128/golden.json"],
       "unverified": ["drc-unported-rules", "drc-global-flags"],
-      "updated": "2026-11-28"
+      "updated": "2026-11-29"
     },
     {
       "id": "drc-chip-v2",
@@ -47,11 +47,11 @@
       "commercial": "Calibre v2023.4_17.10, 키트 DRC deck 무수정",
       "verdict": "match",
       "scope": "v2 칩 1건(Cadence 제작), seal ring 없는 판·있는 판, 구현 규칙 범위",
-      "note": "seal ring 없음: KLayout 0 ↔ Calibre 0. seal ring 있음: KLayout 0 ↔ Calibre 1(1.PWL.bad1, KLayout 미구현 규칙). 2026-11-28 금속·via·PAD 17개 규칙(SPEC 0021)을 더한 113개로 다시 실행해도 두 판 모두 KLayout 0. SKEW·POLY2 저항 11개 규칙(SPEC 0023)을 더한 124개도 두 판 모두 KLayout 0, 전역 입력 플래그 없음",
+      "note": "seal ring 없음: KLayout 0 ↔ Calibre 0. seal ring 있음: KLayout 0 ↔ Calibre 1(1.PWL.bad1, KLayout 미구현 규칙). 2026-11-28 금속·via·PAD 17개 규칙(SPEC 0021)을 더한 113개로 다시 실행해도 두 판 모두 KLayout 0. SKEW·POLY2 저항 11개 규칙(SPEC 0023)을 더한 124개도 두 판 모두 KLayout 0, 전역 입력 플래그 없음. 미이식 85개(SPEC 0024 층 부재 판정): 두 판 모두 CAP·BJT·DIODE·ESD(52) 층이 없어 위반 불가 54, 위반 가능 31(오픈소스 흐름 칩과 같음). seal ring 판의 Calibre 1.PWL.bad1 1건은 분석에서도 위반 가능(PWELL은 PSUB를 포함해 늘 있음)",
       "pr_check": "PR마다 확인하지 않음. v2 GDS는 저장소 밖에 두고 기준점에서만 다시 대조",
       "evidence": ["golden/chip-v2-20261128/summary.json"],
       "unverified": ["drc-unported-rules"],
-      "updated": "2026-11-28"
+      "updated": "2026-11-29"
     },
     {
       "id": "drc-chip-openflow",
@@ -60,11 +60,11 @@
       "commercial": "Calibre v2023.4_17.10, 키트 DRC deck 무수정(sha256 6c012073…c4f0f)",
       "verdict": "match",
       "scope": "오픈소스 흐름 코어·SOP28 칩 2건(17-pad 제안 핀맵), 구현 규칙 범위",
-      "note": "17-pad 핀맵(3팀 후보 A 배치, NC 11개는 frame PAD80만)의 같은 GDS: 코어 v_ternary8_top(sha256 fde9f6f9…) KLayout 구현 규칙 124개 0 ↔ Calibre 0(RULECHECK 209개), SOP28 칩 ternary8_sop28(sha256 181d5a48…) KLayout 124개 0 ↔ Calibre 0. 두 GDS 모두 전역 입력 플래그(NONSIMPLE·ACUTE·OFFGRID) 없음. 처음 113개로 확인했고, SKEW·POLY2 저항 11개 규칙(SPEC 0023)을 더한 124개로 다시 실행해도 둘 다 0. 이력: 28-pad 칩(967bcad6…)과 그 코어(fa6ab910…)도 KLayout 0 ↔ Calibre 0(golden/chip-openflow-20261128), 113개·124개로 다시 실행해도 KLayout 0",
-      "pr_check": "구현 규칙 DRC 0건은 asic-gate가 PR마다 새 GDS로 확인(drc_audit.py, 코어·칩). Calibre 대조는 기준점에서만",
+      "note": "17-pad 핀맵(3팀 후보 A 배치, NC 11개는 frame PAD80만)의 같은 GDS: 코어 v_ternary8_top(sha256 fde9f6f9…) KLayout 구현 규칙 124개 0 ↔ Calibre 0(RULECHECK 209개), SOP28 칩 ternary8_sop28(sha256 181d5a48…) KLayout 124개 0 ↔ Calibre 0. 두 GDS 모두 전역 입력 플래그(NONSIMPLE·ACUTE·OFFGRID) 없음. 처음 113개로 확인했고, SKEW·POLY2 저항 11개 규칙(SPEC 0023)을 더한 124개로 다시 실행해도 둘 다 0. 이력: 28-pad 칩(967bcad6…)과 그 코어(fa6ab910…)도 KLayout 0 ↔ Calibre 0(golden/chip-openflow-20261128), 113개·124개로 다시 실행해도 KLayout 0. 미이식 85개(SPEC 0024 층 부재 판정): 칩은 CAP·BJT·DIODE·ESD(52) 층이 없어 54개가 위반 불가, 31개가 위반 가능(미검증). 코어는 POLY2·LVSD도 없어 위반 불가 58·위반 가능 27",
+      "pr_check": "구현 규칙 DRC 0건과 미이식 규칙의 위반 불가·위반 가능은 asic-gate가 PR마다 새 GDS로 확인(drc_audit.py 코어·칩, asic-drc). Calibre 대조는 기준점에서만",
       "evidence": ["golden/chip-openflow17-20261128/summary.json", "golden/chip-openflow-20261128/summary.json"],
       "unverified": ["drc-unported-rules"],
-      "updated": "2026-11-28"
+      "updated": "2026-11-29"
     },
     {
       "id": "lvs-core",

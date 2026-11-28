@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "updated": "2026-11-28",
+  "updated": "2026-11-29",
   "items": [
     {
       "id": "drc-unported-rules",
-      "what": "Calibre DRC deck 활성 209개 중 KLayout으로 옮기지 않은 85개 규칙(drc-rules.json의 implementation이 unported인 규칙)",
-      "why": "well 전위·연결 조건, tap 거리, active·poly·implant의 edge 조건, ESD·guard ring, 칩에 없는 소자(CAP·BJT·diode)처럼 단순 폭·간격으로 옮길 수 없는 규칙이 남아 있다. 옮긴 124개만 Calibre golden과 판정이 일치한다(넓은 금속의 조건부 간격·via 둘러싸기·via 배열·PAD 간격 17개는 2026-11-28 SPEC 0021, SKEW·POLY2 저항 11개는 SPEC 0023에서 옮김). 2026-11-28 남은 85개 규칙 모두 fixture의 Calibre 판정을 받았다(golden/drc-unported-20261128, 남은 DRC fixture 478개 중 ACUTE·NONSIMPLE 7개를 뺀 471개, 정의는 scripts/asic/drc_cases_pending.py). KLayout 판정이 아직 없다.",
-      "exit_evidence": "남은 규칙을 모두 옮기고(ported) 기준점에서 그 fixture의 Calibre golden을 받아 모든 규칙이 verified가 된 기록",
+      "what": "Calibre DRC deck 활성 209개 중 KLayout으로 옮기지 않은 85개 규칙(drc-rules.json의 implementation이 unported인 규칙) 가운데, 검사하는 GDS에 입력 층이 있어 위반이 나올 수 있는 규칙(위반 가능). 17-pad 칩 ternary8_sop28에서 31개, 코어 v_ternary8_top에서 27개",
+      "why": "well 전위·연결 조건, tap 거리, active·poly·implant의 edge 조건, ESD·guard ring, 칩에 없는 소자(CAP·BJT·diode)처럼 단순 폭·간격으로 옮길 수 없는 규칙이 남아 있다. 옮긴 124개만 Calibre golden과 판정이 일치한다(넓은 금속의 조건부 간격·via 둘러싸기·via 배열·PAD 간격 17개는 2026-11-28 SPEC 0021, SKEW·POLY2 저항 11개는 SPEC 0023에서 옮김). 2026-11-28 남은 85개 규칙 모두 fixture의 Calibre 판정을 받았다(golden/drc-unported-20261128, 남은 DRC fixture 478개 중 ACUTE·NONSIMPLE 7개를 뺀 471개, 정의는 scripts/asic/drc_cases_pending.py). KLayout 판정이 아직 없다. 2026-11-29 SPEC 0024: deck 식에서 규칙마다 \"이 층들이 없으면 출력이 빈다\"를 구해(verification/asic/drc-vacuity.json), GDS마다 없는 층으로 미이식 규칙을 위반 불가·위반 가능으로 나눈다. 17-pad 칩(sha256 181d5a48…): 옮긴 규칙 124 + 이 칩에서 위반 불가 54(CAP 14·BJT 14·DIODE 10·ESD(52) 16개 규칙) + 위반 가능 31(남은 일). 코어(fde9f6f9…): 124 + 위반 불가 58(위 54 + POLY2·LVSD가 없어 7.CONT.S6·S7·S8·E4) + 위반 가능 27. 위반 불가는 옮긴 것이 아니다. KLayout이 그 규칙을 판정하지 않고, 입력 층이 없다는 사실만 쓴다. 이 분석은 저장소의 Calibre golden 전부(fixture·변형본·칩)에서 Calibre가 발동한 규칙을 위반 불가로 본 적이 없다(tests/asic/test_drc_vacuity.py).",
+      "exit_evidence": "검사하는 코어·칩 GDS에서 위반 가능한 미이식 규칙을 모두 옮기고(ported) 기준점에서 그 fixture의 Calibre golden을 받아 verified가 된 기록. 그러면 asic-drc가 pass가 된다(SPEC 0024). 새 층을 쓰는 설계가 들어오면 그 층의 규칙이 다시 위반 가능이 된다",
       "allows_checks": ["asic-drc"],
-      "docs": ["docs/specs/0019-merge-gate.md", "docs/verification/nspl-drc-rule-audit.md", "verification/asic/drc-rules.json", "verification/reliability/golden/drc-unported-20261128/README.md"]
+      "docs": ["docs/specs/0019-merge-gate.md", "docs/specs/0024-drc-vacuity.md", "docs/verification/nspl-drc-rule-audit.md", "verification/asic/drc-rules.json", "verification/reliability/golden/drc-unported-20261128/README.md"]
     },
     {
       "id": "drc-global-flags",

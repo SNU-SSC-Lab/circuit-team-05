@@ -72,7 +72,7 @@ python scripts/asic/drc_audit.py --pdk NSPL키트경로 --gds 코어.gds --top v
 python scripts/asic/drc_audit.py --pdk NSPL키트경로 --gds 조립칩.gds --top ternary8_sop28 --out 새칩검사폴더
 ```
 
-`drc_audit.py` 종료 코드 0은 목록 확인과 **구현된 기하 검사**에 오류가 없다는 뜻이다. JSON에는 미완료 상태가 남으며 제작 통과가 아니다. 위반·입력 변경·목록 누락·잘못된 공정 해시는 1로 끝난다. 예전 `drc.py` 기본 routing 프로필과 7개 연습 시험은 유지한다. 확장 기하 프로필은 이 감사 명령으로 별도 실행한다.
+`drc_audit.py` 종료 코드 0은 목록 확인과 **구현된 기하 검사**에 오류가 없다는 뜻이다. 2026-11-29부터 미이식 규칙은 층 부재 판정(SPEC 0024, `scripts/asic/drc_vacuity.py`)을 받는다. GDS에 규칙의 입력 층이 없으면 위반 불가, 있으면 위반 가능(미검증)이다. 결과는 `result.json`의 `unported_impossible`·`unported_possible`, 층별 도형 수는 `layers.json`, 요약은 `summary.md`에 있다. 위반 가능이 0이고 옮긴 규칙이 모두 verified일 때만 상태가 `pass`다. 위반 불가는 규칙을 옮긴 것이 아니다. JSON에는 미완료 상태가 남으며 제작 통과가 아니다. 위반·입력 변경·목록 누락·잘못된 공정 해시는 1로 끝난다. 예전 `drc.py` 기본 routing 프로필과 7개 연습 시험은 유지한다. 확장 기하 프로필은 이 감사 명령으로 별도 실행한다.
 
 GitHub workflow는 원본 목록·확장 도형 시험을 먼저 확인하고 GDS 생성 후 코어/조립칩 감사를 따로 수행한다. 앞 ASIC strict 판정이 실패해도 GDS가 있으면 이 독립 검사는 실행한다. 요약과 결과는 같은 artifact에 7일 보관한다. GitHub 실행기 한도가 막혀 있으면 원격 미실행으로 기록한다. 현재 전체 ASIC strict 판정의 미확인 항목을 성공으로 바꾸지 않는다.
 

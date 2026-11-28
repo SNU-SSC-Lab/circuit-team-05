@@ -32,4 +32,6 @@
 
 - [0023 DRC 미이식 규칙 묶음 4](0023-drc-port-batch4.md): SKEW와 POLY2 저항 10개 규칙을 KLayout으로 옮겨 fixture 49개·변형본 두 golden에서 Calibre와 일치(verified DRC 124개), deck 전역 플래그 NONSIMPLE·ACUTE·OFFGRID는 입력 오류
 
+- [0024 DRC 미이식 규칙의 층 부재 판정](0024-drc-vacuity.md): deck 식으로 규칙마다 "이 층들이 없으면 위반이 나올 수 없음"을 구하고, GDS마다 없는 층으로 미이식 규칙을 위반 불가·위반 가능으로 나눔. Calibre golden 전체와 어긋남 0
+
 index.json은 검사 대상 파일과 확인한 규약의 버전을 기록한다. SHA256은 파일 내용으로 계산한 식별값이다. 사람이 읽는 설명은 각 SPEC의 RFC 확인 항목에 둔다.

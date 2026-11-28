@@ -43,7 +43,7 @@ flowchart TD
 | `asic-chip-connectivity` | 탐침점(17-pad 핀맵에서 174개: pad·GPIO·레일·코어 핀·코어 ring·NC pad) 및 모든 코어 금속 연결 성분 대조. 조립으로 생긴 단선·합선 검사. NC pad가 어느 net과도 붙지 않았는지도 본다 |
 | `asic-chip-antenna` | 같은 antenna 검사를 GPIO pad를 포함한 SOP28 칩 GDS에 실행 |
 
-`asic-pex`, `asic-drc`, `asic-chip-lvs`, `asic-chip-timing`, `asic-pinmap`은 현재 `unsupported`다. 이 항목이 남으면 전체 상태는 `incomplete`, 기본 명령의 종료 코드는 1이다. 실행 오류나 실제 위반은 `fail`, 앞 단계 때문에 못 돌린 검사는 `not_run`이다.
+`asic-pex`, `asic-drc`, `asic-chip-lvs`, `asic-chip-timing`, `asic-pinmap`은 현재 `unsupported`다. `asic-drc`는 코어·칩 GDS마다 `drc_audit.py`를 돌려 정한다(SPEC 0024). 구현 규칙 위반이 있으면 `fail`, 옮긴 규칙이 모두 verified이고 미이식 규칙이 모두 그 GDS에 입력 층이 없어 위반 불가이면 `pass`, 위반 가능한 미이식 규칙이 남으면 `unsupported`(detail에 그 규칙 목록). 이 항목이 남으면 전체 상태는 `incomplete`, 기본 명령의 종료 코드는 1이다. 실행 오류나 실제 위반은 `fail`, 앞 단계 때문에 못 돌린 검사는 `not_run`이다.
 
 ## 1팀 방식과 비교한 선택
 
