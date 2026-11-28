@@ -7,12 +7,12 @@
       "open_source": "KLayout 0.28.16 구현 규칙 124개",
       "commercial": "Calibre v2023.4_17.10, 키트 DRC deck 무수정(sha256 6c012073…c4f0f)",
       "verdict": "match",
-      "scope": "구현 124개 규칙의 fixture 728개(첫 묶음 427개 + 둘러싸기 경계 24개 + 금속·via·PAD 묶음 228개 + SKEW·POLY2 저항 묶음 49개)",
-      "note": "728개 중 726개 대상 규칙 발동 여부 일치, 2개(0169·0170, dbu 시험)는 Calibre가 입력을 거부해 사유가 붙은 제외. 둘러싸기 경계 24개(0427~0450: 일부 겹침·겹침 없음·안쪽 섬·바깥 근접)는 모두 정의의 기대값과 같음. 금속·via·PAD 17개 규칙의 228개(0553~0780, SPEC 0021)는 pending golden 항목을 그대로 옮긴 것으로 모두 일치. SKEW·POLY2 저항 11개 규칙의 49개(0781~0829, SPEC 0023)도 같음. 마커 수 차이 0242·0408은 기록만",
+      "scope": "구현 124개 규칙의 fixture 770개(첫 묶음 427개 + 둘러싸기 경계 24개 + 금속·via·PAD 묶음 228개 + SKEW·POLY2 저항 묶음 49개 + 해석 확인 C10 42개)",
+      "note": "770개 중 767개 대상 규칙 발동 여부 일치, 3개(0169·0170·C10 0011, dbu 시험)는 Calibre가 입력을 거부해 사유가 붙은 제외. 둘러싸기 경계 24개(0427~0450: 일부 겹침·겹침 없음·안쪽 섬·바깥 근접)는 모두 정의의 기대값과 같음. 금속·via·PAD 17개 규칙의 228개(0553~0780, SPEC 0021)는 pending golden 항목을 그대로 옮긴 것으로 모두 일치. SKEW·POLY2 저항 11개 규칙의 49개(0781~0829, SPEC 0023)도 같음. 2026-11-29 C10 42개(묶음 1 31개·묶음 4 11개: WITH WIDTH 대각선 목·45° 금속, 꼬리 안 구멍, 경계에 닿은 via, 팔각 PAD, 45°·ㄱ자 저항 등)를 더함. 처음 대조에서 0021(꼬리 안 구멍, 8.MET1.S2)만 KLayout이 더 잡아 고침(MET1 안의 WITH WIDTH 경계 변을 재지 않음), 놓친 쪽 0. 0072는 Calibre 판정으로 정의를 고침. 같은 C10 GDS 128개에 verified 규칙 136개 = 13,408 판정도 모두 일치. 마커 수 차이 0242·0408 등은 기록만",
       "pr_check": "reliability-table이 PR마다 fixture를 다시 만들어 verified 규칙의 KLayout 판정이 fixture golden과 같은지 확인(reliability.py check)",
-      "evidence": ["golden/drc-fixtures-20261128/golden.json", "golden/drc-fixtures-20261128b/golden.json", "golden/drc-fixtures-20261128c/golden.json", "golden/drc-fixtures-20261128e/golden.json"],
+      "evidence": ["golden/drc-fixtures-20261128/golden.json", "golden/drc-fixtures-20261128b/golden.json", "golden/drc-fixtures-20261128c/golden.json", "golden/drc-fixtures-20261128e/golden.json", "golden/drc-fixtures-20261128g/golden.json"],
       "unverified": [],
-      "updated": "2026-11-28"
+      "updated": "2026-11-29"
     },
     {
       "id": "drc-mutations",
@@ -30,15 +30,15 @@
     {
       "id": "drc-unported",
       "stage": "DRC 미구현 규칙",
-      "open_source": "(미구현) KLayout으로 옮기지 않은 85개 규칙과 전역 OFFGRID 일부",
+      "open_source": "(미구현) KLayout으로 옮기지 않은 85개 규칙",
       "commercial": "Calibre v2023.4_17.10, 키트 DRC deck 무수정(sha256 6c012073…c4f0f)",
       "verdict": "no_evidence",
-      "scope": "85개 규칙 + ACUTE·NONSIMPLE의 fixture 478개",
-      "note": "Calibre golden 확보: Calibre가 판정한 476개 중 475개가 가설대로, 0227(꼭짓점만 닿은 다각형)은 Calibre가 NONSIMPLE로 보지 않아 정의의 fail을 고침. 0225·0226(자기 교차)은 Calibre가 입력을 거부해 사유가 붙은 제외. 규칙은 KLayout 판정이 없어 대조 전. ACUTE·NONSIMPLE 7개는 SPEC 0023 입력 검사 시험(GlobalFlagTests)이 Calibre 경고·거부와 대조(모두 같음). 처음 755개 중 금속·via·PAD 17개 규칙의 228개는 SPEC 0021, SKEW·POLY2 저항 11개 규칙의 49개는 SPEC 0023에서 옮겨 drc-fixtures 행으로 감(파일은 그대로, check-pending이 moved로 셈)",
+      "scope": "85개 규칙 + 전역 입력 플래그(ACUTE·NONSIMPLE·OFFGRID)의 fixture 512개",
+      "note": "Calibre golden 확보: Calibre가 판정한 476개 중 475개가 가설대로, 0227(꼭짓점만 닿은 다각형)은 Calibre가 NONSIMPLE로 보지 않아 정의의 fail을 고침. 0225·0226(자기 교차)은 Calibre가 입력을 거부해 사유가 붙은 제외. 규칙은 KLayout 판정이 없어 대조 전. ACUTE·NONSIMPLE 7개는 SPEC 0023 입력 검사 시험(GlobalFlagTests)이 Calibre 경고·거부와 대조(모두 같음). 처음 755개 중 금속·via·PAD 17개 규칙의 228개는 SPEC 0021, SKEW·POLY2 저항 11개 규칙의 49개는 SPEC 0023에서 옮겨 drc-fixtures 행으로 감(파일은 그대로, check-pending이 moved로 셈). 2026-11-29 C10 34개 추가(golden/drc-unported-20261128b): 묶음 2 규칙 19개(EXTENT는 deck이 쓰지 않는 층을 넣지 않음, strap이 CONT에 변만 닿으면 NWELL을 잇지 않음 등, 모두 가설대로)와 전역 플래그 15개. 플래그는 GlobalFlagTests가 KLayout 입력 검사와 대조해 모두 같음(오목 예각 V홈 0103은 KLayout이 처음에 놓쳐 고침, 반대 방향 고리 0107·0108은 Calibre 입력 거부 = KLayout 입력 오류). 이로써 미검증 drc-global-flags를 닫음",
       "pr_check": "판정 대조는 하지 않음. reliability-table이 PR마다 fixture 정의(drc_cases_pending.py)와 golden이 1:1인지 확인(reliability.py check-pending)",
-      "evidence": ["golden/drc-unported-20261128/golden.json"],
-      "unverified": ["drc-unported-rules", "drc-global-flags"],
-      "updated": "2026-11-28"
+      "evidence": ["golden/drc-unported-20261128/golden.json", "golden/drc-unported-20261128b/golden.json"],
+      "unverified": ["drc-unported-rules"],
+      "updated": "2026-11-29"
     },
     {
       "id": "drc-chip-v2",
@@ -47,11 +47,11 @@
       "commercial": "Calibre v2023.4_17.10, 키트 DRC deck 무수정",
       "verdict": "match",
       "scope": "v2 칩 1건(Cadence 제작), seal ring 없는 판·있는 판, 구현 규칙 범위",
-      "note": "seal ring 없음: KLayout 0 ↔ Calibre 0. seal ring 있음: KLayout 0 ↔ Calibre 1(1.PWL.bad1, KLayout 미구현 규칙). 2026-11-28 금속·via·PAD 17개 규칙(SPEC 0021)을 더한 113개로 다시 실행해도 두 판 모두 KLayout 0. SKEW·POLY2 저항 11개 규칙(SPEC 0023)을 더한 124개도 두 판 모두 KLayout 0, 전역 입력 플래그 없음",
+      "note": "seal ring 없음: KLayout 0 ↔ Calibre 0. seal ring 있음: KLayout 0 ↔ Calibre 1(1.PWL.bad1, KLayout 미구현 규칙). 2026-11-28 금속·via·PAD 17개 규칙(SPEC 0021)을 더한 113개로 다시 실행해도 두 판 모두 KLayout 0. SKEW·POLY2 저항 11개 규칙(SPEC 0023)을 더한 124개도 두 판 모두 KLayout 0, 전역 입력 플래그 없음. seal ring 판의 1.PWL.bad1은 위치가 아니라 MPW 정적 seal ring 셀의 NODRC 띠 때문(30 µm로 옮겨도 1, 키트 pcell은 0 대신 7.CONT.W·9.VIA1.W·11.VIA2.W, golden/sealring-20261128)",
       "pr_check": "PR마다 확인하지 않음. v2 GDS는 저장소 밖에 두고 기준점에서만 다시 대조",
-      "evidence": ["golden/chip-v2-20261128/summary.json"],
+      "evidence": ["golden/chip-v2-20261128/summary.json", "golden/sealring-20261128/summary.json"],
       "unverified": ["drc-unported-rules"],
-      "updated": "2026-11-28"
+      "updated": "2026-11-29"
     },
     {
       "id": "drc-chip-openflow",

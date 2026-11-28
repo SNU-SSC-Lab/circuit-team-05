@@ -22,6 +22,7 @@ from drc_cases import cases  # noqa: E402
 import reliability  # noqa: E402
 
 GOLDEN = ROOT/'verification'/'reliability'/'golden'/'ant-fixtures-20261128'/'golden.json'
+C10_GOLDEN = ROOT/'verification'/'reliability'/'golden'/'ant-fixtures-20261128b'/'golden.json'
 S = 1000  # precision for 0.001 um GDS (deck PRECISION 1000)
 
 
@@ -65,6 +66,9 @@ class DeckTests(unittest.TestCase):
         everything = set().union(*(drc_antenna.connected_pairs(spec['connect']) for spec in RULES.values()))
         self.assertIn(('CONT', 'CONT_ANTENNA'), everything)
         self.assertFalse([pair for pair in everything if 'DIODE' in pair])
+        # `CONNECT a b` (no BY): the pairs where a shared edge joins and a vertex touch fails closed
+        direct = set().union(*(drc_antenna.connected_pairs(spec['connect'], direct=True) for spec in RULES.values()))
+        self.assertEqual(direct, {('GATE', 'POLY'), ('MET1', 'VIA1'), ('MET2', 'VIA2')})
 
 
 class ReportTests(unittest.TestCase):
@@ -149,7 +153,7 @@ class LimitTests(unittest.TestCase):
 
 class FixtureDataTests(unittest.TestCase):
     def test_moved_fixtures_are_the_calibre_ones(self):
-        ant = [c for c in cases() if c['rule'] in RULES]
+        ant = [c for c in cases() if c['rule'] in RULES][:102]
         golden = json.loads(GOLDEN.read_text(encoding='utf-8'))
         self.assertEqual(golden['meta']['deck_sha256'], drc_antenna.ANT_SOURCE_SHA)
         self.assertEqual([reliability.case_sha256(c) for c in ant], [e['case_sha256'] for e in golden['fixtures']])
@@ -157,6 +161,24 @@ class FixtureDataTests(unittest.TestCase):
         self.assertEqual(len(ant), 102)
         # every RULECHECK has a violating fixture in a rotated, mirrored child cell
         self.assertEqual({c['rule'] for c in ant if c['hierarchy'] and c['fail']}, set(RULES))
+
+    def test_c10_fixtures_are_the_calibre_ones(self):
+        # C10: touch-only contacts, POLY jumper diodes, shared gates, dbu 0.0005 (golden/ant-fixtures-20261128b)
+        ant = [c for c in cases() if c['rule'] in RULES][102:]
+        golden = json.loads(C10_GOLDEN.read_text(encoding='utf-8'))
+        self.assertEqual(golden['meta']['deck_sha256'], drc_antenna.ANT_SOURCE_SHA)
+        self.assertEqual(len(ant), 23)
+        self.assertEqual([reliability.case_sha256(c) for c in ant], [e['case_sha256'] for e in golden['fixtures']])
+        for case, entry in zip(ant, golden['fixtures']):
+            with self.subTest(gds=entry['gds']):
+                if entry['calibre'] == 'refused':  # dbu 0.0005: Calibre and the port refuse the input
+                    self.assertTrue(case['raises'])
+                    self.assertIn('database precision 2000', entry['refused_reason'])
+                else:
+                    self.assertEqual(case['fail'], entry['calibre'] == 'fired')
+                    self.assertFalse(case['raises'])
+        corrected = [e['gds'] for e in golden['fixtures'] if 'run_case_sha256' in e]
+        self.assertEqual(corrected, ['0114-ANT_05_1-t4-two-via1-abut-m1-edge.gds'])
 
     def test_flow_requires_antenna_checks(self):
         from asic.flow import CORE_CHECKS, CHIP_CHECKS, UNVERIFIED, exit_status, load_allowed
@@ -184,7 +206,7 @@ from drc_antenna import check, AntennaInputError
 result = {}
 for case in json.load(open(os.environ['SSC_TEST_CASES'])):
     layout = pya.Layout()
-    layout.dbu = .001
+    layout.dbu = case.get('dbu', .001)
     cells = {'top': layout.create_cell('top')}
     for name in case['cells']:
         cells.setdefault(name, layout.create_cell(name))
@@ -226,7 +248,7 @@ def run_cases(batch_cases):
 
 def from_fixture(index, case):
     """drc_cases.py fixture as drc_fixture_test.py writes it (hierarchy: leaf in middle, rotated and mirrored)."""
-    spec = {'name': f'{index:04}', 'rules': [case['rule']], 'instances': []}
+    spec = {'name': f'{index:04}', 'rules': [case['rule']], 'instances': [], 'dbu': case['dbu']}
     if case['hierarchy']:
         spec['cells'] = {'leaf': case['shapes'], 'middle': []}
         spec['instances'] = [['middle', 'leaf', 90, True, 30, 40], ['top', 'middle', 0, False, 0, 0]]
@@ -251,6 +273,9 @@ class KLayoutTests(unittest.TestCase):
         fixtures = [(i, c) for i, c in enumerate(cases()) if c['rule'] in RULES]
         result = run_cases([from_fixture(i, c) for i, c in fixtures])
         for index, case in fixtures:
+            if case['raises']:  # C10 0129, dbu 0.0005
+                self.assertIn('differs from the ANT deck PRECISION', result[f'{index:04}'].get('error', ''))
+                continue
             errors, boxes = result[f'{index:04}'][case['rule']]
             with self.subTest(fixture=index, rule=case['rule'], label=case['label']):
                 self.assertEqual(errors > 0, case['fail'])
@@ -292,7 +317,8 @@ class KLayoutTests(unittest.TestCase):
 
 
 # Review 2026-11-28 counterexamples: a 1 um2 gate under a 1000 um M1 (ANT_02_1 value 1052.6 > 400) and
-# contacts that only touch. KLayout's extractor joins touching shapes; the deck's CONNECT needs overlap.
+# contacts that only touch. KLayout's extractor joins touching shapes; Calibre did not join them through
+# `CONNECT ... BY CONT` and did join VIA1 that abuts MET1 (`CONNECT VIA1 MET1`) on the C10 fixtures.
 GATE = [[11, [-1.5, 0, 2, 2]], [14, [-2, -.5, 2.5, 2.5]], [12, [0, -.6, .5, 4]], [12, [-.3, 3.6, .8, 4.7]],
         [31, [-.05, 3.85, .55, 4.45]], [32, [-.5, 3.5, 1000, 5.5]]]
 DIODE = [[11, [20, 20, 24, 24]], [14, [19.5, 19.5, 24.5, 24.5]], [31, [21.7, 21.7, 22.3, 22.3]]]
@@ -301,28 +327,59 @@ BIG_GATE = [[11, [100, 0, 600, 200]], [14, [99, -1, 601, 201]], [12, [300, -1, 3
 
 
 @unittest.skipUnless(shutil.which('klayout'), 'KLayout is not installed')
-class FailClosedTests(unittest.TestCase):
-    def test_touch_only_contacts_and_other_datatypes_fail(self):
+class TouchTests(unittest.TestCase):
+    """What joins a net, as Calibre judged the C10 fixtures (golden/ant-fixtures-20261128b), and what still fails
+    closed: a vertex touch under `CONNECT a b`, an overlap too thin to link, a deck layer on another datatype."""
+
+    @classmethod
+    def setUpClass(cls):
         def case(name, shapes, rules=('ANT_02_1', 'ANT_03_1')):
             return {'name': name, 'rules': list(rules), 'instances': [], 'cells': {'top': shapes}}
-        result = run_cases([
+        # Ag 1.0 um2; 30 VIA1 on the wire (19.2 um2, ANT_05_1 value 19.2) and 2 more that abut it (20.48 > 20)
+        on_wire = [[33, [10+1.6*i, 4.1, 10.8+1.6*i, 4.9]] for i in range(30)]
+        abutting = [[33, [10+1.6*i, 5.5, 10.8+1.6*i, 6.3]] for i in range(2)]
+        cls.result = run_cases([
             case('alone', GATE),
             case('diode-overlap', GATE+DIODE+[[32, [21, 5, 23, 23]]]),
             case('diode-edge-touch', GATE+DIODE+[[32, [21, 5, 23, 21.7]]]),          # M1 ends on the CONT edge
             case('diode-vertex-touch', GATE+DIODE+[[32, [20, 5, 21.7, 21.7]]]),      # one shared corner
             case('big-gate-overlap', GATE+BIG_GATE+[[32, [300, 5.5, 302, 205.4]]], ['ANT_02_1']),
             case('big-gate-edge-touch', GATE+BIG_GATE+[[32, [300, 5.5, 302, 205]]], ['ANT_02_1']),
+            # M1 pad on the diode CONT, meeting the gate's M1 stub at one corner only (C10 0116)
+            case('m1-vertex-touch', GATE+DIODE+[[32, [21.5, 21.5, 22.5, 22.5]], [32, [20.5, 5, 21.5, 21.5]]]),
+            case('m1-overlap', GATE+DIODE+[[32, [21.5, 21.5, 22.5, 22.5]], [32, [20.5, 5, 21.6, 21.6]]]),
+            case('vias-on', GATE+on_wire, ['ANT_05_1']),
+            case('vias-on-and-abutting', GATE+on_wire+abutting, ['ANT_05_1']),       # C10 0114
+            # a VIA1 meets the wire's end corner only: no Calibre result decides that join
+            case('via-corner', GATE+on_wire+[[33, [1000, 5.5, 1000.8, 6.3]]], ['ANT_05_1']),
+            case('thin-overlap', GATE+DIODE+[[32, [21, 5, 23, 21.701]]]),           # 1 dbu over the CONT
             case('wire-on-datatype-1', GATE[:-1]+[[32, [-.5, 3.5, 1000, 5.5], 1]], ['ANT_02_1']),
             # a pin label on 32/1 is text, not a shape the deck measures: still judged (review R1-M1)
             case('label-on-datatype-1', GATE+[[32, 'VDD', 1]], ['ANT_02_1'])])
-        self.assertEqual(result['alone']['ANT_02_1'][0], 1)
-        self.assertEqual(result['diode-overlap']['ANT_02_1'][0], 0)   # a real diode protects the gate
-        self.assertEqual(result['big-gate-overlap']['ANT_02_1'][0], 0)  # 500 um2 of gate dilutes the ratio
-        for name in ('diode-edge-touch', 'diode-vertex-touch', 'big-gate-edge-touch'):
-            self.assertIn('without overlapping', result[name].get('error', ''), (name, result[name]))
-        self.assertIn('every datatype', result['wire-on-datatype-1'].get('error', ''))
-        self.assertEqual(result['label-on-datatype-1']['ANT_02_1'], result['alone']['ANT_02_1'])
 
+    def test_overlap_joins(self):
+        self.assertEqual(self.result['alone']['ANT_02_1'][0], 1)
+        self.assertEqual(self.result['diode-overlap']['ANT_02_1'][0], 0)   # a real diode protects the gate
+        self.assertEqual(self.result['big-gate-overlap']['ANT_02_1'][0], 0)  # 500 um2 of gate dilutes the ratio
+        self.assertEqual(self.result['m1-overlap']['ANT_02_1'][0], 0)
+
+    def test_touch_through_a_cut_does_not_join(self):
+        # CONNECT MET1 ALL_SD BY CONT / MET1 POLY BY CONT: CONT only touching the M1 (C10 0109, 0111, 0112)
+        for name in ('diode-edge-touch', 'diode-vertex-touch', 'big-gate-edge-touch'):
+            self.assertEqual(self.result[name]['ANT_02_1'][0], 1, (name, self.result[name]))
+
+    def test_same_layer_vertex_touch_does_not_join(self):
+        self.assertEqual(self.result['m1-vertex-touch']['ANT_02_1'][0], 1, self.result['m1-vertex-touch'])
+
+    def test_shared_edge_joins_a_direct_connect(self):
+        self.assertEqual(self.result['vias-on']['ANT_05_1'][0], 0)
+        self.assertEqual(self.result['vias-on-and-abutting']['ANT_05_1'][0], 1)
+
+    def test_fail_closed(self):
+        self.assertIn('at a vertex only', self.result['via-corner'].get('error', ''), self.result['via-corner'])
+        self.assertIn('narrower than two dbu', self.result['thin-overlap'].get('error', ''), self.result['thin-overlap'])
+        self.assertIn('every datatype', self.result['wire-on-datatype-1'].get('error', ''))
+        self.assertEqual(self.result['label-on-datatype-1']['ANT_02_1'], self.result['alone']['ANT_02_1'])
 
 if __name__ == '__main__':
     unittest.main()

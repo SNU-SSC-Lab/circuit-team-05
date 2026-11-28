@@ -18,11 +18,21 @@ How one RULECHECK is evaluated (`DRC INCREMENTAL CONNECT YES`, deck line 69):
    short-circuits: a net without gate area gives 0. Equality does not fire, except where the double
    arithmetic itself lands above the limit (ANT_06 with the inexact coefficient 83.33, as Calibre did).
 
+What joins a net, as Calibre did on the C10 fixtures (golden/ant-fixtures-20261128b):
+- Polygons of one layer are one conductor where they overlap or share an edge. Two polygons that touch at
+  one vertex only stay apart (C10 0116: two MET1 pieces meeting at a corner).
+- `CONNECT a b BY c` joins only where c overlaps a and b with positive area. c that only touches a along an
+  edge or at a vertex does not join (C10 0109/0112 edge, 0111 vertex: CONT on MET1).
+- `CONNECT a b` joins where a and b overlap and also where they only share an edge (C10 0114: VIA1 abutting
+  MET1).
+KLayout's extractor joins every touch, so the nets are built from links instead (`_Nets`): no layer is
+connected to itself or to another layer directly, only to link shapes that lie at least one dbu inside
+both parents (the overlap, shrunk by one dbu) or straddle a shared edge (direct CONNECT only).
+
 Fail closed where KLayout and the deck could differ (the check raises AntennaInputError, the report gets
 `error` and the RULECHECKs are not judged):
-- CONNECT joins layers where they overlap with positive area. KLayout's extractor also joins shapes that
-  only touch (an edge or a vertex). Any touch-only contact between two connected layers is reported: the
-  nets there are not the deck's, and no Calibre result fixes what the deck does with them.
+- `CONNECT a b` with a and b touching at a vertex only: no Calibre result fixes whether that joins.
+- An overlap narrower than two dbu, which the one-dbu shrink of a link would lose.
 - The deck's `LAYER MET1 32` reads every datatype; this port reads datatype 0. A shape of a deck layer on
   another datatype is reported instead of being left out silently.
 - The deck has `PRECISION 1000`; Calibre refuses a GDS of another dbu (golden 0169/0170), so this does too.
@@ -148,11 +158,14 @@ def precision(dbu):
     return DECK_PRECISION
 
 
-def connected_pairs(connections):
+def connected_pairs(connections, direct=None):
     """Layer pairs the CONNECTs join: (a, b) for `CONNECT a b`, (a, by) and (by, b) for `BY by`.
-    ACTIVE_DIODE ('DIODE') is part of ALL_SD, so its pairs are covered by ALL_SD's."""
+    direct=True: only the `CONNECT a b` pairs; False: only the BY pairs. ACTIVE_DIODE ('DIODE') is part of
+    ALL_SD, so its pairs are covered by ALL_SD's."""
     pairs = set()
     for a, b, by in connections:
+        if direct is not None and direct == bool(by):
+            continue
         for pair in ([(a, by), (by, b)] if by else [(a, b)]):
             if 'DIODE' not in pair:
                 pairs.add(tuple(sorted(pair)))
@@ -163,10 +176,35 @@ def touch_only(a, b):
     """Places where a shape of b touches a shape of a (edge or vertex) without an overlap next to it.
 
     The part of b within 1 dbu outside a is found; a piece of it that does not touch an a-b overlap is a
-    contact KLayout would connect and the deck's CONNECT would not. A b shape that overlaps a and also
-    touches it elsewhere is reported too (fail closed)."""
+    touch-only contact. A b shape that overlaps a and also touches it elsewhere is reported too."""
     near = (a.sized(1) & b) - a
     return near.not_interacting(a & b)
+
+
+def abut_links(a, b):
+    """Link shapes for `CONNECT a b` where a and b share an edge (C10 0114): each shared edge part longer than
+    two dbu, shortened by one dbu at both ends and widened by one dbu to each side."""
+    return (a.edges() & b.edges()).with_length(3, None, False).extended(-1, -1, 1, 1, False)
+
+
+def vertex_touch(a, b):
+    """Where a shape of b touches a shape of a at a vertex only (not along a shared edge, no overlap next to
+    it). For `CONNECT a b` no Calibre result fixes whether that joins, so check() fails closed on it."""
+    return touch_only(a, b).not_interacting(abut_links(a, b))
+
+
+def overlap_links(a, b):
+    """Link shapes where a and b overlap: the overlap shrunk by one dbu, so a link lies inside both parents
+    and touches no other polygon (one that meets a parent at a vertex only stays apart). An overlap the
+    shrink would lose (narrower than two dbu) cannot be judged like the deck."""
+    overlap = a & b
+    links = overlap.sized(-1)
+    lost = overlap.not_overlapping(links)
+    if not lost.is_empty():
+        box = lost.bbox()
+        raise AntennaInputError(f'{lost.count()} overlaps narrower than two dbu (first near dbu '
+                                f'{[box.left, box.bottom, box.right, box.top]}): too thin to link like the deck')
+    return links
 
 
 def report_problems(report, expected=None):
@@ -189,31 +227,73 @@ def report_problems(report, expected=None):
 
 
 class _Nets:
-    """One netlist extraction over flat regions with the given CONNECTs (KLayout LayoutToNetlist)."""
+    """One netlist extraction over flat regions with the given CONNECTs (KLayout LayoutToNetlist).
 
-    def __init__(self, regions, connections, dbu):
+    The extractor joins shapes that only touch, which the deck does not (module docstring), and it splits
+    large polygons into pieces. So the nets are built on cores: each layer shrunk by one dbu, connected to
+    itself. Two polygons that meet at a vertex only have cores that do not touch. Layers join only through
+    link shapes that lie on the cores (overlap_links, and abut_links for `CONNECT a b`). A layer that is
+    measured (`measure`) is given whole as well, connected to nothing but its core, so its area and perimeter
+    are the drawn ones. Polygons are merged with minimum coherence (polygons meeting at a vertex only stay
+    separate shapes). `prepared` caches cores and links between extractions of one check."""
+
+    def __init__(self, regions, connections, dbu, measure, prepared):
         import pya
         names = sorted({name for connection in connections for name in connection if name})
         self.layout = pya.Layout()  # kept alive: the extractor reads it
         self.layout.dbu = dbu
         cell = self.layout.create_cell('ANTENNA')
-        index = {}
-        for number, name in enumerate(names, start=1):
-            index[name] = self.layout.layer(number, 0)
-            cell.shapes(index[name]).insert(regions[name])
-        self.l2n = pya.LayoutToNetlist(pya.RecursiveShapeIterator(self.layout, cell, []))
-        self.layers = {name: self.l2n.make_layer(index[name], name) for name in names}
-        for name in names:
-            self.l2n.connect(self.layers[name])  # same-layer shapes that touch are one conductor
+        sources, seen = [], set()
+
+        def source(shapes):
+            sources.append(self.layout.layer(len(sources)+1, 0))
+            cell.shapes(sources[-1]).insert(shapes)
+            return sources[-1]
+
+        def cached(key, make):
+            if key not in prepared:
+                prepared[key] = make()
+            return prepared[key]
+        cores = {name: source(cached(('core', name, id(regions[name])), lambda name=name: regions[name].sized(-1)))
+                 for name in names}
+        whole = {name: source(regions[name]) for name in names if name in measure}
+        links = []
         for a, b, by in connections:
-            if by:  # CONNECT a b BY by: the cut layer joins both
-                self.l2n.connect(self.layers[a], self.layers[by])
-                self.l2n.connect(self.layers[by], self.layers[b])
-            else:
-                self.l2n.connect(self.layers[a], self.layers[b])
+            for one, other in ([(a, by), (by, b)] if by else [(a, b)]):
+                if (one, other, by is None) in seen:
+                    continue
+                seen.add((one, other, by is None))
+
+                def make(one=one, other=other, direct=by is None):
+                    shapes = overlap_links(regions[one], regions[other])
+                    if direct:  # CONNECT a b also joins along a shared edge (C10 0114)
+                        shapes += abut_links(regions[one], regions[other])
+                    return shapes
+                key = ('link', one, other, by is None, id(regions[one]), id(regions[other]))
+                links.append((source(cached(key, make)), one, other))
+        self.l2n = pya.LayoutToNetlist(pya.RecursiveShapeIterator(self.layout, cell, []))
+        self.layers, core_layers = {}, {}
+        for name in names:
+            core_layers[name] = self.l2n.make_layer(cores[name], name+'.core')
+            self.l2n.connect(core_layers[name])
+            if name in whole:
+                self.layers[name] = self.l2n.make_layer(whole[name], name)
+                self.l2n.connect(self.layers[name], core_layers[name])
+        for number, (layer, one, other) in enumerate(links):
+            link = self.l2n.make_layer(layer, f'link{number}')
+            self.l2n.connect(core_layers[one], link)
+            self.l2n.connect(link, core_layers[other])
         self.l2n.extract_netlist()
         circuit = self.l2n.netlist().circuit_by_name('ANTENNA')
         self.nets = [] if circuit is None else list(circuit.each_net())
+        for net in self.nets:
+            for name in whole:
+                # A piece of a polygon that does not reach the core (a part narrower than two dbu) is not joined.
+                core = self.l2n.shapes_of_net(net, core_layers[name], True)
+                if core.is_empty() and not self.shapes(net, name).is_empty():
+                    box = self.shapes(net, name).bbox()
+                    raise AntennaInputError(f'{name} shape narrower than two dbu (near dbu '
+                                            f'{[box.left, box.bottom, box.right, box.top]}): cannot be joined like the deck')
 
     def shapes(self, net, name):
         return self.l2n.shapes_of_net(net, self.layers[name], True).merged()
@@ -241,7 +321,8 @@ def _regions(layout, top):
     reg['ALL_SD'] = reg['ACTIVE_ALL'] - reg['POLY']                                        # line 65
     reg['CONT_ANTENNA'] = raw['CONT'] & reg['POLY']                                        # line 66
     reg.pop('DIODE')  # the DIODE marker is only an EXTLAYER input; 'DIODE' below means ACTIVE_DIODE*
-    return reg
+    # Minimum coherence: polygons that meet at a vertex only are separate shapes (C10 0116).
+    return {name: region.merged(True, 0) for name, region in reg.items()}
 
 
 def check(layout, top, selected=None):
@@ -254,21 +335,21 @@ def check(layout, top, selected=None):
     names = sorted(RULES if selected is None else selected)
     pairs = set()
     for name in names:
-        pairs |= connected_pairs(RULES[name]['connect'])
+        pairs |= connected_pairs(RULES[name]['connect'], direct=True)
     for a, b in sorted(pairs):
         for one, other in ((a, b), (b, a)):
-            found = touch_only(reg[one], reg[other])
+            found = vertex_touch(reg[one], reg[other])
             if not found.is_empty():
                 box = found.bbox()
                 where = [round(v*layout.dbu, 6) for v in [box.left, box.bottom, box.right, box.top]]
-                raise AntennaInputError(f'{other} touches {one} without overlapping ({found.count()} places, '
-                                        f'first near {where} um): CONNECT needs overlap, KLayout would join them')
-    cache = {}
+                raise AntennaInputError(f'{other} touches {one} at a vertex only ({found.count()} places, first '
+                                        f'near {where} um): no Calibre result fixes whether CONNECT joins there')
+    cache, prepared = {}, {}
 
-    def nets(connections, regions):
-        key = (tuple(connections), id(regions.get('DIODE')))
+    def nets(connections, regions, measure):
+        key = (tuple(connections), id(regions.get('DIODE')), tuple(sorted(measure)))
         if key not in cache:
-            cache[key] = _Nets(regions, connections, layout.dbu)
+            cache[key] = _Nets(regions, connections, layout.dbu, set(measure), prepared)
         return cache[key]
     diodes = {}
 
@@ -277,12 +358,12 @@ def check(layout, top, selected=None):
         key = tuple(connections)
         if key not in diodes:
             found = pya.Region()
-            extraction = nets(connections, reg)
+            extraction = nets(connections, reg, {'ALL_SD'})
             for net in extraction.nets:
                 shapes = extraction.shapes(net, 'ALL_SD')
                 if not shapes.is_empty() and user_units(shapes.area(), scale) >= DIODE_MIN_AREA:
                     found += shapes
-            diodes[key] = found.merged()
+            diodes[key] = found.merged(True, 0)
         return diodes[key]
     rules = {}
     for name in names:
@@ -290,7 +371,8 @@ def check(layout, top, selected=None):
         regions = dict(reg)
         if spec['diode_connect']:
             regions['DIODE'] = diode_region(spec['diode_connect'])
-        extraction = nets(spec['connect'], regions)
+        measure = {'GATE', spec['layer']} | ({'DIODE'} if spec['diode_connect'] else set())
+        extraction = nets(spec['connect'], regions, measure)
         errors, boxes, values, checked, highest = 0, [], [], 0, None
         for net in extraction.nets:
             gate = extraction.shapes(net, 'GATE')

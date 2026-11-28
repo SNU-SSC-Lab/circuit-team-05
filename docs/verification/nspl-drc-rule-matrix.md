@@ -241,6 +241,6 @@ Assura에서만 같은 이름이 잡힌 항목: 10.MET2.ANT, 12.MET3.ANT, 14.PL2
 
 공개 변환본에서 다른 이름을 쓴 항목: 11.VIA2.S_Check, 11.VIA2.S_Stack, 15.CAP.W2_max, 2.ACT.W1_NMOS, 2.ACT.W1_PMOS, 3.PL1.S2_N, 3.PL1.S2_P, 7.CONT.E.1, 7.CONT.E.2, 7.CONT.E.3, 9.VIA1.S_Check, 9.VIA1.S_Stack
 
-Calibre 대조가 끝나지 않은 전역 입력 플래그: FLAG OFFGRID YES (global input flag): a vertex off the grid that no OFFGRID_* rule reports (PHRI, NODRC, hidden under NODRC) is a KLayout input error, not compared with Calibre, FLAG NONSIMPLE / ACUTE YES: a same-way self-overlap (self-crossing PATH, same-way keyhole) and a reflex acute vertex (V notch) are judged by KLayout, not compared with Calibre
+Calibre 대조가 끝나지 않은 전역 입력 플래그: 없음 (OFFGRID·ACUTE·NONSIMPLE 모두 fixture의 Calibre 경고·거부와 대조, SPEC 0023·C10)
 
 동일 ID는 이름 대조이며 같은 식·조건의 증거가 아니다. 변환본에서 ID를 나누거나 바꾼 경우도 있다. Calibre 결과와의 대조는 verification/reliability/(신뢰성 대응표)에 있다: verified DRC 규칙은 fixture와 실제 형상 변형본에서, verified ANT 검사는 fixture에서 KLayout 판정이 Calibre golden과 같다. Assura 결과와의 대조는 하지 않았다. verified도 공정 전체 DRC 통과나 제출 승인이 아니다.

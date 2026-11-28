@@ -279,12 +279,13 @@ class SnapshotTests(unittest.TestCase):
         head = baseline_guard.snapshot(ROOT, run_fixtures=True)
         verified = [r for r, s in head['rules'].items() if s == 'verified']
         self.assertEqual(len(verified), 124+12)  # DRC deck rules + ANT deck RULECHECKs
-        self.assertEqual(len(head['fixtures']), 451+102+228+49)
+        self.assertEqual(len(head['fixtures']), 451+102+228+49+65)
         self.assertEqual(set(head['fixture_rules'].values()), set(verified))
         # the mutation golden has no fixtures; the pending golden (857) does. Its 102 ANT entries, 228 batch-1
         # and 49 batch-4 entries are the same case_sha256 as golden/ant-fixtures-20261128, drc-fixtures-20261128c
-        # and drc-fixtures-20261128e (moved, not edited), so they count once.
-        self.assertEqual(len(head['golden_fixtures']), 451+857)
+        # and drc-fixtures-20261128e (moved, not edited), so they count once. C10 adds 65 verified (20261128g,
+        # ant-fixtures-20261128b) and 34 pending (drc-unported-20261128b) entries.
+        self.assertEqual(len(head['golden_fixtures']), 451+857+65+34)
         self.assertIn('verification/reliability/golden/drc-fixtures-20261128b/golden.json', head['golden'])
         self.assertIn('verification/reliability/golden/drc-mutations-20261128/golden.json', head['golden'])
         self.assertIn('verification/reliability/golden/drc-fixtures-20261128/golden.json', head['golden'])

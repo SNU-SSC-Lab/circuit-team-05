@@ -1,0 +1,532 @@
+{
+  "meta": {
+    "pending": true,
+    "calibre_version": "v2023.4_17.10",
+    "run_date": "2026-11-28",
+    "fixture_tarball_sha256": "c10-fixtures.tar.gz 245189d6e12a77ea2414c6e105dd7e16638c7eba09906b3ddd68d9c831cecc67",
+    "deck_sha256": "6c01207311236d148dc183576fa8f5156e1a21d40a19609322c810fa919c4f0f",
+    "generator_commit": "none: \uc800\uc7a5\uc18c \ubc16 C10 \uc0dd\uc131\uae30(cases_c10.py, meta.definitions_sha256)\uc5d0\uc11c \ub9cc\ub4e0 \uc815\uc758. \uc774 \uae30\uc900\uc810 \ucee4\ubc0b\uc758 scripts/asic/drc_cases.py(C10 \ube14\ub85d)\uc640 drc_cases_pending_c10.py\uac00 \uac19\uc740 case_sha256\uc744 \ub0b8\ub2e4",
+    "case_sha256_from": "drc_cases_pending",
+    "group": "C10",
+    "manifest_sha256": "111613b43f4cf265436afec669153f124d90fbbc19c63f60eff8e8ffe566064d",
+    "definitions_sha256": {
+      "cases_c10.py": "0e451b09e22b3c5959cefc387dff81a8abf6d6b302e1a7309102e868e6bc7550",
+      "scripts/asic/drc_cases_pending_c10.py": "02ffc2ad16205498adb53331150d8209326159c490443aa9f2a6962c55ed4308"
+    },
+    "results_sha256": {
+      "drc/calibre_counts.csv": "9d0aa3bfccc0dd8cf12c68d15f3c21eebd2324257d71a7e9091f5d0792f09946",
+      "ant/calibre_counts.csv": "bb43bdf45e5d96534d97d6c7d8babb7760b23fda5d2df156dc082b7f950a6849",
+      "warnings.tsv": "301b0908f70a25006da5ff8073a4c788e868d3fe28367dae75f21bb7f9f5e8fa",
+      "refused.tsv": "d2381c165ef292683e1f10dc54d0cf5e04395b2dcc2486b4eb01db17d51579f0"
+    },
+    "header": "\ud0a4\ud2b8 drc_header.cal\u00b7ant_header.cal\uc5d0\uc11c TOPCELL\ub9cc fixture\ub85c \ubc14\uafc8. DRC MAXIMUM RESULTS ALL. fixture GDS \ud558\ub098\ub9c8\ub2e4 calibre -drc -hier \ud55c \ubc88",
+    "count": ".rep\uc758 TOTAL Result Count \ud3c9\uba74 \uac12. ACUTE\u00b7OFFGRID\u00b7NONSIMPLE\uc740 RULECHECK\uac00 \uc544\ub2c8\ub77c\uc11c .rep RUNTIME WARNINGS \uc911 \uadf8 \ud50c\ub798\uadf8 \uc904 \uc218"
+  },
+  "fixtures": [
+    {
+      "group": "C10",
+      "gds": "0031-2.ACT.E4-b2-extent-nmos-at-shape-edge-no-frame.gds",
+      "rule": "2.ACT.E4",
+      "deck": "DRC",
+      "case_sha256": "fd5a92d0994de5f438385d0febe77c40978700dbef0d512f69873b384f831a5d",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {},
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0032-2.ACT.E4-b2-extent-nmos-chipboundary-frame.gds",
+      "rule": "2.ACT.E4",
+      "deck": "DRC",
+      "case_sha256": "1ec8b9cadd6ac1f9265fe52a87944de434de515742e20a8dedad23884235edd9",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {},
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0033-2.ACT.E4-b2-extent-nmos-far-boxes-undeclared-layer-63.gds",
+      "rule": "2.ACT.E4",
+      "deck": "DRC",
+      "case_sha256": "07e2ec41f6429cdcead7e54cbc86d3546980c9b2fb52e312fc5fa06288b8d142",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {},
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0034-2.ACT.E4-b2-extent-nmos-far-boxes-unused-deck-layer-42.gds",
+      "rule": "2.ACT.E4",
+      "deck": "DRC",
+      "case_sha256": "11d47b51a2a7307188fbc1de647f9c6f40adf881a68c40380e14185910041fe4",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {},
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0035-2.ACT.E5-b2-extent-ptap-at-shape-edge-no-frame.gds",
+      "rule": "2.ACT.E5",
+      "deck": "DRC",
+      "case_sha256": "82724b8ba86225156c69de928c80fdfd6b684e9e9e6b17a68fdecc4792a4d606",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "6.PSD.E": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0036-2.ACT.E5-b2-extent-ptap-chipboundary-frame.gds",
+      "rule": "2.ACT.E5",
+      "deck": "DRC",
+      "case_sha256": "c9bd5345a439c63436d92afda5ab7343f2761895560d4b2cac2bb526ecd83a95",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "6.PSD.E": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0037-1.PWL.bad1-b2-nwell-ring-is-extent-tap-inside.gds",
+      "rule": "1.PWL.bad1",
+      "deck": "DRC",
+      "case_sha256": "d7ba6510adb2b45af7062bf9276c8898805139bad6cb22da4c54193183e71671",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {},
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0038-1.PWL.bad1-b2-single-corner-ptap-large-substrate.gds",
+      "rule": "1.PWL.bad1",
+      "deck": "DRC",
+      "case_sha256": "eaf378210c28ec4cf72d9b8434c3296a11f73a30b3a348fc853aa75ac3534602",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "2.ACT.T2": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0039-2.ACT.T2-b2-nwell-wall-spans-extent-no-frame.gds",
+      "rule": "2.ACT.T2",
+      "deck": "DRC",
+      "case_sha256": "c5fcf27ba573ec050f917c18a0d04a34c96559a73cb52160b01e618d6394a9a4",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "1.NWL.bad1": 1,
+        "2.ACT.E4": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0040-2.ACT.T2-b2-nwell-wall-spans-extent-frame.gds",
+      "rule": "2.ACT.T2",
+      "deck": "DRC",
+      "case_sha256": "81155fd57c91b3190605997f310b1b4b52ee15576bbf810d34ab5f9646b0487b",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "1.NWL.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0041-2.ACT.T2-b2-nwell-wall-path-95-straight-23.gds",
+      "rule": "2.ACT.T2",
+      "deck": "DRC",
+      "case_sha256": "fe4b87f076d601a648605a2e126909f57177867a303696ab9d38b4e52e64613d",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "1.NWL.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0042-2.ACT.T2-b2-nwell-wall-path-45-straight-23.gds",
+      "rule": "2.ACT.T2",
+      "deck": "DRC",
+      "case_sha256": "bc7eba04e12571e6642cd30ac98c71d61532b65605ba09184ae694ac8a99755f",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "1.NWL.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0043-2.ACT.T1-b2-u-nwell-straight-41-path-100.gds",
+      "rule": "2.ACT.T1",
+      "deck": "DRC",
+      "case_sha256": "9d59a6a8a2829a08825573d1400712cc0a5b049c108106190288a6b7402e9591",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {},
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0044-2.ACT.T1-b2-u-nwell-path-45.gds",
+      "rule": "2.ACT.T1",
+      "deck": "DRC",
+      "case_sha256": "1131a7201720df94adeb0fea28fe96434eeb7977bbb5d1c22b5f5756c889f85b",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {},
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0045-2.ACT.T1-b2-diagonal-pmos-linf-41-euclid-58.0.gds",
+      "rule": "2.ACT.T1",
+      "deck": "DRC",
+      "case_sha256": "f4a0046df52ee5a1c800434453f6140e67d09dd25d1fa6b76ab93f7110250387",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {},
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0046-2.ACT.T1-b2-diagonal-pmos-linf-45-euclid-63.6.gds",
+      "rule": "2.ACT.T1",
+      "deck": "DRC",
+      "case_sha256": "9c0b908a0364f878bdcbf20448ccb3669c57db79e22ca9c2ea0c99cdac74b2ed",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {},
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0047-1.NWL.S.1-b2-strap-abuts-contact-gap-1.24.gds",
+      "rule": "1.NWL.S.1",
+      "deck": "DRC",
+      "case_sha256": "83aeb4f85850cfdf2152aeb597eee55ec5a686a2b2264da8357538a68b7caaab",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "1.NWL.S.2": 1,
+        "7.CONT.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0048-1.NWL.S.2-b2-strap-abuts-contact-gap-1.24.gds",
+      "rule": "1.NWL.S.2",
+      "deck": "DRC",
+      "case_sha256": "fabc4523318484bd7b776d8a74e8d10fd31389e99c86527eb3ae31a79e111659",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "7.CONT.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0049-1.NWL.S.2-b2-strap-abuts-contact-gap-3.99.gds",
+      "rule": "1.NWL.S.2",
+      "deck": "DRC",
+      "case_sha256": "93f1d9f10c66bb401433c924554cea8c3a25081333a528085251905cbe4b9ba6",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "7.CONT.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0074-OFFGRID-b4-3-phri-box-0.005-off.gds",
+      "rule": "OFFGRID",
+      "deck": "DRC",
+      "case_sha256": "495a6d12f6a9046014dfbbc8234074eb91dbc7b9e65ed57e1bf69f405b0a23c0",
+      "calibre": "fired",
+      "target_count": 4,
+      "other_rules": {
+        "1.PWL.bad1": 1
+      },
+      "refused_reason": null,
+      "runtime_warnings": [
+        "OFFGRID vertex on layer PHRIi at location (0.005,0) in cell fixture.",
+        "OFFGRID vertex on layer PHRIi at location (2.005,0) in cell fixture.",
+        "OFFGRID vertex on layer PHRIi at location (2.005,2) in cell fixture.",
+        "OFFGRID vertex on layer PHRIi at location (0.005,2) in cell fixture."
+      ]
+    },
+    {
+      "group": "C10",
+      "gds": "0075-OFFGRID-b4-3-nodrc-box-0.005-off.gds",
+      "rule": "OFFGRID",
+      "deck": "DRC",
+      "case_sha256": "7aaa62aa9c48fa8d4b2fb53a80e16d1c3c36603f80fc34df29d5f1efb1439cf7",
+      "calibre": "fired",
+      "target_count": 4,
+      "other_rules": {
+        "1.PWL.bad1": 1,
+        "OFFGRID_PWELL": 4
+      },
+      "refused_reason": null,
+      "runtime_warnings": [
+        "OFFGRID vertex on layer NODRC at location (0.005,0) in cell fixture.",
+        "OFFGRID vertex on layer NODRC at location (2.005,0) in cell fixture.",
+        "OFFGRID vertex on layer NODRC at location (2.005,2) in cell fixture.",
+        "OFFGRID vertex on layer NODRC at location (0.005,2) in cell fixture."
+      ]
+    },
+    {
+      "group": "C10",
+      "gds": "0076-OFFGRID-b4-3-met1-under-nodrc-0.005-off.gds",
+      "rule": "OFFGRID",
+      "deck": "DRC",
+      "case_sha256": "b14bbc03f5ad020071a38c74d08446266e94a5bb0dd571c62460624efbddbadc",
+      "calibre": "fired",
+      "target_count": 4,
+      "other_rules": {
+        "1.PWL.bad1": 1
+      },
+      "refused_reason": null,
+      "runtime_warnings": [
+        "OFFGRID vertex on layer MET1i at location (0.005,0) in cell fixture.",
+        "OFFGRID vertex on layer MET1i at location (2.005,0) in cell fixture.",
+        "OFFGRID vertex on layer MET1i at location (2.005,2) in cell fixture.",
+        "OFFGRID vertex on layer MET1i at location (0.005,2) in cell fixture."
+      ]
+    },
+    {
+      "group": "C10",
+      "gds": "0077-OFFGRID-b4-3-pwell-inside-substrate-0.005-off.gds",
+      "rule": "OFFGRID",
+      "deck": "DRC",
+      "case_sha256": "9469d57b6ec20c8c44e3b224d78a8bee300466612e38ffd5f908a8be1dc2206a",
+      "calibre": "fired",
+      "target_count": 4,
+      "other_rules": {
+        "1.PWL.bad1": 1
+      },
+      "refused_reason": null,
+      "runtime_warnings": [
+        "OFFGRID vertex on layer PWELLi at location (0.005,0) in cell fixture.",
+        "OFFGRID vertex on layer PWELLi at location (2.005,0) in cell fixture.",
+        "OFFGRID vertex on layer PWELLi at location (2.005,2) in cell fixture.",
+        "OFFGRID vertex on layer PWELLi at location (0.005,2) in cell fixture."
+      ]
+    },
+    {
+      "group": "C10",
+      "gds": "0078-ACUTE-b4-4-one-grid-off-right-angle.gds",
+      "rule": "ACUTE",
+      "deck": "DRC",
+      "case_sha256": "6354aa29a4dd21d5658cc82f70e8da3c9ae2eb0b503ec2d986a036482b404c04",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "1.PWL.bad1": 1,
+        "8.MET1.W": 1,
+        "8.MET1.bad1": 1,
+        "SKEW": 1
+      },
+      "refused_reason": null,
+      "runtime_warnings": [
+        "ACUTE angle on layer MET1i at location (4.01,4) in cell fixture.",
+        "SKEW edge on layer MET1i from location (4,0) to location (4.01,4) in cell fixture."
+      ]
+    },
+    {
+      "group": "C10",
+      "gds": "0079-ACUTE-b4-4-thin-spike.gds",
+      "rule": "ACUTE",
+      "deck": "DRC",
+      "case_sha256": "89d62b066073df5753dca366be08987743460c70f0325b71f34e27f32a9685e6",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "1.PWL.bad1": 1,
+        "8.MET1.W": 1,
+        "8.MET1.bad1": 1,
+        "SKEW": 2
+      },
+      "refused_reason": null,
+      "runtime_warnings": [
+        "ACUTE angle on layer MET1i at location (8,2.01) in cell fixture.",
+        "SKEW edge on layer MET1i from location (4,2) to location (8,2.01) in cell fixture.",
+        "SKEW edge on layer MET1i from location (8,2.01) to location (4,2.02) in cell fixture."
+      ]
+    },
+    {
+      "group": "C10",
+      "gds": "0080-ACUTE-b4-4-30-degree-wedge.gds",
+      "rule": "ACUTE",
+      "deck": "DRC",
+      "case_sha256": "4b8679f08f14b42298507510c314de2b27f1ff410d79f3784198bfc9ff0ff5b5",
+      "calibre": "fired",
+      "target_count": 2,
+      "other_rules": {
+        "1.PWL.bad1": 1,
+        "8.MET1.W": 2,
+        "8.MET1.bad1": 1,
+        "SKEW": 1
+      },
+      "refused_reason": null,
+      "runtime_warnings": [
+        "ACUTE angle on layer MET1i at location (0,0) in cell fixture.",
+        "ACUTE angle on layer MET1i at location (10,5.77) in cell fixture.",
+        "SKEW edge on layer MET1i from location (10,5.77) to location (0,0) in cell fixture."
+      ]
+    },
+    {
+      "group": "C10",
+      "gds": "0085-NONSIMPLE-b4-7-self-crossing-same-orientation.gds",
+      "rule": "NONSIMPLE",
+      "deck": "DRC",
+      "case_sha256": "fdf23501a82bd9fa505a2e69fdb3eb7ec41337e8f220b4e6909dc79a6056c714",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "1.PWL.bad1": 1,
+        "8.MET1.bad1": 1
+      },
+      "refused_reason": null,
+      "runtime_warnings": [
+        "Non-simple boundary at location (0,0) in cell fixture on layer 32 datatype 0."
+      ]
+    },
+    {
+      "group": "C10",
+      "gds": "0086-NONSIMPLE-b4-7-keyhole-slit.gds",
+      "rule": "NONSIMPLE",
+      "deck": "DRC",
+      "case_sha256": "f63f0adf5725d1d13d34c634deba86866e4facbd23713f312c5751410ea7fc74",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "1.PWL.bad1": 1,
+        "8.MET1.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0103-ACUTE-r4-i3-reflex-acute-v-notch.gds",
+      "rule": "ACUTE",
+      "deck": "DRC",
+      "case_sha256": "3a24291063bcc4e9726e9c46db6fbef3cd817bdfcae7e1f9483bf73fcdc39b62",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "1.PWL.bad1": 1,
+        "8.MET1.S1": 1,
+        "8.MET1.bad1": 1,
+        "SKEW": 2
+      },
+      "refused_reason": null,
+      "runtime_warnings": [
+        "ACUTE angle on layer MET1i at location (5,4) in cell fixture.",
+        "SKEW edge on layer MET1i from location (6,10) to location (5,4) in cell fixture.",
+        "SKEW edge on layer MET1i from location (5,4) to location (4,10) in cell fixture."
+      ]
+    },
+    {
+      "group": "C10",
+      "gds": "0104-ACUTE-r4-i3-path-acute-bend.gds",
+      "rule": "ACUTE",
+      "deck": "DRC",
+      "case_sha256": "8918152493b4bc29bb4b9aa3f8e01379643feb9bf6986197a485575f0fb2c578",
+      "calibre": "fired",
+      "target_count": 3,
+      "other_rules": {
+        "1.PWL.bad1": 1,
+        "8.MET1.S1": 1,
+        "8.MET1.W": 2,
+        "8.MET1.bad1": 1,
+        "OFFGRID_MET1": 4,
+        "SKEW": 3
+      },
+      "refused_reason": null,
+      "runtime_warnings": [
+        "ACUTE angle on layer MET1i at location (11.805,-0.5) in cell fixture.",
+        "ACUTE angle on layer MET1i at location (0.257,6.429) in cell fixture.",
+        "ACUTE angle on layer MET1i at location (8.195,0.5) in cell fixture.",
+        "SKEW edge on layer MET1i from location (11.805,-0.5) to location (0.257,6.429) in cell fixture.",
+        "SKEW edge on layer MET1i from location (0.257,6.429) to location (-0.257,5.571) in cell fixture.",
+        "SKEW edge on layer MET1i from location (-0.257,5.571) to location (8.195,0.5) in cell fixture.",
+        "OFFGRID vertex on layer MET1i at location (11.805,-0.5) in cell fixture.",
+        "OFFGRID vertex on layer MET1i at location (0.257,6.429) in cell fixture.",
+        "OFFGRID vertex on layer MET1i at location (-0.257,5.571) in cell fixture.",
+        "OFFGRID vertex on layer MET1i at location (8.195,0.5) in cell fixture."
+      ]
+    },
+    {
+      "group": "C10",
+      "gds": "0105-NONSIMPLE-r4-i3-path-self-crossing.gds",
+      "rule": "NONSIMPLE",
+      "deck": "DRC",
+      "case_sha256": "fc0b151d2f5bea40adba3789274c1bdd09788516caa8046a3bbb3efe70b06cb1",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "1.PWL.bad1": 1,
+        "8.MET1.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0106-NONSIMPLE-r4-i3-same-way-keyhole.gds",
+      "rule": "NONSIMPLE",
+      "deck": "DRC",
+      "case_sha256": "38ceadec3cf55df84b5a1adb895f1a8298a8ee94ae5d309a163585c644a30800",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "1.PWL.bad1": 1,
+        "8.MET1.bad1": 1
+      },
+      "refused_reason": null,
+      "runtime_warnings": [
+        "Non-simple boundary at location (0,0) in cell fixture on layer 32 datatype 0."
+      ]
+    },
+    {
+      "group": "C10",
+      "gds": "0107-NONSIMPLE-r4-i3-opposite-loops-vertex-touch.gds",
+      "rule": "NONSIMPLE",
+      "deck": "DRC",
+      "case_sha256": "70c255af0ee3c65ceb064b47bf32218182a2e5db0279c87876944e2c6dcd5d7e",
+      "calibre": "refused",
+      "target_count": null,
+      "other_rules": {},
+      "refused_reason": "Non-orientable boundary at location (0,0) in cell fixture on layer 32 datatype 0."
+    },
+    {
+      "group": "C10",
+      "gds": "0108-NONSIMPLE-r4-i3-opposite-loops-share-edge.gds",
+      "rule": "NONSIMPLE",
+      "deck": "DRC",
+      "case_sha256": "36e3d09d5c86f7f11e9be429cee8e6569740c71c622eac3a392dadda1d20cbdc",
+      "calibre": "refused",
+      "target_count": null,
+      "other_rules": {},
+      "refused_reason": "Non-orientable boundary at location (0,0) in cell fixture on layer 32 datatype 0."
+    }
+  ]
+}

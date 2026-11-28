@@ -945,4 +945,393 @@ def cases():
     s, g = p2res()
     c1c(PR + 'bad4', 'nsd-covers-resistor', s + [c1c_rect(NSD, g['res'])], True,
          'NSD over the whole RES (device table lists NSD=1 for Poly2 Res; deck body flags any implant in RES).')
+
+    # ---- C10 (2026-11-28): Calibre answers to what the batch 1 and batch 4 ports and the antenna port left
+    # open (golden/drc-fixtures-20261128g, golden/ant-fixtures-20261128b). The code is the C10 generator's
+    # (scripts/asic/drc_cases_pending_c10.py holds all 132 definitions) for the fixtures of the rules ported
+    # here, with what this file may not use rewritten (lambda -> def, math.floor/ceil -> int), so every
+    # case_sha256 is the one Calibre read. Two `fail` values are set to Calibre's verdict (marked below; the
+    # golden keeps the hash of the definition Calibre ran as run_case_sha256). C10 adds a CHIPBOUNDARY frame
+    # 10 um around each DRC fixture; ANT fixtures have none.
+    def c10():
+        CB, NW, PW, ACT, P1, P2, NSD, PSD, FVTN = 0, 2, 3, 11, 12, 13, 14, 15, 16
+        NHRI, PHRI = 20, 21
+        CONT, M1, V1, M2, V2, M3, PAD = 31, 32, 33, 34, 35, 36, 37
+        MET1TXT, RES, DIODE, NODRC, LVSD = 42, 51, 57, 58, 60
+
+        def floor(x):
+            whole = int(x)
+            return whole - 1 if whole > x else whole
+
+        def r(v):
+            return round(v + 0.0, 4) + 0.0
+
+        def R(layer, x1, y1, x2, y2):
+            return [layer, [r(x1), r(y1), r(x2), r(y2)]]
+
+        def P(layer, points):
+            return [layer, [[r(x), r(y)] for x, y in points]]
+
+        def shift(shapes, dx, dy):
+            out = []
+            for layer, s in shapes:
+                if isinstance(s[0], list):
+                    out.append(P(layer, [(x + dx, y + dy) for x, y in s]))
+                else:
+                    out.append(R(layer, s[0] + dx, s[1] + dy, s[2] + dx, s[3] + dy))
+            return out
+
+        def points(s):
+            """Corner points of a shape (a path: its points grown by the width, a safe bound)."""
+            if isinstance(s, dict):
+                w = s['width']
+                return [(x + dx, y + dy) for x, y in s['path'] for dx in (-w, w) for dy in (-w, w)]
+            if isinstance(s[0], list):
+                return [tuple(p) for p in s]
+            return [(s[0], s[1]), (s[2], s[3])]
+
+        def bbox(shapes):
+            pts = [p for layer, s in shapes for p in points(s)]
+            return min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)
+
+        def frame(shapes, margin=10.0):
+            x1, y1, x2, y2 = bbox(shapes)
+
+            def lo(v):
+                return floor(round((v - margin) * 100, 6)) / 100
+
+            def hi(v):
+                return -floor(-round((v + margin) * 100, 6)) / 100
+            return R(CB, lo(x1), lo(y1), hi(x2), hi(y2))
+
+        def snap(v):
+            return floor(v * 100 + 1e-6) / 100
+
+        def p2res(W=2.0, L=5.0, e2l=.5, e2r=.5, gap=0.0, lvsd_ext=.5, res_m=(1.5, 1.5, 1.5, 1.5), lvsd_y=None):
+            """POLY2 resistor along x, y in [0, W]; LVSD x[lv1, lv2] (between the contact columns, length L)
+            overhanging the POLY2 sides by lvsd_ext (or y range lvsd_y); RES grows POLY2 by res_m (l, b, r, t);
+            one 0.6 contact + MET1 pad per head."""
+            cl = e2l
+            lv1 = cl + .6 + gap
+            lv2 = lv1 + L
+            cr = lv2 + gap
+            x2 = cr + .6 + e2r
+            y0 = snap((W - .6) / 2)
+            ly1, ly2 = lvsd_y if lvsd_y else (-lvsd_ext, W + lvsd_ext)
+            shapes = [R(P2, 0, 0, x2, W), R(LVSD, lv1, ly1, lv2, ly2),
+                      R(RES, -res_m[0], -res_m[1], x2 + res_m[2], W + res_m[3])]
+            for cx in (cl, cr):
+                shapes += [R(CONT, cx, y0, cx + .6, y0 + .6), R(M1, cx - .6, y0 - .6, cx + 1.2, y0 + 1.2)]
+            return shapes, dict(lv1=lv1, lv2=lv2, x2=x2, y0=y0)
+
+        # ---------------------------------------------------------------- antenna helpers (drc_cases.py ANT block)
+        L_GATE = .5
+
+        def amos(wg, dx=0.0):
+            """NMOS-like gate: ACT x[-1.5,2.0] y[0,wg]; NSD; POLY1 x[0,0.5] + head; head CONT. Ag = 0.5*wg."""
+            s = [R(ACT, -1.5, 0, L_GATE + 1.5, wg), R(NSD, -2, -.5, L_GATE + 2, wg + .5),
+                 R(P1, 0, -.6, L_GATE, wg + 2.0), R(P1, -.3, wg + 1.6, L_GATE + .3, wg + 2.7),
+                 R(CONT, -.05, wg + 1.85, .55, wg + 2.45)]
+            return shift(s, dx, 0) if dx else s
+
+        def comb(layer, x0, y0, bus_h, fingers, l):
+            """2-wide bus x[x0,x0+2] + `fingers` 2-wide fingers of length l at pitch 4; P = 2(2+bus_h) + 2*fingers*l."""
+            pts = [(x0, y0), (x0 + 2, y0)]
+            for i in range(fingers):
+                yb, yt = y0 + 2 + 4 * i, y0 + 4 + 4 * i
+                pts += [(x0 + 2, yb), (x0 + 2 + l, yb), (x0 + 2 + l, yt), (x0 + 2, yt)]
+            pts += [(x0 + 2, y0 + bus_h), (x0, y0 + bus_h)]
+            assert 4 * fingers + 2 <= bus_h
+            return P(layer, pts)
+
+        def via_row(layer, x0, y, n, pitch=1.6, size=.8):
+            return [R(layer, x0 + i * pitch, y, x0 + i * pitch + size, y + size) for i in range(n)]
+
+        def via_grid(layer, x0, y0, nx, ny, pitch=1.6, size=.8):
+            return [R(layer, x0 + i * pitch, y0 + j * pitch, x0 + i * pitch + size, y0 + j * pitch + size)
+                    for j in range(ny) for i in range(nx)]
+
+        def c10_emit(rule, label, shapes, fail, why, source, deck='DRC', frame_it=True, dbu=.001, raises=False,
+                     uncertain=False, expect=None):
+            """C10 emit(): `why`, `source`, `uncertain`, `expect` are the bundle manifest's, not part of the case."""
+            if deck == 'DRC' and frame_it:
+                shapes = shapes + [frame(shapes)]
+            emit(rule, label, shapes, fail, False, dbu, raises)
+
+        # ---------------- batch 1 (WITH WIDTH / S2 / via / PAD), drc-port-plan.md 6절 B1-*, batch1 review
+        L10 = P(M1, [(0, 0), (40, 0), (40, 10), (10, 10), (10, 40), (0, 40)])
+        for g, fail in [(1.0, False), (.99, True)]:
+            c10_emit('8.MET1.S2', f'b1-1a-L10-inner-corner-line-gap-{g:.2f}', [L10, R(M1, 10 + g, 10 + g, 12 + g, 40)], fail,
+                 'MET1UP10 = WITH WIDTH MET1 >= 10; L of arm width exactly 10 is wide at its inner corner too; '
+                 f'2-wide line {g} from both inner edges (corner {g * 2 ** .5:.3f}); EXT MET1UP10 MET1 < 1.0',
+                 'B1-1a (drc-port-plan.md 6절)')
+        tee = P(M1, [(-20, -10), (0, -10), (0, -1), (20, -1), (20, 1), (0, 1), (0, 10), (-20, 10)])
+
+        def tee_via(x):
+            return [R(V1, x, -.4, x + .8, .4), R(M2, x - 1, -1.4, x + 1.8, 1.4)]
+        c10_emit('9.VIA1.E1', 'b1-1c-via-in-tail-0.3-from-cut', [tee] + tee_via(.3), True,
+             'T: 20x20 plate (UP10) + 2-wide tail (UN10); VIA1 x 0.3..1.1 in the tail, 0.3 from the wide/narrow cut. '
+             'ENC VIA1 MET1UN10 < 0.6 OVERLAP: the cut is an edge of MET1UN10 -> 0.3 < 0.6',
+             'B1-1c (drc-port-plan.md 6절)')
+        ring = [R(M1, 0, 0, 28, 10), R(M1, 0, 18, 28, 28), R(M1, 0, 10, 10, 18), R(M1, 18, 10, 28, 18)]
+        c10_emit('8.MET1.S2', 'b1-1d-hole-in-wide-ring-line-0.9', ring + [R(M1, 10.9, 11, 12.9, 17)], True,
+             '28x28 plate with an 8x8 hole (walls 10, UP10) drawn as 4 boxes; 2-wide line inside the hole 0.9 from '
+             'the hole edge: the hole outline is an UP10 edge -> EXT < 1.0', 'B1-1d (drc-port-plan.md 6절)')
+        c10_emit('8.MET1.S2', 'b1-2-thin-line-between-plate-and-line', [R(M1, 0, 0, 20, 20), R(M1, 20.3, 5, 20.6, 15),
+                                                                   R(M1, 20.9, 5, 22.9, 15)], True,
+             'plate | 0.3 | A 0.3 wide | 0.3 | B, same y span: plate-A 0.3 fires either way. KLayout measures S2 '
+             'unshielded (plate-B 0.9 through A); compare the marker set in the .db, not only the count',
+             'B1-2 (drc-port-plan.md 6절)', uncertain=True)
+        def octa(x):
+            return P(PAD, [(x + 20, 0), (x + 60, 0), (x + 80, 20), (x + 80, 60), (x + 60, 80), (x + 20, 80),
+                           (x, 60), (x, 20)])
+        c10_emit('13.PAD.P', 'b1-3-octagon-pad-alone', [octa(0)], False,
+             'PITCHPAD = SIZE PAD BY 19.99 OVERUNDER; one 80 um octagon (45-degree corners): over-then-under should '
+             'give the octagon back, so PITCHPAD NOT PAD is empty (KLayout 0). A sliver at the 135-degree corners would '
+             'fire', 'B1-3 / B1-10 G (review probe.py G-octagon-pad-alone)', uncertain=True)
+        for gap, fail in [(39.97, True), (40.0, False)]:
+            c10_emit('13.PAD.P', f'b1-3-octagon-pads-gap-{gap:.2f}', [octa(0), octa(80 + gap)], fail,
+                 f'two octagon PADs, flat sides {gap} apart: 2 x 19.99 = 39.98 {"bridges" if fail else "does not bridge"} '
+                 'the gap', 'B1-3 / B1-10 G (probe.py G-octagon-pads-gap*)')
+        for s, fail in [(.40, False), (.41, True)]:
+            arr = via_grid(V1, 0, 0, 3, 4, pitch=.8 + s)
+            c10_emit('9.VIA1.S2', f'b1-4a-3x4-array-space-{s:.2f}', arr, fail,
+                 f'3x4 VIA1 array, space {s}: SIZE BY 0.8 -> short side {3 * .8 + 2 * s + 1.6:.2f}; UNDEROVER 2.4 '
+                 f'{"removes it (exactly 4.8)" if not fail else "keeps it"} -> ARRAY1 '
+                 f'{"empty" if not fail else "= all vias, space < 0.8"}', 'B1-4a (drc-port-plan.md 6절)',
+                 uncertain=not fail)
+        c10_emit('9.VIA1.S2', 'b1-4b-two-3x3-arrays-gap-0.79', via_grid(V1, 0, 0, 3, 3) + via_grid(V1, 4.79, 0, 3, 3), True,
+             'two 3x3 VIA1 arrays (space 0.8 inside) 0.79 apart: both are arrays, OneSpace ARRAY1 < 0.8 between them',
+             'B1-4b (drc-port-plan.md 6절)')
+        c10_emit('8.MET1.S1', 'b1-5-dbu-0.01', [R(M1, 0, 0, 2, 40), R(M1, 2.79, 0, 4.79, 40)], True,
+             'two narrow MET1 lines 0.79 apart (S1 below) written with dbu 0.01 (grid = 1 dbu). KLayout refuses '
+             '(WITH WIDTH needs 2 dbu per grid step). Plan hypothesis: Calibre refuses too (PRECISION 1000); if it '
+             'reads the GDS, S1 fires', 'B1-5 (drc-port-plan.md 6절)', dbu=.01, raises=True, uncertain=True,
+             expect='refused')
+        neck = P(M1, [(0, 0), (20, 0), (20, 15), (35, 15), (35, 35), (15, 35), (15, 20), (0, 20)])
+        c10_emit('8.MET1.S2', 'b1-6a-diagonal-neck-alone', [neck], False,
+             'two 20 um plates overlapping 5x5 at a diagonal neck (concave vertices 7.07 apart). Square opening: all '
+             'UP10, no gap -> 0', 'B1-6 (a) (review F2-neck-alone)')
+        neck_via = [neck, R(V1, 17.1, 17.1, 17.9, 17.9), R(M2, 16, 16, 19, 19)]
+        for rule in ('9.VIA1.E1', '9.VIA1.E2'):
+            c10_emit(rule, 'b1-6b-diagonal-neck-via', neck_via, False,
+                 'VIA1 at the neck. Square-opening reading (KLayout): the neck is UP10, the via is 1.6+ inside -> E1/E2 0. '
+                 'If Calibre WITH WIDTH is Euclidean (7.07 < 10) the neck is UN10 and the via sits on the UN10/UP10 '
+                 'boundary -> OVERLAP fires (KLayout would miss it)', 'B1-6 (b) (review F2-neck-via-at-neck)',
+                 uncertain=True)
+        c10_emit('8.MET1.S2', 'b1-6c-diagonal-neck-neighbor-0.9', [neck, R(M1, 20.9, 12.1, 22.9, 14.1)], True,
+             '2x2 MET1 in the concave notch at (20,15), 0.9 from both notch edges: S2 fires if the plate edges there '
+             'are UP10', 'B1-6 (c) (drc-port-plan.md 6절)')
+        c10_emit('8.MET1.S2', 'b1-7-45rect-alone', [P(M1, [(0, 0), (30, 30), (20, 40), (-10, 10)])], False,
+             '45-degree rectangle, width 14.14: no gap -> 0', 'B1-7 C1 (probe.py C1-45rect-alone)')
+        para = P(M1, [(0, 0), (20, 0), (60, 40), (40, 40)])
+        c10_emit('8.MET1.S2', 'b1-7-45parallelogram-alone', [para], False,
+             '45-degree parallelogram (perpendicular width 14.1, 45-degree acute ends; FLAG ACUTE warns): which part of '
+             'the acute ends is UN10 does not create a gap -> 0', 'B1-7 C2 (probe.py C2-45parallelogram-alone)',
+             uncertain=True)
+        for h, fail in [(1.27, True), (1.42, False), (1.56, False)]:
+            c10_emit('8.MET1.S2', f'b1-7-45parallelogram-neighbor-h{h:.2f}',
+                 [para, P(M1, [(20 + h, 0), (22.83 + h, 0), (62.83 + h, 40), (60 + h, 40)])], fail,
+                 f'2-wide 45-degree line {h} to the right (perpendicular {h / 2 ** .5:.3f}) of the wide parallelogram: '
+                 f'S2 limit 1.0', 'B1-7 C3 (probe.py C3-45parallelogram-neighbor)')
+        tail_hole = [R(M1, 0, 0, 20, 20), R(M1, 20, 5, 40, 9), R(M1, 20, 10, 40, 14), R(M1, 20, 9, 20.1, 10),
+                     R(M1, 20.9, 9, 40, 10)]
+        c10_emit('8.MET1.S2', 'b1-8-hole-in-tail-0.9-from-cut', tail_hole, False,
+             '20x20 plate + 9-wide tail (UN10) with a 0.8x1 hole 0.1 from the wide/narrow cut. KLayout pairs the cut '
+             '(an UP10 edge inside MET1) with the hole edge 0.9 away -> 1. Calibre two-layer EXT is expected not to '
+             'measure an edge lying inside the other layer without INSIDE ALSO -> 0', 'B1-8 (review D)',
+             uncertain=True)
+        for name, x, e1, e2 in [('tail', 0.0, True, False), ('plate', -.8, False, True), ('tail-0.6', .6, False, False)]:
+            for rule, fail in [('9.VIA1.E1', e1), ('9.VIA1.E2', e2)]:
+                c10_emit(rule, f'b1-9-via-{name}-{"touching-cut" if name != "tail-0.6" else "from-cut"}',
+                     [tee] + tee_via(x), fail,
+                     f'T plate/tail; VIA1 x {x}..{x + .8:.1f}: '
+                     + {'tail': 'in the tail, left edge on the cut -> E1 (UN10) 0 enclosure, E2 none',
+                        'plate': 'in the plate, right edge on the cut -> E2 (UP10) 0 enclosure, E1 none',
+                        'tail-0.6': 'in the tail 0.6 from the cut -> neither'}[name]
+                     + '. Note C3 batch: Calibre ENC did not measure a coincident edge in 2.ACT.E1 (0134), so the '
+                     'touching cases may come back 0', 'B1-9 (review F)', uncertain=name != 'tail-0.6')
+        c10_emit('8.MET1.S2', 'b1-10-wide-narrow-corner-touch', [R(M1, 0, 0, 20, 20), R(M1, 20, 20, 22, 60)], True,
+             'plate and narrow line touch at one vertex: SINGULAR -> S2', 'B1-10 J (probe2.py J-S2-corner-touch)')
+        c10_emit('8.MET1.S2', 'b1-10-wide-wide-corner-touch', [R(M1, 0, 0, 20, 20), R(M1, 20, 20, 40, 40)], True,
+             'two plates touch at one vertex: SINGULAR -> S2', 'B1-10 J (probe2.py J-S2-corner-touch-wide-wide)')
+        c10_emit('13.PAD.P', 'b1-10-pads-corner-touch', [R(PAD, 0, 0, 80, 80), R(PAD, 80, 80, 160, 160)], False,
+             'two 80x80 PADs touching at one vertex: over 19.99 then under 19.99 gives no fill next to the touch '
+             '(the concave notches are not filled by square sizing) -> 0', 'B1-10 J (probe2.py J-PAD-corner-touch)',
+             uncertain=True)
+
+        # ---------------- batch 4 (POLY2 resistor, global flags), drc-port-batch4-report.md 7절
+        s, g = p2res(L=3.0, lvsd_y=(-.5, 1.0))
+        c10_emit('14.PL2PR.L', 'b4-1-lvsd-covers-one-long-side-length-3', s, True,
+             'LVSD covers the body length 3 only from y -0.5 to 1.0 (half the 2-wide POLY2). PPRES bottom edge is a '
+             'POLY2 edge (B not empty) -> E = PPRES, F = LVSD-coincident edges, INT F < 4 between the two cut ends '
+             '3 -> fires (C1c 0009 with a flush-width LVSD was clean). 14.PL2PR.W also fires (PPRES 1 wide)',
+             'B4-1 (drc-port-batch4-report.md 7절)', uncertain=True)
+        bent = [P(P2, [(0, 0), (6, 0), (6, 6), (4, 6), (4, 2), (0, 2)]), R(LVSD, 3.5, -.5, 6.5, 2.5),
+                R(RES, -1.5, -1.5, 7.5, 7.5), R(CONT, .5, .7, 1.1, 1.3), R(M1, -.1, .1, 1.7, 1.9),
+                R(CONT, 4.7, 4.9, 5.3, 5.5), R(M1, 4.1, 4.3, 5.9, 6.1)]
+        # Calibre 0 (C10 0072; the hypothesis was a violation): INT pairs only facing edges.
+        c10_emit('14.PL2PR.L', 'b4-1-L-bent-body-cut-ends-perpendicular', bent, False,
+             'L-shaped POLY2 (arms 2 wide); LVSD box x 3.5..6.5 y -0.5..2.5 cuts the body at x=3.5 (horizontal arm) '
+             'and y=2.5 (vertical arm). The two cut edges F are perpendicular, nearest points 0.71 apart: fires if '
+             'INT pairs non-parallel edges (Euclidean); a parallel-only reading gives 0',
+             'B4-1 (drc-port-batch4-report.md 7절)', uncertain=True)
+        s, g = p2res(lvsd_y=(1.3, 2.5))
+        c10_emit('14.PL2PR.S2', 'b4-1-contacts-touch-lvsd-at-a-vertex', s, True,
+             'LVSD y 1.3..2.5 over the body; each head contact (y 0.7..1.3) touches the LVSD only at one corner. '
+             'Spaced contacts fire S2 (C1c 0015: 2), abutting ones do not (0014: 0). Hypothesis: a vertex is no '
+             'COINCIDENT edge -> fires like a spaced contact (14.PL2PR.W also fires)',
+             'B4-1 (drc-port-batch4-report.md 7절)', uncertain=True)
+        hres_m = (1.5, .3, 1.5, .3)
+        for label, rule, extra, nhri, fail, e in [
+                ('cont-enc-0.49-nhri', '14.PL2PR.E2', [], True, True, .49),
+                ('cont-enc-0.49-no-nhri', '14.PL2PR.E2', [], False, False, .49),
+                ('poly1-in-res-nhri', '14.PL2PR.bad2', [R(P1, -1.4, .5, -.9, 1.5)], True, True, .5),
+                ('act-in-res-nhri', '14.PL2PR.bad3', [R(ACT, -1.4, .5, -.9, 1.5)], True, True, .5)]:
+            s, g = p2res(e2l=e, e2r=e, res_m=hres_m)
+            if nhri:
+                s = s + [R(NHRI, g['lv1'], -.2, g['lv2'], 2.2)]
+            c10_emit(rule, f'b4-6-lvsd-leaves-res-{label}', s + extra, fail,
+                 'LVSD overhangs POLY2 by 0.5 but RES only by 0.3, so RES_DEF = LVSD INSIDE RES is empty; '
+                 + ('NHRI inside RES makes HRES_DEF = (LVSD AND NHRI) INSIDE RES -> PHRES_DEF path applies -> fires'
+                    if nhri else 'no NHRI -> neither PRES_DEF nor PHRES_DEF -> rule does not apply -> clean'),
+                 'B4-6 (drc-port-batch4-report.md 7절)', uncertain=nhri)
+
+        # ---------------- batch 4 review (drc-port-batch4-review.md I-2, I-3)
+        for half, rule, fail, cut in [(1.42, '14.PL2PR.W', False, 2.83), (1.41, '14.PL2PR.W', True, 2.83),
+                                      (1.42, '14.PL2PR.L', True, 2.82)]:
+            body = P(P2, [(0, 0), (half, -half), (half + 8, -half + 8), (8, 8)])
+            e = .35
+            lv = P(LVSD, [(2.5 - e, 2.5 + e), (2.5 + half + e, 2.5 - half - e), (2.5 + half + e + cut, 2.5 - half - e + cut),
+                          (2.5 - e + cut, 2.5 + e + cut)])
+            c10_emit(rule, f'r4-i2-45-degree-resistor-width-{half * 2 ** .5:.3f}-length-{cut * 2 ** .5:.3f}',
+                 [body, lv, R(RES, -2, -3, 12, 11)], fail,
+                 f'POLY2 resistor drawn at 45 degrees (width {half * 2 ** .5:.3f}), LVSD band across it with cut edges '
+                 f'{cut * 2 ** .5:.3f} apart (overhang 0.49): WITH WIDTH PPRES < 2 / INT F < 4 on 45-degree edges',
+                 'drc-port-batch4-review.md I-2(b) (45-degree resistor)', uncertain=True)
+        s, g = p2res(e2l=.4, e2r=.4)
+        s = [sh if sh[0] != LVSD else R(LVSD, -1.5, -1.5, g['x2'] + 1.5, 3.5) for sh in s]
+        c10_emit('14.PL2PR.E2', 'r4-i2-lvsd-equals-res-cont-enc-0.4', s, True,
+             'LVSD drawn exactly on RES (coincident edges): RES_DEF = LVSD INSIDE RES holds if INSIDE accepts '
+             'coincident edges -> E2 applies -> contact enclosure 0.4 fires (KLayout E2 2, review P04)',
+             'drc-port-batch4-review.md I-2 (probe.py P04)', uncertain=True)
+
+        # ======================================================================== ANT deck
+        ANT02 = ('ANT_02_1: CONNECT MET1 ALL_SD BY CONT; ACTIVE_DIODE1 = NET AREA ALL_SD >= 0.202; METAL1_WO_DIODE; '
+                 '0.525*P(M1)/Ag > 400. ')
+        common = amos(2.0) + [R(M1, -.5, 3.5, 1000, 5.5)]       # Ag 1.0, M1 P 2005 -> 1052.6
+        dio = [R(ACT, 20, 20, 24, 24), R(NSD, 19.9, 19.9, 24.1, 24.1), R(CONT, 21.7, 21.7, 22.3, 22.3)]
+        c10_emit('ANT_02_1', 't1-diode-contact-edge-touches-m1', common + dio + [R(M1, 21, 5, 23, 21.7)], True,
+             ANT02 + 'gate 0.5x2 + M1 P 2005 (ratio 1052.6); 16 um2 diode whose CONT only abuts the M1 stub (edge, '
+             'length 0.6). If CONNECT needs overlap the diode is not on the net -> fires (KLayout: input error)',
+             'T1 (antenna-check-report.md 수정 라운드 1)', deck='ANT', uncertain=True)
+        c10_emit('ANT_02_1', 't1c-diode-contact-overlaps-m1', common + dio + [R(M1, 21, 5, 23, 23)], False,
+             ANT02 + 'control: M1 stub covers the diode CONT -> WITH diode -> clean', 'T1c', deck='ANT')
+        c10_emit('ANT_02_1', 't2-diode-contact-vertex-touches-m1', common + dio + [R(M1, 20, 5, 21.7, 21.7)], True,
+             ANT02 + 'diode CONT touches the M1 stub only at its corner (21.7,21.7) -> not connected -> fires',
+             'T2', deck='ANT', uncertain=True)
+        big = [R(ACT, 100, 0, 600, 200), R(NSD, 99.5, -.5, 600.5, 200.5), R(P1, 300, -1, 301, 210),
+               R(CONT, 300.2, 205, 300.8, 205.6)]
+        c10_emit('ANT_02_1', 't3-big-gate-contact-edge-touches-m1', common + big + [R(M1, 300, 5, 302, 205)], True,
+             ANT02 + 'second gate 1x200 (Ag 200) whose poly CONT only abuts the M1 stub: not on the net -> ratio '
+             'stays 1052.6+ -> fires; if joined the ratio drops to ~5 (KLayout: input error)', 'T3', deck='ANT',
+             uncertain=True)
+        c10_emit('ANT_02_1', 't3c-big-gate-contact-overlaps-m1', common + big + [R(M1, 300, 5, 302, 205.4)], False,
+             ANT02 + 'control: M1 stub overlaps the CONT -> Ag 201 -> ratio ~5.3 -> clean', 'T3c', deck='ANT')
+        wg = .64
+        t4 = amos(wg) + [R(M1, -.5, wg + 1.5, 20, wg + 3.5)] + via_row(V1, 1.5, wg + 2.1, 9)
+        ANT05 = ('ANT_05_1: CONNECT VIA1 MET1; VIA1_WO_DIODE; !AREA(diode)*AREA(VIA1)/Ag > 20. Ag 0.32; ')
+        # Calibre 11 (C10 0114; the hypothesis was clean): CONNECT VIA1 MET1 joins VIA1 that only abuts the MET1.
+        c10_emit('ANT_05_1', 't4-two-via1-abut-m1-edge', t4 + via_row(V1, 16.7, wg + .7, 2), True,
+             ANT05 + '9 VIA1 on the M1 (5.76 um2, ratio 18) + 2 VIA1 only abutting the M1 bottom edge. Counted only if '
+             'abutting connects (then 22 -> fires)', 'T4', deck='ANT', uncertain=True)
+        c10_emit('ANT_05_1', 't4c-eleven-via1-on-m1', t4 + via_row(V1, 16.7, wg + 2.1, 2), True,
+             ANT05 + 'control: the 2 extra VIA1 on the M1 -> 7.04 um2, ratio 22 -> fires', 'T4c', deck='ANT')
+        same = common + dio + [R(M1, 19, 5, 20, 21.9), R(M1, 19, 21.0, 21.7, 21.9), R(M1, 21.7, 21.9, 22.5, 22.5)]
+        c10_emit('ANT_02_1', 's1-m1-pieces-vertex-touch-at-contact', same, True,
+             ANT02 + 'M1 A (x 21.7..22.5, y 21.9..22.5) overlaps the diode CONT; the gate-net M1 B only abuts the '
+             'CONT (left edge) and touches A at one vertex (21.7,21.9). KLayout joins A and B (no input error) -> 0. '
+             'Fires if Calibre keeps vertex-touching MET1 polygons apart', 'antenna-check-review.md 재검토 1 '
+             '(same-layer vertex touch)', deck='ANT', uncertain=True)
+
+        # P: diode area decided before (ANT_02_x, 05_x) or after (ANT_03_x, 06_0x) the M1-POLY CONNECT.
+        def two_diodes(wg, extra_m1_right=6.0):
+            """Gate net = M1 island A (x -0.5..6) with a 0.12 um2 diode; island B (y 10..12.5) with another 0.12
+            diode; A and B joined only by a POLY1 jumper (CONT-POLY-CONT)."""
+            y = wg + 1.5
+            s = amos(wg) + [R(M1, -.5, y, extra_m1_right, y + 2.0)]
+            s += [R(ACT, 1.4, y + .5, 1.6, y + 1.1), R(NSD, 1.3, y + .4, 1.7, y + 1.2), R(CONT, 1.2, y + .7, 1.8, y + 1.3)]
+            s += [R(P1, 2.9, y + .6, 3.7, y + 8.4), R(CONT, 3.0, y + .7, 3.6, y + 1.3), R(CONT, 3.0, y + 7.7, 3.6, y + 8.3)]
+            s += [R(M1, 2.5, y + 7.0, 8.0, y + 9.0), R(ACT, 6.4, y + 7.7, 6.6, y + 8.3), R(NSD, 6.3, y + 7.6, 6.7, y + 8.4),
+                  R(CONT, 6.2, y + 7.7, 6.8, y + 8.3)]
+            return s
+        PEX = ('two 0.12 um2 diodes on M1 islands joined only by a POLY1 jumper: ANT_02_x/05_x decide the diode '
+               'before CONNECT MET1 POLY (0.12 each < 0.202 -> no diode), ANT_03_x/06_0x after (0.24 -> diode). ')
+        wg = 2.1                                  # Ag 1.05
+        y = wg + 1.5
+        for tag, ratio in [('a', 1000), ('b', 3000)]:
+            L2 = ratio * 1.05 / .525 / 2 - 2      # M2 2 wide, P = 2(L+2)
+            s = two_diodes(wg) + [R(V1, 4.9, y + .6, 5.7, y + 1.4), R(M2, 4.3, y, 4.3 + L2, y + 2.0)]
+            lim = 400 * .24 + 2200
+            c10_emit('ANT_02_2', f'p1{tag}-poly-jumper-diodes-m2-ratio-{ratio}', s, True,
+                 PEX + f'Ag 1.05, M2 P {2 * (L2 + 2):.0f} -> ratio {ratio}; ANT_02_2: no diode -> > 400 fires',
+                 'P1 (antenna-check-report.md 수정 라운드 1)', deck='ANT', uncertain=True)
+            c10_emit('ANT_03_2', f'p1{tag}-poly-jumper-diodes-m2-ratio-{ratio}', s, ratio > lim,
+                 PEX + f'ANT_03_2: diode 0.24 -> limit 400*0.24+2200 = {lim:.0f}; ratio {ratio} -> '
+                 + ('fires (only if the jumper joins the diodes before the diode test)' if ratio > lim else 'clean'),
+                 'P1 (antenna-check-report.md 수정 라운드 1)', deck='ANT', uncertain=ratio > lim)
+        wg = .64                                  # Ag 0.32
+        y = wg + 1.5
+        for tag, n in [('a', 15), ('b', 50)]:
+            area = n * .64
+            s = two_diodes(wg, extra_m1_right=18.0)
+            s += [R(M1, 9.0, y - 8.0, 18.0, y + 2.0)]          # pad for the via grid, part of island A
+            s += via_grid(V1, 9.4, y - 7.6, 5, n // 5)[:n] if n <= 25 else []
+            if n > 25:
+                s += [R(M1, 9.0, y - 30.0, 18.0, y - 8.0)] + via_grid(V1, 9.4, y - 29.6, 5, n // 5)
+            a06 = area - .32 * (.24 * 83.33 + 75)
+            c10_emit('ANT_05_1', f'p2{tag}-poly-jumper-diodes-via1-ratio-{area / .32:.0f}', s, True,
+                 PEX + f'Ag 0.32, VIA1 {area:.2f} um2 -> ratio {area / .32:.0f} > 20; ANT_05_1: no diode -> fires',
+                 'P2 (antenna-check-report.md 수정 라운드 1)', deck='ANT', uncertain=True)
+            c10_emit('ANT_06_01', f'p2{tag}-poly-jumper-diodes-via1-ratio-{area / .32:.0f}', s, a06 > 0,
+                 PEX + f'ANT_06_01: A - Ag(83.33*0.24+75) = {a06:.3f} -> '
+                 + ('fires (only if the jumper joins the diodes first)' if a06 > 0 else 'clean'),
+                 'P2 (antenna-check-report.md 수정 라운드 1)', deck='ANT', uncertain=a06 > 0)
+        wg = 2.1
+        y = wg + 1.5
+        for tag in ('a', 'b'):
+            s = two_diodes(wg) + [R(V1, 4.9, y + .6, 5.7, y + 1.4), R(M2, 4.3, y, 12.0, y + 2.0),
+                                  R(V2, 10.6, y + .6, 11.4, y + 1.4)]
+            if tag == 'a':
+                Lm3 = 601.45
+                s.append(R(M3, 10.0, y, 10.0 + Lm3, y + 2.0))
+                P3 = 2 * (Lm3 + 2)
+            else:
+                s.append(comb(M3, 10.0, y, 162, 40, 500))
+                P3 = 2 * (2 + 162) + 2 * 40 * 500
+            ratio = .87 * P3 / 1.05
+            lim = 8000 * .24 + 30000
+            c10_emit('ANT_02_3', f'p3{tag}-poly-jumper-diodes-m3-ratio-{ratio:.0f}', s, True,
+                 PEX + f'Ag 1.05, M3 P {P3:.1f} -> ratio {ratio:.1f}; ANT_02_3: no diode -> > 400 fires',
+                 'P3 (antenna-check-report.md 수정 라운드 1)', deck='ANT', uncertain=True)
+            c10_emit('ANT_03_3', f'p3{tag}-poly-jumper-diodes-m3-ratio-{ratio:.0f}', s, ratio > lim,
+                 PEX + f'ANT_03_3: limit 8000*0.24+30000 = {lim:.0f}; ratio {ratio:.1f} -> '
+                 + ('fires (only if the jumper joins the diodes first)' if ratio > lim else 'clean'),
+                 'P3 (antenna-check-report.md 수정 라운드 1)', deck='ANT', uncertain=ratio > lim)
+        c10_emit('ANT_02_1', 'd1-dbu-0.0005', common, True,
+             ANT02 + 'the T-series gate + M1 (ratio 1052.6) written with dbu 0.0005. ANT deck PRECISION 1000: Calibre '
+             'is expected to refuse the layout like the DRC deck did (0169); KLayout refuses (AntennaInputError)',
+             'D1 (antenna-check-report.md 수정 라운드 1)', deck='ANT', dbu=.0005, raises=True, uncertain=True,
+             expect='refused')
+        wg = 2.1
+        g1 = amos(wg) + amos(wg, dx=10) + [R(M1, -.5, wg + 1.5, 597.5, wg + 3.5)]
+        c10_emit('ANT_02_1', 'g1-two-gates-share-m1-ratio-600-vs-300', g1, False,
+             ANT02 + 'two 0.5x2.1 gates (Ag 1.05 each) on one M1 (P 1200): one gate 600 > 400, both 300 < 400. '
+             'NET AREA RATIO sums GATE over the net -> clean', 'G1 (antenna-check-report.md 수정 라운드 1)', deck='ANT')
+        wg = .64
+        g1 = amos(wg) + amos(wg, dx=10) + [R(M1, -.5, wg + 1.5, 40, wg + 3.5)] + via_row(V1, 14, wg + 2.1, 15)
+        c10_emit('ANT_05_1', 'g1-two-gates-share-via1-ratio-30-vs-15', g1, False,
+             ANT05 + 'two gates (Ag 0.32 each) share M1 with 15 VIA1 (9.6 um2): one gate 30 > 20, both 15 -> clean',
+             'G1', deck='ANT')
+    c10()
     return result

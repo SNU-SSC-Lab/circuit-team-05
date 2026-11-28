@@ -243,7 +243,9 @@ for case in json.loads(os.environ['SSC_TEST_CASES']):
     cell = layout.create_cell('leaf') if case['hierarchy'] else top
     for layer, shape in case['shapes']:
         shapes = cell.shapes(layout.layer(layer, 0))
-        if isinstance(shape[0], list):
+        if isinstance(shape, dict):  # a GDS PATH element (C10 0104/0105), as drc_fixture_test.py writes it
+            shapes.insert(pya.DPath([pya.DPoint(*p) for p in shape['path']], shape['width']))
+        elif isinstance(shape[0], list):
             shapes.insert(pya.DPolygon([pya.DPoint(*p) for p in shape]))
         else:
             shapes.insert(pya.DBox(*shape))
@@ -280,18 +282,25 @@ class GlobalFlagTests(unittest.TestCase):
         import drc_cases_pending
         import reliability
         from drc_cases import cases
+        from drc_ports import PORTS
         golden = ROOT/'verification'/'reliability'/'golden'
-        pending = json.loads((golden/'drc-unported-20261128'/'golden.json').read_text(encoding='utf-8'))
+        by_key = {}
+        for name in ('drc-unported-20261128', 'drc-unported-20261128b'):
+            pending = json.loads((golden/name/'golden.json').read_text(encoding='utf-8'))
+            by_key.update({(e['group'], e['gds']): e for e in pending['fixtures']})
         moved = json.loads((golden/'drc-fixtures-20261128e'/'golden.json').read_text(encoding='utf-8'))
-        by_key = {(e['group'], e['gds']): e for e in pending['fixtures']}
         by_hash = {e['case_sha256']: e for e in moved['fixtures']}
-        # C1a 0216-0228: SKEW (moved to drc_cases.py), ACUTE and NONSIMPLE (pending). Calibre's verdict on
-        # the flags is the RUNTIME WARNINGS of the .rep (`runtime_warnings`) or the input refusal.
+        # C1a 0216-0228: SKEW (moved to drc_cases.py), ACUTE and NONSIMPLE (pending). C10: OFFGRID, ACUTE and
+        # NONSIMPLE (pending; two of them GDS PATH elements). Calibre's verdict on the flags is the RUNTIME
+        # WARNINGS of the .rep (`runtime_warnings`) or the input refusal. The OFFGRID_* ports run too: a port that
+        # reports a vertex takes the place of the flag (drc_geometry.drawn_flags).
+        cls.offgrid_ports = sorted(rule for rule, spec in PORTS.items() if spec['kind'] == 'grid')
         cls.fixtures, run = {}, []
         for record in drc_cases_pending.records():
-            if record['case']['rule'] in ('ACUTE', 'NONSIMPLE'):
-                cls.fixtures[record['gds']] = by_key[(record['group'], record['gds'])]
-                run.append(dict(record['case'], name=record['gds'], rules=['8.MET1.W']))
+            if record['case']['rule'] in ('ACUTE', 'NONSIMPLE', 'OFFGRID'):
+                name = record['group']+'/'+record['gds']
+                cls.fixtures[name] = by_key[(record['group'], record['gds'])]
+                run.append(dict(record['case'], name=name, rules=['8.MET1.W']+cls.offgrid_ports))
         for index, case in enumerate(cases()):
             if case['rule'] == 'SKEW':
                 name = reliability.fixture_name(index, case)
@@ -315,7 +324,7 @@ class GlobalFlagTests(unittest.TestCase):
         cls.result = run_cases(run, FLAG_BATCH)
 
     def test_fixtures_follow_calibre(self):
-        self.assertEqual(len(self.fixtures), 13)
+        self.assertEqual(len(self.fixtures), 28)  # C1a 13 (SKEW 6, ACUTE 3, NONSIMPLE 4) + C10 15
         for name, entry in self.fixtures.items():
             with self.subTest(fixture=name):
                 got, warnings = self.result[name], ' '.join(entry.get('runtime_warnings') or [])
@@ -324,11 +333,15 @@ class GlobalFlagTests(unittest.TestCase):
                     for mode in ('error', 'report'):
                         self.assertIn('self-crossing polygon', got[mode].get('error', ''))
                     continue
-                self.assertEqual(got['report']['flags']['NONSIMPLE'], 0)
-                self.assertEqual(got['report']['flags']['OFFGRID'], 0)
-                self.assertEqual(got['report']['flags']['ACUTE'] > 0, 'ACUTE angle' in warnings)
-                if 'ACUTE angle' in warnings:
-                    self.assertIn('FLAG ACUTE', got['error'].get('error', ''))
+                report = got['report']
+                # same-way overlap (C10 0085/0106: `Non-simple boundary` warning) is judged, as Calibre judged it
+                self.assertEqual(report['flags']['NONSIMPLE'], 0)
+                # the tip of a V notch is ACUTE too (C10 0103)
+                self.assertEqual(report['flags']['ACUTE'] > 0, 'ACUTE angle' in warnings)
+                offgrid = report['flags']['OFFGRID'] + sum(report['rules'].get(rule, 0) for rule in self.offgrid_ports)
+                self.assertEqual(offgrid > 0, 'OFFGRID vertex' in warnings)
+                if report['flags']['ACUTE'] or report['flags']['OFFGRID']:
+                    self.assertIn('FLAG ACUTE / OFFGRID', got['error'].get('error', ''))
                 else:
                     self.assertNotIn('error', got['error'])
                 if entry['rule'] == 'SKEW':  # judged in report mode, as Calibre judged it next to its warning
