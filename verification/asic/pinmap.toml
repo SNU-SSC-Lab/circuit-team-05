@@ -1,22 +1,41 @@
-# PROPOSED experiment: based on the common 13-pin wrapper and Team01 example.
-# Not approved for submission. Resolve the guide's <=25 used-pin condition.
+# PROPOSED SOP28 pin map. Not approved for submission (status stays "proposed").
+#
+# Same placement as team 3 candidate A (SNU-SSC-Lab/circuit-team-03,
+# src/physical/chiptop/pinmap_candidateA.tsv): 13 signals + PVDD 2 + PVSS 2 = 17 used pads.
+# Teams 3 and 5 share the same 13-signal interface, so one measurement board can serve both.
+#
+# Pin budget: the integration contract (SNU-SSC-Lab/circuit-integration, contract/interface.toml)
+# sets max_used_pins = 25 including supplies; 17 meets it. The contract does not fix pin
+# positions, which is why we follow team 3 candidate A.
+#
+# Numbers are MPW_PAD_28pin positions, counter-clockwise as in the official PnR template
+# Util/ICC2_PIN_SETUP: left 1..7 top->bottom, bottom 8..14 left->right, right 15..21
+# bottom->top, top 22..28 right->left. Whether they equal the package bonding numbers is
+# NOT verified.
+#
+# NC (11): no GPIO, only the official PAD80 at the frame's own position, connected to no net;
+# the pad ring is closed with IOFILLER50 x2 + IOFILLER10 x2. This assumes the NC pads are not
+# bonded; the operator (ETRI) has not answered yet. A team-lead-approved final pin map is
+# also still open (unverified item pinmap-25).
 status = "proposed"
 die_size_um = 1900
 available_core_box_um = [442, 442, 1458, 1458]
 guide_used_pin_limit = 25
-vdd_pads = [1, 8, 11, 23, 25, 27, 28]
+vdd_pads = [1, 21]
+vss_pads = [3, 15]
+nc_pads = [10, 11, 12, 13, 14, 23, 24, 25, 26, 27, 28]
 
 [signal_pads]
-"IN[3]" = 2
-"IN[2]" = 3
-"IN[1]" = 4
-"IN[0]" = 5
-IN_VALID = 6
-IN_READY = 7
-RST_N = 10
-CLK = 12
-"OUT[3]" = 15
-"OUT[2]" = 16
+CLK = 2
+RST_N = 4
+IN_VALID = 5
+"IN[0]" = 6
+"IN[1]" = 7
+"IN[2]" = 8
+"IN[3]" = 9
+"OUT[0]" = 16
 "OUT[1]" = 17
-"OUT[0]" = 18
-OUT_VALID = 19
+"OUT[2]" = 18
+"OUT[3]" = 19
+OUT_VALID = 20
+IN_READY = 22

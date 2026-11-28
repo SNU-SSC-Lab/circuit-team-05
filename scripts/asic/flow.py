@@ -281,7 +281,8 @@ set_load 0.5 [all_outputs]
                 write()
             checks['asic-chip-lvs'] = {'status': 'unsupported', 'detail': 'core LVS is separate; GPIO/ESD extraction and independent GPIO reference not qualified'}
             checks['asic-chip-timing'] = {'status': 'unsupported', 'detail': 'qualified GPIO and package timing/RC unavailable'}
-            checks['asic-pinmap'] = {'status': 'unsupported', 'detail': 'proposed 28 connected pads vs guide <=25 used pins; team review required'}
+            checks['asic-pinmap'] = {'status': 'unsupported', 'detail': f'proposed {plan["used_pins"]} used pads, {len(plan["nc_pads"])} NC, '
+                                     f'contract limit {plan["guide_used_pin_limit"]}; NC bonding answer (ETRI) and team-lead approval pending'}
         lvs = out/'lvs'
         lvs.mkdir()
         env.update(SSC_GDS=str(out/(top+'.gds')), SSC_SPICE=str(lvs/'layout.spice'))
