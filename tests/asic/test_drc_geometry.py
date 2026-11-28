@@ -228,5 +228,57 @@ class InputErrorTests(unittest.TestCase):
         self.assertIn('no polygon on any deck layer', self.result['no-deck-layer'].get('error', ''))
 
 
+# Runs inside KLayout: every drc_cases.py fixture of the listed rules, placed in a child cell under each of
+# the 8 rotations/reflections; records [rule, label, rotation, mirror, fired, fail].
+ORIENTATION_BATCH = '''
+import json, os, sys
+sys.path.insert(0, os.environ['SSC_TEST_ASIC'])
+import pya
+from drc_cases import cases
+from drc_geometry import check
+rules = set(json.loads(os.environ['SSC_TEST_CASES']))
+result = []
+for case in json.loads(json.dumps(cases())):
+    if case['rule'] not in rules:
+        continue
+    for rotation in (0, 90, 180, 270):
+        for mirror in (False, True):
+            layout = pya.Layout()
+            layout.dbu = case['dbu']
+            top, leaf = layout.create_cell('t'), layout.create_cell('leaf')
+            for layer, shape in case['shapes']:
+                shapes = leaf.shapes(layout.layer(layer, 0))
+                if isinstance(shape[0], list):
+                    shapes.insert(pya.DPolygon([pya.DPoint(*p) for p in shape]))
+                else:
+                    shapes.insert(pya.DBox(*shape))
+            top.insert(pya.DCellInstArray(leaf.cell_index(), pya.DCplxTrans(1, rotation, mirror, 12.34, -5.67)))
+            errors = check(layout, top, [case['rule']])['rules'][case['rule']]['errors']
+            result.append([case['rule'], case['label'], rotation, mirror, errors > 0, case['fail']])
+with open(os.environ['SSC_TEST_OUT'], 'w') as stream:
+    json.dump(result, stream)
+'''
+# DRC deck batch 3 (SPEC 0021): rules built on edges (LENGTH, COIN/INSIDE/EXPAND EDGE, edge enclosure) and the
+# rest of the batch. Their Calibre fixtures carry one rotated+mirrored child each; this runs all 8.
+BATCH3_RULES = ['2.ACT.W2', '2.ACT.E1', '2.ACT.bad1', '2.ACT.bad2', '2.ACT.bad3', '3.PL1.W2', '3.PL1.S1', '3.PL1.S2',
+                '3.PL1.S3', '3.PL1.S4', '3.PL1.O', '5.NSD.E', '5.NSD.bad1', '6.PSD.E', '6.PSD.bad1', '7.CONT.S3',
+                '7.CONT.S4', '7.CONT.S6', '7.CONT.S7', '7.CONT.S8', '7.CONT.E4']
+
+
+@unittest.skipUnless(shutil.which('klayout'), 'KLayout is not installed')
+class OrientationTests(unittest.TestCase):
+    """Edge results keep their verdict under every cell rotation and reflection (SPEC 0021 batch 3)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.result = run_cases(BATCH3_RULES, ORIENTATION_BATCH)
+
+    def test_every_orientation_gives_the_calibre_verdict(self):
+        self.assertEqual(len(self.result), 142*8)
+        self.assertEqual({row[0] for row in self.result}, set(BATCH3_RULES))
+        wrong = [row[:4] for row in self.result if row[4] != row[5]]
+        self.assertEqual(wrong, [])
+
+
 if __name__ == '__main__':
     unittest.main()

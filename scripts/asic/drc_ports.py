@@ -78,3 +78,26 @@ add('13.PAD.P', 'interacting', 'PAD PAD_PITCH_FILL')
 add('7.CONT.W', 'cut_size', 'CONT', [[.6, .6], [.6, 1.2]])
 add('9.VIA1.W', 'cut_size', 'VIA1', [[.8, .8]])
 add('11.VIA2.W', 'cut_size', 'VIA2', [[.8, .8]])
+
+# Batch 3 (SPEC 0021): front-end edge rules on the deck's gate, contact and implant layers
+# (drc_geometry.py). 2.ACT.E4/E5 wait for batch 2 (PWELL enclosure up to the substrate EXTENT).
+add('2.ACT.W2', 'edge_length_over', 'PN_ACT_NOT_GATE', 100)
+add('2.ACT.E1', 'edge_enclosure', 'NGATE_W PGATE_W ACT', .85)
+add('2.ACT.bad1', 'uncovered', 'ACT PNACT')
+for name, layers in [('2.ACT.bad2', 'NMOS NWELL'), ('2.ACT.bad3', 'PMOS PWELL')]:
+    add(name, 'overlap', layers)
+add('3.PL1.W2', 'gate_length_over', 'POLY1 ACT ALLGATE', 100)
+add('3.PL1.S1', 'space_region_not_interacting', 'POLY1 ACT', .6)
+add('3.PL1.S2', 'space', 'NGATE PGATE', .6)
+for name, layers, value in [
+    ('3.PL1.S3', 'ACT POLY1', .5), ('3.PL1.S4', 'POLY1_TR TR_POLY1', .5),
+    ('7.CONT.S3', 'ALLGATE ACT_ON_CONT', .75), ('7.CONT.S4', 'POLY1_FIELD ACT_ON_CONT', .75),
+    ('7.CONT.S6', 'POLY2 ACT_ON_CONT', 1), ('7.CONT.S7', 'POLY1_ON_CONT POLY2_RES', 1.25),
+    ('7.CONT.S8', 'CONT_ON_PL2_ONLY POLY1', 1.25)]:
+    add(name, 'separation_unshielded', layers, value)
+add('3.PL1.O', 'endcap', 'POLY1_ON_ACT ACT', .5)
+for name, layers in [('5.NSD.E', 'NSD ACT'), ('6.PSD.E', 'PSD ACT')]:
+    add(name, 'edge_band_overlap', layers, .5)
+for name, layers in [('5.NSD.bad1', 'NSD NSD_HOLDER'), ('6.PSD.bad1', 'PSD PSD_HOLDER')]:
+    add(name, 'not_interacting', layers)
+add('7.CONT.E4', 'enclosure', 'CONT_NOT_PL1_PL2 POLY2_NOT_RES', .5)

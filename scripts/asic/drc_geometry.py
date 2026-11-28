@@ -1,5 +1,6 @@
 """KLayout geometry ports of named NSPL checks, not qualified full-process DRC."""
 import json
+import math
 import os
 from pathlib import Path
 import pya
@@ -14,6 +15,34 @@ LAYERS = dict(CHIPBOUNDARY=0, KEY=1, NWELL=2, PWELL=3, HNWELL=4, HPWELL=5,
               PAD=37, RES=51, ESD=52, CAP=53, HVMS=54, HVMA=55, BJT=56,
               DIODE=57, NODRC=58, ESDD=59, LVSD=60)
 MASKED = set('NWELL HNWELL HPWELL DWELL DNWELL DPWELL ACT POLY1 POLY2 NSD PSD FVTN FVTP VTN VTP NHRI PHRI NPI PPI NDRIFT PDRIFT TGOX JISO TISO CONT MET1 VIA1 MET2 VIA2 MET3 PAD'.split())
+
+def collinear_cover(edges):
+    """A test: does one edge lie wholly on the edges of `edges` (collinear, either direction)?"""
+    lines = {}
+    def line(edge):
+        dx, dy = edge.dx(), edge.dy()
+        step = math.gcd(abs(dx), abs(dy)) or 1
+        ux, uy = dx//step, dy//step
+        if ux < 0 or ux == 0 and uy < 0:
+            ux, uy = -ux, -uy
+        ends = sorted([ux*edge.p1.x+uy*edge.p1.y, ux*edge.p2.x+uy*edge.p2.y])
+        return (ux, uy, uy*edge.p1.x-ux*edge.p1.y), ends
+    for edge in edges.each():
+        key, ends = line(edge)
+        lines.setdefault(key, []).append(ends)
+    for key, spans in lines.items():
+        spans.sort()
+        merged = [spans[0]]
+        for lo, hi in spans[1:]:
+            if lo <= merged[-1][1]:
+                merged[-1] = [merged[-1][0], max(merged[-1][1], hi)]
+            else:
+                merged.append([lo, hi])
+        lines[key] = merged
+    def covered(edge):
+        key, (lo, hi) = line(edge)
+        return any(a <= lo and hi <= b for a, b in lines.get(key, []))
+    return covered
 
 def check(layout, top, selected=None):
     if top is None or top.is_empty():
@@ -82,6 +111,32 @@ def check(layout, top, selected=None):
         reg[cut+'_ARRAY'] = reg[cut] & block
     # Deck `PITCHPAD = SIZE PAD BY 19.99 OVERUNDER`, `A = PITCHPAD NOT PAD`; 13.PAD.P is `PAD INTERACT A`.
     reg['PAD_PITCH_FILL'] = reg['PAD'].sized(scale(19.99)).sized(-scale(19.99))-reg['PAD']
+    # Batch 3 (SPEC 0021): the deck's gate, contact and implant layers for the front-end edge rules.
+    reg['GATE'] = reg['ACT'] & reg['POLY1']
+    reg['NGATE'] = (reg['NACT'] & reg['POLY1'])-reg['NWELL']
+    reg['PGATE'] = reg['PACT'] & reg['POLY1'] & reg['NWELL']
+    reg['PNACT'] = reg['NACT'] | reg['PACT']
+    # `PN_TR = (NACT OR PACT) INTERACT ALLGATE`, `PN_ACT = PN_TR AND (NACT OR PACT)`; 2.ACT.W2 measures the
+    # edges of `PN_ACT NOT GATE`.
+    reg['PN_ACT_NOT_GATE'] = (reg['PNACT'].interacting(reg['ALLGATE']) & reg['PNACT'])-reg['GATE']
+    # `NGATE_W = NGATE COINCIDENT EDGE POLY1` (PGATE_W the same): the gate edges on a POLY1 edge, the two
+    # sides that face source and drain. KLayout's edge AND keeps collinear overlaps of either direction,
+    # as COINCIDENT EDGE does. These two are edge layers.
+    poly1_edges = reg['POLY1'].edges()
+    reg['NGATE_W'], reg['PGATE_W'] = reg['NGATE'].edges() & poly1_edges, reg['PGATE'].edges() & poly1_edges
+    reg['POLY1_FIELD'] = reg['POLY1']-reg['ALLGATE']
+    reg['POLY1_TR'] = reg['POLY1'].interacting(reg['ACT'])
+    reg['TR_POLY1'] = reg['ACT'].interacting(reg['POLY1_TR'])
+    reg['ACT_ON_CONT'] = reg['CONT'].interacting(reg['ACT'])
+    reg['PPRES'] = reg['POLY2'] & reg['LVSD'] & reg['RES']
+    reg['POLY2_RES'] = reg['POLY2'].interacting(reg['PPRES'])
+    reg['CONT_ON_PL2_ONLY'] = reg['CONT'].interacting(reg['POLY2'].not_interacting(reg['POLY1']))
+    reg['CONT_NOT_PL1_PL2'] = reg['CONT'].not_interacting(reg['POLY2'] & reg['POLY1'])
+    reg['POLY2_NOT_RES'] = reg['POLY2']-reg['RES']
+    # 5.NSD.bad1 / 6.PSD.bad1: what an implant must interact, `(A OR B) OR ACT`.
+    for imp in ('NSD', 'PSD'):
+        reg[imp+'_HOLDER'] = ((reg['POLY1'] & reg['POLY2'] & reg[imp] & reg['CAP'])
+                              | (reg['POLY2'] & reg[imp] & reg['RES']) | reg['ACT'])
     names = sorted(PORTS if selected is None else selected)
     rules = {}
     for name in names:
@@ -134,6 +189,50 @@ def check(layout, top, selected=None):
                 if not poly.is_box() or tuple(sorted([box.width(), box.height()])) not in allowed:
                     bad.insert(poly)
             errors = [bad]
+        elif kind == 'edge_length_over':
+            # Deck `LENGTH layer > v`: polygon edges longer than v.
+            errors = [regions[0].edges().with_length(scale(value)+1, None, False)]
+        elif kind == 'edge_enclosure':
+            # Deck `ENC NGATE_W ACT < v`: edge layers (all but the last) inside the last layer by v. ENC does
+            # not measure an edge lying on the outer edge (a gate whose poly ends flush with the ACT edge:
+            # C1a 3.PL1.O endcap-0, Calibre 2.ACT.E1 clean), so those parts are left out.
+            outer = regions[-1].edges()
+            errors = [(edges-outer).inside_check(outer, scale(value)) for edges in regions[:-1]]
+        elif kind == 'gate_length_over':
+            # Deck `A = POLY1 INSIDE EDGE ACT`, `B = INT A <= v REGION`, `NOT ALLGATE B`: the gate area that
+            # no pair of facing POLY1 edges inside ACT spans at <= v. The region of a pair is where the two
+            # edges project onto each other: a gate end that only one edge reaches is not covered (mutation
+            # 0525-POB4-v3, ACT grown 0.2 past a finger's poly edge on one side: Calibre 4 markers).
+            # Merging every span is slow where many parallel fingers sit within 100 um of each other (the kit
+            # GPIO: about 11,000 overlapping spans across fingers, 70 s). So first each gate is covered by
+            # the spans between its own two A edges (a width pair of the gate polygon whose edges both lie
+            # on A: a subset of B). Only what that leaves is checked against every span of the A edges
+            # within reach; the result is the same `gate NOT B`.
+            poly, act, gate = regions
+            a = poly.edges().inside_part(act)
+            on_a = collinear_cover(a)
+            own = pya.Region()
+            for pair in gate.width_check(scale(value)+1, False, pya.Region.Projection).each():
+                if on_a(pair.first) and on_a(pair.second):
+                    own.insert(pair.polygon(0))
+            rest = gate-own
+            if not rest.is_empty():
+                near = a.interacting(rest.sized(scale(value)+2))
+                rest -= near.width_check(scale(value)+1, False, pya.Edges.Projection).polygons()
+            errors = [rest]
+        elif kind == 'space_region_not_interacting':
+            # Deck `A = EXT POLY1 < v ... REGION`, `NOT INTERACT A ACT`.
+            errors = [regions[0].space_check(scale(value)).polygons().not_interacting(regions[1])]
+        elif kind == 'endcap':
+            # Deck `INT (POLY1_ON_ACT NOT ACT) < v ABUT < 90` and `COIN EDGE POLY1_ON_ACT ACT`.
+            poly, act = regions
+            errors = [(poly-act).width_check(scale(value)), poly.edges() & act.edges()]
+        elif kind == 'edge_band_overlap':
+            # Deck `A = EXPAND EDGE NSD INSIDE BY v`, `B = ACT INTERACT NSD`, `B AND A`. One rectangle per
+            # edge of the merged implant, on its inside (the right side of a KLayout hull edge), so a
+            # concave corner gets no corner square, as EXPAND EDGE gives none.
+            implant, act = regions
+            errors = [act.interacting(implant) & implant.edges().extended_in(scale(value))]
         else:
             raise ValueError('unimplemented geometry operator: '+kind)
         boxes = []

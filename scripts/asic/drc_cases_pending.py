@@ -25,6 +25,10 @@ including the two ANT_06 equality fixtures Calibre fired on (now `fail=True` in 
 DRC deck rules of batch 1 (228 C1b fixtures, drc_ports.py; golden/drc-fixtures-20261128c, SPEC 0021). Their
 definitions stay in drc_cases_pending_c1b.py only as the record of what Calibre ran (the file is the
 verbatim generator); records() leaves them out and nothing checks them there. drc_cases.py is the source.
+
+Batch 3 (SPEC 0021) moved the 21 front-end DRC deck rules the same way: 142 C1a fixtures, golden/drc-fixtures-
+20261128d. Their definitions stay in drc_cases_pending_c1a.py as the record of what Calibre ran; the 2.ACT.E4/E5
+fixtures of that file stay pending for batch 2.
 """
 import json
 
@@ -43,6 +47,10 @@ MOVED_RULES = {'ANT_01', 'ANT_02_1', 'ANT_02_2', 'ANT_02_3', 'ANT_03_1', 'ANT_03
                '8.MET1.S1', '8.MET1.S2', '9.VIA1.S2', '9.VIA1.E1', '9.VIA1.E2', '9.VIA1.E3', '9.VIA1.E4',
                '10.MET2.S1', '10.MET2.S2', '11.VIA2.S2', '11.VIA2.E1', '11.VIA2.E2', '11.VIA2.E3', '11.VIA2.E4',
                '12.MET3.S1', '12.MET3.S2', '13.PAD.P'}
+# DRC deck batch 3 (SPEC 0021): C1a front-end rules, golden/drc-fixtures-20261128d
+MOVED_RULES |= {'2.ACT.W2', '2.ACT.E1', '2.ACT.bad1', '2.ACT.bad2', '2.ACT.bad3', '3.PL1.W2', '3.PL1.S1', '3.PL1.S2',
+                '3.PL1.S3', '3.PL1.S4', '3.PL1.O', '5.NSD.E', '5.NSD.bad1', '6.PSD.E', '6.PSD.bad1', '7.CONT.S3',
+                '7.CONT.S4', '7.CONT.S6', '7.CONT.S7', '7.CONT.S8', '7.CONT.E4'}
 
 # (group, GDS name Calibre ran) -> fields replaced by the Calibre verdict, and why. The ANT_06 equality
 # fixtures C1b 0315/0323 (fail=True, Calibre 124) moved with their rules to drc_cases.py.

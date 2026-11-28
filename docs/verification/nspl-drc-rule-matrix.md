@@ -2,7 +2,7 @@
 
 원본 전체를 목록화한 결과다. 구현·시험 수는 공정 정확도나 제출 승인 비율이 아니다.
 
-활성 209개 / 원본 비활성 7개 / 상태 {'geometry_port': 113, 'unported': 96}
+활성 209개 / 원본 비활성 7개 / 상태 {'geometry_port': 134, 'unported': 75}
 
 | 원본 규칙 | 줄 | 이전 routing 검사 | 확장 검사 | Assura 동일 ID | 공개 변환본 동일 ID | 부족한 조건·다음 작업 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -58,28 +58,28 @@
 | 1.PWL.bad1 | 518 | 미실행 | 미구현 | True | False | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
 | 1.PWL.bad2 | 525 | 미실행 | 미구현 | True | False | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
 | 2.ACT.W1 | 534 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
-| 2.ACT.W2 | 540 | 미실행 | 미구현 | True | True | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
+| 2.ACT.W2 | 540 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 2.ACT.W3 | 547 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 2.ACT.S | 553 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
-| 2.ACT.E1 | 558 | 미실행 | 미구현 | True | False | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
+| 2.ACT.E1 | 558 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 2.ACT.E2 | 564 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 2.ACT.E3 | 569 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 2.ACT.E4 | 574 | 미실행 | 미구현 | True | False | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
 | 2.ACT.E5 | 579 | 미실행 | 미구현 | True | False | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
 | 2.ACT.T1 | 585 | 미실행 | 미구현 | True | False | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
 | 2.ACT.T2 | 595 | 미실행 | 미구현 | True | False | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
-| 2.ACT.bad1 | 605 | 미실행 | 미구현 | True | True | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
-| 2.ACT.bad2 | 612 | 미실행 | 미구현 | True | True | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
-| 2.ACT.bad3 | 617 | 미실행 | 미구현 | True | True | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
+| 2.ACT.bad1 | 605 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
+| 2.ACT.bad2 | 612 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
+| 2.ACT.bad3 | 617 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 2.ACT.bad4 | 622 | 미실행 | 기하 검사·Calibre 일치(verified) | False | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 3.PL1.W1 | 630 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
-| 3.PL1.W2 | 635 | 미실행 | 미구현 | True | False | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
+| 3.PL1.W2 | 635 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 3.PL1.W3 | 642 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
-| 3.PL1.S1 | 647 | 미실행 | 미구현 | True | True | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
-| 3.PL1.S2 | 653 | 미실행 | 미구현 | False | False | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
-| 3.PL1.S3 | 659 | 미실행 | 미구현 | True | False | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
-| 3.PL1.S4 | 664 | 미실행 | 미구현 | True | False | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
-| 3.PL1.O | 671 | 미실행 | 미구현 | True | False | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
+| 3.PL1.S1 | 647 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
+| 3.PL1.S2 | 653 | 미실행 | 기하 검사·Calibre 일치(verified) | False | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
+| 3.PL1.S3 | 659 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
+| 3.PL1.S4 | 664 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
+| 3.PL1.O | 671 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 3.PL1.ANT | 679 | 미실행 | 미구현 | True | False | 전위·net 연결을 구분하는 추출과 원본 도구 기준 결과 필요 |
 | 3.PL1.bad1 | 686 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 3.PL1.bad3 | 700 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
@@ -91,27 +91,27 @@
 | 4.PL2.bad2 | 733 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 5.NSD.W | 741 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 5.NSD.S1 | 746 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
-| 5.NSD.E | 751 | 미실행 | 미구현 | True | False | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
+| 5.NSD.E | 751 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 5.NSD.O | 758 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
-| 5.NSD.bad1 | 763 | 미실행 | 미구현 | True | False | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
+| 5.NSD.bad1 | 763 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 6.PSD.W | 774 | 미실행 | 기하 검사·Calibre 일치(verified) | False | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 6.PSD.S1 | 779 | 미실행 | 기하 검사·Calibre 일치(verified) | False | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
-| 6.PSD.E | 784 | 미실행 | 미구현 | False | False | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
+| 6.PSD.E | 784 | 미실행 | 기하 검사·Calibre 일치(verified) | False | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 6.PSD.O | 791 | 미실행 | 기하 검사·Calibre 일치(verified) | False | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
-| 6.PSD.bad1 | 796 | 미실행 | 미구현 | False | False | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
+| 6.PSD.bad1 | 796 | 미실행 | 기하 검사·Calibre 일치(verified) | False | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 7.CONT.W | 807 | routing 기하 검사 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 7.CONT.S1 | 815 | routing 기하 검사 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 7.CONT.S2 | 820 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
-| 7.CONT.S3 | 825 | 미실행 | 미구현 | True | False | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
-| 7.CONT.S4 | 832 | 미실행 | 미구현 | True | False | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
+| 7.CONT.S3 | 825 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
+| 7.CONT.S4 | 832 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 7.CONT.S5 | 837 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
-| 7.CONT.S6 | 842 | 미실행 | 미구현 | True | False | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
-| 7.CONT.S7 | 847 | 미실행 | 미구현 | True | False | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
-| 7.CONT.S8 | 852 | 미실행 | 미구현 | False | False | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
+| 7.CONT.S6 | 842 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
+| 7.CONT.S7 | 847 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
+| 7.CONT.S8 | 852 | 미실행 | 기하 검사·Calibre 일치(verified) | False | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 7.CONT.E1 | 859 | 미실행 | 기하 검사·Calibre 일치(verified) | False | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 7.CONT.E2 | 864 | 미실행 | 기하 검사·Calibre 일치(verified) | False | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 7.CONT.E3 | 869 | routing 기하 검사 | 기하 검사·Calibre 일치(verified) | False | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
-| 7.CONT.E4 | 874 | 미실행 | 미구현 | False | False | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
+| 7.CONT.E4 | 874 | 미실행 | 기하 검사·Calibre 일치(verified) | False | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 7.CONT.bad1 | 881 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 7.CONT.bad2 | 887 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 7.CONT.bad3 | 894 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
