@@ -71,35 +71,57 @@ bench_read_spef <corner>.spef ; write_rules -file rcx_<corner>.rules
 
 ### 5. 흐름 변경
 
-변경 전:
+배선(`asic-route`) 뒤의 타이밍 단계만 바뀐다. 이름은 `core_flow.tcl`의 단계(`stage`)와 `flow.py`의 검사 이름이다.
 
-```
-stage asic-estimated-timing
-set_propagated_clock [all_clocks]
-estimate_parasitics -global_routing -spef_file estimated.spef     # 층 RC 없음 → R·C 0
-report_worst_slack -max / -min                                     # asic-estimated-sta
-stage complete
+### 변경 전
+
+```mermaid
+flowchart LR
+  R[asic-route<br/>final.def·final.v] --> E[asic-estimated-timing<br/>estimate_parasitics -global_routing<br/>층 RC 없음 → estimated.spef R·C 0]
+  E --> S1[asic-estimated-sta<br/>setup·hold slack ≥ 0]
+  P[asic-pex<br/>unsupported, 미검증 허용]
 ```
 
-변경 후(+ 추가):
+### 변경 후
 
+```mermaid
+flowchart LR
+  R[asic-route<br/>final.def·final.v] --> E[asic-estimated-timing<br/>+ source layer_rc.tcl MIPT typical<br/>estimate_parasitics → estimated.spef]
+  E --> S1[asic-estimated-sta<br/>slack ≥ 0, + estimated.spef C·R > 0]
+  E --> X[+ asic-pex 단계<br/>setResistance 면저항·via<br/>extract_parasitics rcx_typical.rules -lef_res<br/>write_spef / read_spef extracted.spef]
+  X --> S2[+ asic-pex 판정<br/>배선 있는 넷 C > 0, slack ≥ 0]
 ```
-stage asic-estimated-timing
-set_propagated_clock [all_clocks]
-+ source layer_rc.tcl                                              # MIPT typical 층·via RC
-estimate_parasitics -global_routing -spef_file estimated.spef
-report_worst_slack -max / -min                                     # asic-estimated-sta (+ estimated.spef C·R > 0)
-+ stage asic-pex
-+ (층 면저항·via 저항 setResistance)
-+ extract_parasitics -ext_model_file rcx_typical.rules -lef_res
-+ write_spef extracted.spef ; read_spef extracted.spef
-+ report_worst_slack -max / -min                                   # asic-pex
-stage complete
+
+핵심 코드 차이(`scripts/asic/core_flow.tcl`):
+
+```diff
+@@ -79,8 +79,21 @@ write_verilog -remove_cells {FILLX4 FILLX3 FILLX2 FILLX1} final.v
+ write_db final.odb
+ stage asic-estimated-timing
+ set_propagated_clock [all_clocks]
++# Layer and via RC from the kit MIPT (typical), SPEC 0026. Read after routing, so placement and CTS do not change.
++source layer_rc.tcl
+ estimate_parasitics -global_routing -spef_file estimated.spef
+ report_checks -path_delay min_max -format full_clock_expanded
+ report_worst_slack -max -digits 3
+ report_worst_slack -min -digits 3
++stage asic-pex
++# OpenRCX with rules built from the kit MIPT (verification/asic/rcx, SPEC 0026). -lef_res: wire R = sheet R x L / W
++# from the layer resistance set here (the rules' own R table ignores the wire width).
++set tech [ord::get_db_tech]
++foreach {layer ohm} $layer_ohm { [$tech findLayer $layer] setResistance $ohm }
++define_process_corner -ext_model_index 0 typical
++extract_parasitics -ext_model_file rcx_typical.rules -lef_res
++write_spef extracted.spef
++read_spef extracted.spef
++report_worst_slack -max -digits 3
++report_worst_slack -min -digits 3
+ stage complete
 ```
 
 - RC 설정은 배선이 끝난 뒤에 읽는다. 배치·CTS·배선과 GDS는 바뀌지 않는다. 배치 단계의 `set_wire_rc`(보정 전 값)는 그대로 두었다(아래 "한계").
 - `asic-estimated-sta`: setup·hold 최악 slack ≥ 0에 더해 `estimated.spef`의 총 C와 저항 합이 0보다 커야 pass다(`wire-rc-zero`가 다시 생기면 실패).
-- `asic-pex`: `extracted.spef`의 모든 D_NET이 C > 0, 저항이 있고, 그 SPEF로 계산한 setup·hold 최악 slack ≥ 0이면 pass. 규칙 파일 sha256을 결과에 남긴다. Calibre와의 오차는 판정에 쓰지 않는다.
+- `asic-pex`: `extracted.spef`에 넷·저항·C가 있고, 저항이 있는(배선 있는) 넷이 모두 C > 0이며, 그 SPEF로 계산한 setup·hold 최악 slack ≥ 0이면 pass. 규칙 파일 sha256을 결과에 남긴다. Calibre와의 오차는 판정에 쓰지 않는다.
 
 ### 파일
 
