@@ -81,7 +81,7 @@ SPEC 0017·0018로 실제 5팀 코어와 제안 SOP28 GDS를 만들고 검사하
 - 물리 흐름은 PR이 `src/`, `mychip/constraints/`, `scripts/`, `verification/`, `tests/asic/`, `tests/physical/`, `tests/rtl/`, `requirements-ci.txt`, `.github/workflows/asic.yml` 중 하나를 바꿀 때만 돈다(`git diff --name-only 기준SHA HEAD`). main push와 수동 실행은 항상 돈다. 그 밖의 PR(문서만 바꾼 PR 등)에서는 `asic-gate`가 단계를 건너뛰고 요약에 "물리 흐름 대상 변경 없음"을 쓴 뒤 통과한다. 필수 체크가 대기 상태로 남지 않게 job은 항상 생성하고 워크플로에 `paths:` 필터를 두지 않는다. `tests/` 세 폴더는 원래 계획 목록에 없었지만 `asic-gate`가 실행하는 시험이라 더했다. (구현자 판단)
 - `reliability-table`의 fixture 대조(`drc_selftest.py` → `reliability.py check`)와 `check-pending`은 매 PR 실행한다(수 분). 변형본 대조 `reliability.py check-mutations`는 키트를 받아 1차 695개와 2차 키트 셀 604개 GDS를 다시 만들고 KLayout DRC를 돌려 GitHub 실행기에서 약 8~13분 걸린다(PR #12 실측, 실행마다 다름. 로컬 12 CPU에서 두 golden 422초). 그래서 `scripts/asic/drc*.py`, `scripts/asic/mutate*.py`, `scripts/asic/reliability.py`, `verification/reliability/golden/`, `verification/asic/drc-rules.json`, `.github/workflows/asic.yml`을 바꾼 PR과 main push에서만 실행하고, 건너뛸 때는 요약에 이유를 쓴다. (구현자 판단)
 - 보호 방식: main에 **저장소 ruleset**을 건다. PR 필수, 위 필수 체크 통과 필수, 브랜치 최신 상태 필수, 리뷰 승인 수 0(사람 승인보다 CI를 게이트로 삼는다).
-- **기준 파일의 승인자는 도재겸(Dojaegyum) 한 명이다.** 우회 권한(bypass)은 저장소 admin 역할에만, **PR 화면에서만** 준다(`bypass_mode: pull_request`). ruleset은 우회 대상을 사람이 아니라 역할로만 지정할 수 있다. 2026-11-28 확인한 admin은 Dojaegyum, pearsj1128, hjan04, snu-ssc 네 계정이고, 도재겸이 네 계정 모두 우회할 수 있는 상태로 두기로 정했다. 기준점 PR의 우회 머지는 도재겸이 PR 화면에서 직접 한다. 근거 파일·미검증 목록을 바꾸는 기준점 PR은 `baseline-guard`가 막고, 도재겸이 근거를 확인한 뒤 PR에서 우회 머지한다. 우회 머지는 PR 기록에 남는다. **우회 머지는 `baseline-guard`만 실패하고 나머지 필수 체크가 모두 통과한 PR에만 한다.**
+- **기준 파일의 승인자는 도재겸(Dojaegyum) 한 명이다.** 우회 권한(bypass)은 저장소 admin 역할에만, **PR 화면에서만** 준다(`bypass_mode: pull_request`). ruleset은 우회 대상을 사람이 아니라 역할로만 지정할 수 있다. 2026-11-28 확인한 admin은 Dojaegyum, pearsj1128, hjan04, snu-ssc 네 계정이고, 도재겸이 네 계정 모두 우회할 수 있는 상태로 두기로 정했다. 근거 파일·미검증 목록을 바꾸는 기준점 PR은 `baseline-guard`가 막는다. 처음에는 도재겸이 PR 화면에서 직접 우회 머지했다(#17·#18·#19·#20). 2026-11-28부터는 도재겸 지시로 에이전트가 우회 머지한다(`gh pr merge --merge --admin --match-head-commit`). 조건은 세 가지다: 필수 체크 중 `baseline-guard`만 실패하고, guard 위반 목록이 PR 설명의 예상과 같고, 판정 코드가 바뀐 PR은 독립 리뷰 승인을 받았다. 머지 전에 PR에 "도재겸 지시로 에이전트가 우회 머지"와 근거를 댓글로 남긴다. 우회 머지는 PR 기록에 남는다. **우회 머지는 `baseline-guard`만 실패하고 나머지 필수 체크가 모두 통과한 PR에만 한다.**
 - 그 밖의 PR에서 우회는 쓰지 않는다. 우회 머지가 기준점 PR이 아닌 곳에 쓰였는지는 PR 기록으로 확인할 수 있다.
 - **golden 출처 커밋 보존:** golden·README·이 SPEC은 기능 브랜치 커밋(`303bcb6`, `2476d87`, `756b384`, `5b1f8bf`, `84eb91b` 등)을 출처로 가리킨다. 그래서 #11 → #10 → main → 이 PR은 merge commit으로 병합하고, 이 브랜치는 rebase하지 않고 main을 merge해 갱신한다.
 - `integration.yml` 삭제: 칩 연결 검사는 circuit-integration 야간 작업이 이 저장소를 읽어 맡는다(이 야간 작업은 2026-11-26부터 결제 문제로 일시 중지되어 재개 전까지는 연결 검사가 없다. 재개 후 매일 실행). `README.md`의 CI 목록·맨 위 폴더 규칙 설명, `mychip/README.md`, `pdk.yml` 머리 주석, `docs/verification/rtl-to-gds-guide.md`의 `MyChip integration` 언급, SPEC 0017 그림의 `MyChip integration · 유지`를 고치고, SPEC 0013에 폐지 메모를 남긴다.
@@ -306,7 +306,7 @@ ruleset 설정 JSON은 저장소에 커밋하지 않고 적용 후 내용을 이
 - 저장소 공개 전환. 사용자 지시, 2026-11-28 완료.
 - 상용 도구는 기준점에서만 수동 실행. CI 자동 실행 없음.
 - `integration.yml` 삭제와 관련 문서 정리. circuit-integration 관리 쪽 요청, 사용자 동의.
-- 기준 파일 승인자는 도재겸 한 명. 사용자 결정. 우회 권한은 admin 역할 네 계정에 열려 있는 상태로 둔다(2026-11-28 사용자 결정). 기준점 PR의 우회 머지는 도재겸이 PR 화면에서 하고 에이전트는 하지 않는다(2026-11-28 사용자 결정).
+- 기준 파일 승인자는 도재겸 한 명. 사용자 결정. 우회 권한은 admin 역할 네 계정에 열려 있는 상태로 둔다(2026-11-28 사용자 결정). 기준점 PR의 우회 머지는 처음에 도재겸이 PR 화면에서 했고, 2026-11-28 도재겸 지시로 위 1절 조건을 지키는 경우 에이전트가 한다(사용자 결정).
 - v2 칩 GDS는 저장소에 넣지 않는다(11-27 결정 유지).
 
 ### 구현자 판단 (검토 요청)
@@ -469,6 +469,6 @@ RFC 0001의 연산 범위·통신·오류·리셋 규칙과 정답 모델은 바
 
 RFC 0002 DOC01~DOC02에 따라 이 문서는 기획·구현 계획이며 새 제출 규약을 확정하지 않는다. 구현 상태와 로컬·원격 실행 결과를 나눠 적고, 실행하지 않은 검사를 통과로 적지 않는다. DOC03~DOC04에 따라 사실(2026-11-28 Calibre 실행 결과)·결정·구현자 판단·미정 사항을 나눠 적고, 변경 전후 그림과 핵심 diff를 둔다.
 
-PR01·AUTO01은 바꾸지 않는다. ruleset은 PR01의 "main 직접 push 금지"를 GitHub 쪽에서 강제하는 장치이며, AUTO01이 말한 대로 로컬 훅과 별개다. 리뷰 승인 수 0은 GitHub가 머지 조건으로 요구하는 승인 수일 뿐이며, PR01의 팀장·담당자 리뷰 요청과 "에이전트가 임의로 merge하지 않는다"는 규칙은 그대로 따른다. 모든 PR은 지금처럼 팀장과 관련 담당자에게 리뷰를 요청한다. 이것은 리뷰 요청이며 GitHub가 강제하는 필수 승인 수가 아니다. 우회 머지는 도재겸이 사람으로서 PR 화면에서 하는 것이며 에이전트가 하지 않는다.
+PR01·AUTO01은 바꾸지 않는다. ruleset은 PR01의 "main 직접 push 금지"를 GitHub 쪽에서 강제하는 장치이며, AUTO01이 말한 대로 로컬 훅과 별개다. 리뷰 승인 수 0은 GitHub가 머지 조건으로 요구하는 승인 수일 뿐이며, PR01의 팀장·담당자 리뷰 요청과 "에이전트가 임의로 merge하지 않는다"는 규칙은 그대로 따른다. 모든 PR은 지금처럼 팀장과 관련 담당자에게 리뷰를 요청한다. 이것은 리뷰 요청이며 GitHub가 강제하는 필수 승인 수가 아니다. 우회 머지는 도재겸의 결정이다. 2026-11-28부터는 도재겸의 명시적 지시에 따라 에이전트가 1절 조건 아래에서 실행하고, 그 지시와 근거를 PR 댓글로 남긴다. 이는 PR01의 "에이전트가 임의로 merge하지 않는다"에 어긋나지 않는다(임의가 아니라 승인자의 지시).
 
 PR01은 "RFC·정답 모델·기대 결과를 함께 바꾸는 PR은 팀장이 승인한 후 병합한다"고 정한다. 팀장은 김령교다(`README.md`). 기준 파일(golden·대응표·미검증 목록·규칙 상태)만 바꾸는 기준점 PR은 도구 비교 근거를 바꾸는 것이며, RFC나 정답 모델을 바꾸지 않으므로 이 조항의 대상이 아니다. 그런 PR은 이 SPEC대로 도재겸이 근거를 확인한 뒤 PR 우회로 머지한다. 기준 파일과 RFC나 정답 모델을 함께 바꾸는 PR은 둘 다 필요하다: PR01에 따른 팀장(김령교)의 승인, 그리고 `baseline-guard` 위반에 대한 도재겸의 근거 확인과 PR 우회 머지. SPEC 0017 8절의 "브랜치 보호는 추가하지 않는다"는 이 SPEC으로 방향을 바꾼다. 그 문장은 규약이 아니라 SPEC 0017의 계획이었다.
