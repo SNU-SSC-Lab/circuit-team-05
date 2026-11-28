@@ -133,9 +133,10 @@ verification/reliability/
     drc-mutations-20261128b/ 2차 변형본 800개(키트 셀 604 + 코어 창 196, 모두 Calibre 검사)
     drc-unported-20261128/   pending golden: 미구현 113개 규칙·전역 플래그·ANT deck 12개 검사의 fixture 857개 Calibre 판정(ANT 102개·금속·via·PAD 228개는 옮겨짐, 파일은 그대로)
     ant-fixtures-20261128/   키트 ANT deck 12개 검사 fixture 102개의 Calibre 판정(위 pending golden에서 항목 그대로 옮김, SPEC 0020)
-    chip-openflow-20261128/  오픈소스 흐름 코어·SOP28 칩의 Calibre DRC·ANT·LVS 요약과 같은 GDS의 KLayout 판정
+    chip-openflow-20261128/  오픈소스 흐름 코어·SOP28 칩(28-pad 핀맵, 이력)의 Calibre DRC·ANT·LVS 요약과 같은 GDS의 KLayout 판정
+    chip-openflow17-20261128/ 17-pad 핀맵 흐름의 코어·SOP28 칩 Calibre DRC·ANT·코어/칩 LVS 요약·보고서와 같은 GDS의 KLayout 판정(현재 칩 행 근거)
     chip-v2-20261128/        v2 칩 GDS 해시, Calibre DRC/ANT/LVS 요약, Genus/Innovus/Tempus 요약
-    lvs-20261128/            코어·SOP28 칩·표준셀 34종·GPIO 9종 Calibre LVS
+    lvs-20261128/            코어·SOP28 칩(28-pad)·표준셀 34종·GPIO 9종 Calibre LVS
     sta-20261128/            같은 입력의 OpenSTA ↔ Tempus slack 비교
     synth-20261128/          같은 RTL의 Genus·Yosys netlist ↔ RTL 형식 증명과 같은 시험(Genus netlist는 저장소 밖, 해시만)
     spice-20261128/          ngspice ↔ Spectre 비교
@@ -150,10 +151,10 @@ verification/reliability/
 | `drc-mutations` | DRC 실제 형상 변형본 | 일치 | 1차 609개 × 113개 규칙 = 68,817 판정 불일치 0(81개 거부·빈 셀 5개 제외), 2차 키트 셀 602개 × 113개 = 68,026 판정 불일치 0(빈 셀 2개 제외), 같은 코어 GDS를 준 기준점 대조로 코어 창까지 798개 × 113개 = 90,174 판정 불일치 0 | 경로 필터에 걸린 PR과 main push에서 키트 부분을 다시 만들어 대조(`check-mutations`). 코어 창 196개는 기준점 전용 |
 | `drc-unported` | DRC 미구현 규칙 | 근거 없음 | 96개 규칙 + ACUTE·NONSIMPLE fixture 527개의 Calibre golden 확보, KLayout 판정 없음(처음 755개 중 228개는 SPEC 0021에서 옮김) | 판정 대조 없음. 정의와 golden이 1:1인지(`check-pending`) |
 | `drc-chip-v2` | DRC 실제 칩 (v2, 상용 흐름) | 일치 | seal ring 없음 0 ↔ 0, 있음 0 ↔ 1(`1.PWL.bad1`, KLayout 미구현) | 없음. v2 GDS는 저장소 밖(11-27 결정), 기준점에서만 |
-| `drc-chip-openflow` | DRC 실제 칩 (오픈소스 흐름) | 일치 | 코어·SOP28 칩 KLayout 0 ↔ Calibre 0 | `asic-gate`가 PR마다 새 GDS의 구현 규칙 DRC 0건 확인. Calibre 대조는 기준점에서만 |
-| `lvs-core` | LVS 코어 | 일치 | 같은 GDS에서 Netgen 일치, Calibre CORRECT | `asic-gate`가 PR마다 오픈소스 LVS |
+| `drc-chip-openflow` | DRC 실제 칩 (오픈소스 흐름) | 일치 | 17-pad 핀맵의 코어·SOP28 칩 KLayout 0 ↔ Calibre 0(28-pad 판도 같음, 이력) | `asic-gate`가 PR마다 새 GDS의 구현 규칙 DRC 0건 확인. Calibre 대조는 기준점에서만 |
+| `lvs-core` | LVS 코어 | 일치 | 17-pad 핀맵 흐름의 같은 코어 GDS에서 Netgen 일치, Calibre CORRECT | `asic-gate`가 PR마다 오픈소스 LVS |
 | `lvs-cells` | LVS 표준셀 | 일치 | Calibre 34/34 CORRECT ↔ 우리 경로(KLayout 추출 + `lvs_reduce.py` + Netgen) 34/34 일치(2026-11-28 재검사, `cell-qualification.json`) | 셀 대조는 PR마다 하지 않음. 같은 줄이기·설정을 쓰는 코어 LVS는 `asic-gate` |
-| `lvs-chip` | LVS 칩·pad | 일치 | 같은 GDS에서 Calibre 칩 LVS CORRECT ↔ 오픈소스 연결 검사 단선·합선 0 + 코어 Netgen 일치. 오픈소스 쪽 패드 내부 LVS는 없음 | 연결 검사·코어 LVS는 `asic-gate`. `asic-chip-lvs`는 미검증 허용 |
+| `lvs-chip` | LVS 칩·pad | 일치 | 17-pad 칩의 같은 GDS에서 Calibre 칩 LVS CORRECT ↔ 오픈소스 연결 검사 단선·합선 0 + 코어 Netgen 일치. 오픈소스 쪽 패드 내부 LVS는 없음 | 연결 검사·코어 LVS는 `asic-gate`. `asic-chip-lvs`는 미검증 허용 |
 | `spice` | SPICE 시뮬레이션 | 일치 | ngspice ↔ Spectre 최대 상대오차 과도 1.5%, DC 3.67%, 측정값 0.62%, GPIO 과도 0.92% | 없음(기준점에서만) |
 | `synth` | 합성 | 일치(Genus는 기준점 1건) | RTL `ac5d641`의 Genus netlist ↔ RTL 109/109, Yosys netlist ↔ RTL 72/72 짝 형식 증명 + 포트·클록 구조 검사 + 리셋 뒤 출발 조건. 판정은 오픈소스 형식 검증(상용 LEC 대조 아님) | `asic-gate`가 CI가 만든 Yosys netlist를 그 PR의 RTL과 대조(`asic-synth-equiv`). Genus는 기준점에서만(저장소 밖) |
 | `pnr-sta` | P&R·STA | 일치(STA 계산만) | 같은 입력에서 OpenSTA ↔ Tempus 끝점 72개 slack 차 setup 최대 0.253 ns, hold 최대 0.353 ns. 흐름의 `estimated.spef`는 RC 0. Innovus 배치와는 비교하지 않는다(아래 3절) | 없음. 흐름 STA는 배선 RC 0(`wire-rc-zero`), `asic-chip-timing`은 미검증 허용 |

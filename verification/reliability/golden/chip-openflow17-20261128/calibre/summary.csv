@@ -1,0 +1,7 @@
+run,result,ports,nets,instances,notes
+core_DRC,0 results,,,,209 RULECHECKs all 0
+core_ANT,0 results,,,,12 RULECHECKs all 0
+core_LVS,CORRECT,15/15,2096/2096,3790/3790,"initial counts (MN 1895/1895, MP 1895/1895); after transformation nets 854/854, instances 1357/1357; no warnings"
+chip_DRC,0 results,,,,209 RULECHECKs all 0
+chip_ANT,0 results,,,,12 RULECHECKs all 0
+chip_LVS,CORRECT,15/15,2129/2129,4531/3888,"initial counts (MN 2329/1947, MP 2195/1934, R 7/7); after transformation nets 869/869, instances 1406/1406 (MN 21/21, MP 13/13, R 7/7, cells 1365/1365); Warning: Unbalanced smashed mosfets were matched; extraction warning SCONNECT stamping conflict (VSS selected, rejected nets 29-34) same as C7; run 2 (VIRTUAL CONNECT) not needed"
