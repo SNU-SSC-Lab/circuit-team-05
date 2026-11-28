@@ -248,6 +248,32 @@ class CensusTests(unittest.TestCase):
         self.assertEqual(v.present(record), {11, 32})
         self.assertEqual(record['top'], 'T')
 
+    @unittest.skipUnless(os.environ.get('SSC_TEST_NSPL_KIT'), 'needs SSC_TEST_NSPL_KIT (unpacked kit folder)')
+    def test_drc_audit_reports_unported_verdicts(self):
+        """drc_audit.py end to end: ACT and MET1 only (datatype 0, the geometry check refuses others), so
+        CAP/BJT/ESD rules cannot fire."""
+        with tempfile.TemporaryDirectory() as work:
+            script, gds = Path(work)/'make.py', Path(work)/'t.gds'
+            script.write_text(CENSUS_FIXTURE.replace('layout.layer(32, 7)', 'layout.layer(32, 0)'), encoding='utf-8')
+            subprocess.run(['klayout', '-b', '-r', str(script)], check=True, timeout=120,
+                           env=dict(os.environ, QT_QPA_PLATFORM='offscreen', SSC_OUT=str(gds)))
+            subprocess.run([sys.executable, str(ROOT/'scripts/asic/drc_audit.py'), '--pdk',
+                            os.environ['SSC_TEST_NSPL_KIT'], '--gds', str(gds), '--top', 'T',
+                            '--out', str(Path(work)/'audit')], capture_output=True, timeout=600)
+            result = json.loads((Path(work)/'audit/result.json').read_text())
+            layers = json.loads((Path(work)/'audit/layers.json').read_text())
+            summary = (Path(work)/'audit/summary.md').read_text(encoding='utf-8')
+        self.assertNotIn('error', result)
+        self.assertEqual(result['layers_present'], [11, 32])
+        self.assertEqual(v.present(layers), {11, 32})
+        unported = v.unported(CATALOG)
+        self.assertEqual(sorted(result['unported_possible']+list(result['unported_impossible'])), sorted(unported))
+        self.assertIn('1.PWL.bad1', result['unported_possible'])  # PWELL includes PSUB: never impossible
+        for rule in [r for r in unported if r.startswith(('15.CAP', '16.PNP', '19.IO'))]:
+            self.assertIn(rule, result['unported_impossible'])
+        self.assertNotEqual(result['status'], 'pass')
+        self.assertIn('위반 불가', summary)
+
 
 if __name__ == '__main__':
     unittest.main()
