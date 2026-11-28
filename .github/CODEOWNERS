@@ -19,6 +19,10 @@ scripts/asic/flow.py @Dojaegyum
 scripts/run_asic.py @Dojaegyum
 scripts/asic/drc_audit.py @Dojaegyum
 scripts/asic/report.py @Dojaegyum
+# SPEC 0024: which unported DRC rules a GDS cannot trigger (decides asic-drc together with drc_audit.py).
+scripts/asic/drc_vacuity.py @Dojaegyum
+verification/asic/drc-vacuity.json @Dojaegyum
+verification/asic/drc-vacuity-corpus.json @Dojaegyum
 # LVS judgement: what asic-lvs and the cell qualification treat as the same circuit.
 scripts/asic/lvs_reduce.py @Dojaegyum
 verification/asic/netgen_setup.tcl @Dojaegyum
