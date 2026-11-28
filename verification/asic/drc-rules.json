@@ -20,10 +20,7 @@
     }
   },
   "global_flags_unported": [
-    "FLAG NONSIMPLE YES",
-    "FLAG OFFGRID YES (global input flag)",
-    "FLAG ACUTE YES",
-    "FLAG SKEW YES"
+    "FLAG OFFGRID YES (global input flag): a vertex off the grid that no OFFGRID_* rule reports (PHRI, NODRC, hidden under NODRC) is a KLayout input error, not compared with Calibre"
   ],
   "rules": [
     {
@@ -577,13 +574,13 @@
       "body_sha256": "1a888427eec338dfab73177ecd4e7972a10c9a07d9e2bf29bd9f93227cde9d21",
       "description": "DRAWN SKEW",
       "id": "SKEW",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": false,
       "converted_label": false,
-      "remaining": "원본 DRAWN SKEW와 입력 polygon/각도 플래그의 의미 대조·이식 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 6
     },
     {
       "source_line": 486,
@@ -1890,130 +1887,130 @@
       "body_sha256": "92b76bd7367cb7e3e60e8e78d10490b9d89d4617f9f31d6ccd7eb2b9e73b0c7f",
       "description": "Minimum POLY2 resistor width is 2um",
       "id": "14.PL2PR.W",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": false,
-      "remaining": "저항·커패시터 유도 도형·edge/예외 조건 이식 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 5
     },
     {
       "source_line": 1148,
       "body_sha256": "0f059bf751741743bb7c831bbfb99df7a600b6ca3a2c7166d23ef8389f696e90",
       "description": "Minimum POLY2 resistor Length is 4um",
       "id": "14.PL2PR.L",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": false,
-      "remaining": "저항·커패시터 유도 도형·edge/예외 조건 이식 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 5
     },
     {
       "source_line": 1159,
       "body_sha256": "496f65d8e90edeac08a604ca65fc95adabe4654f540e49060b7c7cc6b87d1624",
       "description": "Minimum CONT on POLY2 space is 0.6um",
       "id": "14.PL2PR.S1",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": false,
-      "remaining": "저항·커패시터 유도 도형·edge/예외 조건 이식 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 4
     },
     {
       "source_line": 1166,
       "body_sha256": "70a48393b8183f3c0472cd82329ea613f764e94798eed60320f1ffab1e3c69b2",
       "description": "Minimum CONT on POLY2 to LVSD space is 0.0um",
       "id": "14.PL2PR.S2",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": false,
-      "remaining": "저항·커패시터 유도 도형·edge/예외 조건 이식 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 4
     },
     {
       "source_line": 1174,
       "body_sha256": "45cce4462f5c360c652dc9932b10e3b3348daa7a33d4d7fcaea735b89e59eee8",
       "description": "Minimum extention of PL2 to PHRI is 1.0um",
       "id": "14.PL2PR.E1",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": false,
-      "remaining": "저항·커패시터 유도 도형·edge/예외 조건 이식 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 4
     },
     {
       "source_line": 1180,
       "body_sha256": "5675939da92200760c1d9f6229231433d8e77221270a36276cb4ff8e6ae2d5ce",
       "description": "Minimum CONT to POLY2 of extention is 0.5um",
       "id": "14.PL2PR.E2",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": false,
-      "remaining": "저항·커패시터 유도 도형·edge/예외 조건 이식 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 4
     },
     {
       "source_line": 1186,
       "body_sha256": "bebe2e2d2e4fd157ee7ca1d568682ed7d7a0ca65cce83eafe9f64216229a6c6e",
       "description": "POLY2 layer for resistor must exist inside of RES(and NHRI for high resistance)",
       "id": "14.PL2PR.bad1",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": false,
       "converted_label": false,
-      "remaining": "저항·커패시터 유도 도형·edge/예외 조건 이식 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 6
     },
     {
       "source_line": 1193,
       "body_sha256": "319c71214d73962543f7f5a33e805070203f76d985a477d2c52124762f5ea1b2",
       "description": "POLY1 can't exist inside of RES",
       "id": "14.PL2PR.bad2",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": false,
-      "remaining": "저항·커패시터 유도 도형·edge/예외 조건 이식 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 4
     },
     {
       "source_line": 1198,
       "body_sha256": "4ae313615b543b5cc8fadd51b3d8b636a4ceb3dd2af79b2b632e1df77be2dc0a",
       "description": "ACT can't exist inside of RES",
       "id": "14.PL2PR.bad3",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": false,
-      "remaining": "저항·커패시터 유도 도형·edge/예외 조건 이식 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 3
     },
     {
       "source_line": 1203,
       "body_sha256": "e2df43eaaf5350809fb3b51910cfc98cfbb19e535cbd5755894bda475a290e56",
       "description": "PSD/NSD can't exist inside of RES",
       "id": "14.PL2PR.bad4",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": false,
-      "remaining": "저항·커패시터 유도 도형·edge/예외 조건 이식 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 4
     },
     {
       "source_line": 1211,

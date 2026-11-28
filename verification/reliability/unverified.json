@@ -4,19 +4,19 @@
   "items": [
     {
       "id": "drc-unported-rules",
-      "what": "Calibre DRC deck 활성 209개 중 KLayout으로 옮기지 않은 96개 규칙(drc-rules.json의 implementation이 unported인 규칙)",
-      "why": "well 전위·연결 조건, tap 거리, active·poly·implant의 edge 조건, POLY2 저항, ESD·guard ring, 칩에 없는 소자(CAP·BJT·diode)처럼 단순 폭·간격으로 옮길 수 없는 규칙이 남아 있다. 옮긴 113개만 Calibre golden과 판정이 일치한다(넓은 금속의 조건부 간격·via 둘러싸기·via 배열·PAD 간격 17개는 2026-11-28 SPEC 0021에서 옮김). 2026-11-28 남은 96개 규칙 모두 fixture의 Calibre 판정을 받았다(golden/drc-unported-20261128, 남은 DRC fixture 527개, 정의는 scripts/asic/drc_cases_pending.py). KLayout 구현은 아직 없다.",
+      "what": "Calibre DRC deck 활성 209개 중 KLayout으로 옮기지 않은 85개 규칙(drc-rules.json의 implementation이 unported인 규칙)",
+      "why": "well 전위·연결 조건, tap 거리, active·poly·implant의 edge 조건, ESD·guard ring, 칩에 없는 소자(CAP·BJT·diode)처럼 단순 폭·간격으로 옮길 수 없는 규칙이 남아 있다. 옮긴 124개만 Calibre golden과 판정이 일치한다(넓은 금속의 조건부 간격·via 둘러싸기·via 배열·PAD 간격 17개는 2026-11-28 SPEC 0021, SKEW·POLY2 저항 11개는 SPEC 0023에서 옮김). 2026-11-28 남은 85개 규칙 모두 fixture의 Calibre 판정을 받았다(golden/drc-unported-20261128, 남은 DRC fixture 478개 중 ACUTE·NONSIMPLE 7개를 뺀 471개, 정의는 scripts/asic/drc_cases_pending.py). KLayout 판정이 아직 없다.",
       "exit_evidence": "남은 규칙을 모두 옮기고(ported) 기준점에서 그 fixture의 Calibre golden을 받아 모든 규칙이 verified가 된 기록",
       "allows_checks": ["asic-drc"],
       "docs": ["docs/specs/0019-merge-gate.md", "docs/verification/nspl-drc-rule-audit.md", "verification/asic/drc-rules.json", "verification/reliability/golden/drc-unported-20261128/README.md"]
     },
     {
       "id": "drc-global-flags",
-      "what": "Calibre deck의 전역 입력 플래그 FLAG NONSIMPLE·OFFGRID(전역)·ACUTE·SKEW",
-      "why": "규칙 단위가 아니라 입력 도형 전체에 걸리는 검사라 KLayout 쪽 대응 검사가 아직 없다(drc-rules.json의 global_flags_unported). 2026-11-28 NONSIMPLE·ACUTE·SKEW fixture의 Calibre 결과를 받았다(golden/drc-unported-20261128): 자기 교차 다각형은 NONSIMPLE 경고가 아니라 입력 거부(Non-orientable boundary), 꼭짓점 하나로만 닿는 다각형은 NONSIMPLE이 아님, ACUTE는 RUNTIME WARNINGS로 보고. 전역 OFFGRID fixture는 없다.",
-      "exit_evidence": "네 플래그의 KLayout 검사와 fixture, 그 fixture의 Calibre golden 판정 일치(전역 OFFGRID는 fixture부터 필요)",
+      "what": "Calibre deck의 전역 입력 플래그 FLAG OFFGRID(전역) 중 OFFGRID_* 규칙이 잡지 않는 grid 밖 꼭짓점",
+      "why": "2026-11-28 SPEC 0023에서 전역 플래그를 KLayout 입력 검사로 옮겼다(drc_geometry.drawn_flags). 자기 교차 다각형(NONSIMPLE, Calibre 입력 거부)과 예각(ACUTE, Calibre 경고)은 KLayout 입력 오류로 판정하지 않으며, C1a fixture 13개(golden/drc-unported-20261128·drc-fixtures-20261128e)와 변형본 1차 golden(Calibre 거부 81개 = KLayout 자기 교차 81개)에서 Calibre와 같다. FLAG SKEW는 SKEW 규칙(verified)으로 대신한다. 남은 것은 grid 밖 꼭짓점 중 OFFGRID_* 규칙이 보지 않는 것(PHRI·NODRC 층, NODRC 아래에 숨은 꼭짓점)이다. KLayout은 이것도 입력 오류로 두지만(fail closed), 해당 fixture가 없어 Calibre 경고와 대조하지 못했다(drc-rules.json의 global_flags_unported).",
+      "exit_evidence": "PHRI·NODRC 층과 NODRC 아래의 grid 밖 꼭짓점 fixture를 Calibre로 판정해, RUNTIME WARNINGS가 KLayout 입력 오류와 같은 곳에서 나는지 확인",
       "allows_checks": ["asic-drc"],
-      "docs": ["docs/verification/nspl-drc-rule-audit.md", "verification/asic/drc-rules.json", "verification/reliability/golden/drc-unported-20261128/README.md"]
+      "docs": ["docs/specs/0023-drc-port-batch4.md", "docs/verification/nspl-drc-rule-audit.md", "verification/asic/drc-rules.json", "verification/reliability/golden/drc-unported-20261128/README.md"]
     },
     {
       "id": "gpio-internal-lvs",

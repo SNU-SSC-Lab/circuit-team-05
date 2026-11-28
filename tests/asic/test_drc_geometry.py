@@ -228,5 +228,132 @@ class InputErrorTests(unittest.TestCase):
         self.assertIn('no polygon on any deck layer', self.result['no-deck-layer'].get('error', ''))
 
 
+# Runs inside KLayout: cases in the drc_cases.py format (name added); each is judged with flags='error' and
+# flags='report' (SPEC 0023). Records the input flag counts, the rule errors, or the ValueError text.
+FLAG_BATCH = '''
+import json, os, sys
+sys.path.insert(0, os.environ['SSC_TEST_ASIC'])
+import pya
+from drc_geometry import check
+result = {}
+for case in json.loads(os.environ['SSC_TEST_CASES']):
+    layout = pya.Layout()
+    layout.dbu = case['dbu']
+    top = layout.create_cell('fixture')
+    cell = layout.create_cell('leaf') if case['hierarchy'] else top
+    for layer, shape in case['shapes']:
+        shapes = cell.shapes(layout.layer(layer, 0))
+        if isinstance(shape[0], list):
+            shapes.insert(pya.DPolygon([pya.DPoint(*p) for p in shape]))
+        else:
+            shapes.insert(pya.DBox(*shape))
+    if case['hierarchy']:
+        middle = layout.create_cell('middle')
+        middle.insert(pya.DCellInstArray(cell.cell_index(), pya.DCplxTrans(1, 90, True, 30, 40)))
+        top.insert(pya.DCellInstArray(middle.cell_index(), pya.DTrans()))
+    record = {}
+    for mode in ('error', 'report'):
+        try:
+            run = check(layout, top, case['rules'], flags=mode)
+            record[mode] = {'flags': {k: v['count'] for k, v in run['input_flags'].items()},
+                            'rules': {rule: run['rules'][rule]['errors'] for rule in case['rules']}}
+        except ValueError as error:
+            record[mode] = {'error': str(error)}
+    result[case['name']] = record
+with open(os.environ['SSC_TEST_OUT'], 'w') as stream:
+    json.dump(result, stream)
+'''
+
+
+def plain(name, shapes, rules=('8.MET1.W',)):
+    return dict(name=name, rules=list(rules), shapes=shapes, dbu=.001, hierarchy=False)
+
+
+@unittest.skipUnless(shutil.which('klayout'), 'KLayout is not installed')
+class GlobalFlagTests(unittest.TestCase):
+    """The deck's FLAG NONSIMPLE/ACUTE/OFFGRID are input checks (SPEC 0023): KLayout gives no verdict where
+    Calibre refuses the input or warns, and judges where Calibre neither refuses nor warns."""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(ASIC))
+        import drc_cases_pending
+        import reliability
+        from drc_cases import cases
+        golden = ROOT/'verification'/'reliability'/'golden'
+        pending = json.loads((golden/'drc-unported-20261128'/'golden.json').read_text(encoding='utf-8'))
+        moved = json.loads((golden/'drc-fixtures-20261128e'/'golden.json').read_text(encoding='utf-8'))
+        by_key = {(e['group'], e['gds']): e for e in pending['fixtures']}
+        by_hash = {e['case_sha256']: e for e in moved['fixtures']}
+        # C1a 0216-0228: SKEW (moved to drc_cases.py), ACUTE and NONSIMPLE (pending). Calibre's verdict on
+        # the flags is the RUNTIME WARNINGS of the .rep (`runtime_warnings`) or the input refusal.
+        cls.fixtures, run = {}, []
+        for record in drc_cases_pending.records():
+            if record['case']['rule'] in ('ACUTE', 'NONSIMPLE'):
+                cls.fixtures[record['gds']] = by_key[(record['group'], record['gds'])]
+                run.append(dict(record['case'], name=record['gds'], rules=['8.MET1.W']))
+        for index, case in enumerate(cases()):
+            if case['rule'] == 'SKEW':
+                name = reliability.fixture_name(index, case)
+                cls.fixtures[name] = by_hash[reliability.case_sha256(case)]
+                run.append(dict(case, name=name, rules=['SKEW']))
+        off = [.005, 0, 2.005, 2]
+        run += [
+            plain('offgrid-PHRI', [[21, off], [32, [0, 0, 4, 4]]]),
+            plain('offgrid-NODRC', [[58, off], [32, [0, 0, 4, 4]]]),
+            plain('offgrid-MET1', [[32, off]], ['OFFGRID_MET1']),
+            # the OFFGRID_MET1 port reads MET1 minus NODRC; Calibre's flag still warns on the drawn vertex
+            plain('offgrid-MET1-under-NODRC', [[32, off], [58, [-1, -1, 3, 3]]], ['OFFGRID_MET1']),
+            # OFFGRID_PWELL reads PWELL with the substrate merged in: a drawn off-grid PWELL vertex inside it vanishes
+            plain('offgrid-PWELL-in-substrate', [[3, off], [32, [-5, -5, -4, -4]], [32, [8, 8, 9, 9]]], ['OFFGRID_PWELL']),
+            # Calibre reads no FVTN (16): no rule uses it (OFFGRID_FVTN checks FVTP), so no flag either
+            plain('offgrid-FVTN', [[16, off], [32, [0, 0, 4, 4]]]),
+            # one outline overlapping itself the same way round: Calibre warns `Non-simple boundary` and
+            # judges the merged shape (14 GDS of golden/drc-mutations-20261128)
+            plain('same-way-overlap', [[32, [[0, 0], [10, 0], [10, 10], [4, 10], [4, 2], [6, 2], [6, 12], [0, 12]]]]),
+        ]
+        cls.result = run_cases(run, FLAG_BATCH)
+
+    def test_fixtures_follow_calibre(self):
+        self.assertEqual(len(self.fixtures), 13)
+        for name, entry in self.fixtures.items():
+            with self.subTest(fixture=name):
+                got, warnings = self.result[name], ' '.join(entry.get('runtime_warnings') or [])
+                if entry['calibre'] == 'refused':
+                    self.assertTrue(entry['refused_reason'].startswith('Non-orientable boundary'))
+                    for mode in ('error', 'report'):
+                        self.assertIn('self-crossing polygon', got[mode].get('error', ''))
+                    continue
+                self.assertEqual(got['report']['flags']['NONSIMPLE'], 0)
+                self.assertEqual(got['report']['flags']['OFFGRID'], 0)
+                self.assertEqual(got['report']['flags']['ACUTE'] > 0, 'ACUTE angle' in warnings)
+                if 'ACUTE angle' in warnings:
+                    self.assertIn('FLAG ACUTE', got['error'].get('error', ''))
+                else:
+                    self.assertNotIn('error', got['error'])
+                if entry['rule'] == 'SKEW':  # judged in report mode, as Calibre judged it next to its warning
+                    self.assertEqual(got['report']['rules']['SKEW'] > 0, entry['calibre'] == 'fired')
+
+    def test_offgrid_vertex_no_port_reports_is_an_input_error(self):
+        for name in ('offgrid-PHRI', 'offgrid-NODRC', 'offgrid-MET1-under-NODRC', 'offgrid-PWELL-in-substrate'):
+            with self.subTest(name=name):
+                self.assertIn('FLAG ACUTE / OFFGRID', self.result[name]['error'].get('error', ''))
+                self.assertGreater(self.result[name]['report']['flags']['OFFGRID'], 0)
+        self.assertEqual(self.result['offgrid-MET1-under-NODRC']['report']['rules']['OFFGRID_MET1'], 0)
+        self.assertEqual(self.result['offgrid-PWELL-in-substrate']['report']['rules']['OFFGRID_PWELL'], 0)
+
+    def test_offgrid_vertex_a_port_reports_stays_a_rule_violation(self):
+        got = self.result['offgrid-MET1']['error']
+        self.assertGreater(got['rules']['OFFGRID_MET1'], 0)
+        self.assertEqual(got['flags']['OFFGRID'], 0)
+
+    def test_layer_calibre_does_not_read_is_not_flagged(self):
+        self.assertEqual(self.result['offgrid-FVTN']['error']['flags'], {'NONSIMPLE': 0, 'ACUTE': 0, 'OFFGRID': 0})
+
+    def test_same_way_overlap_is_judged(self):
+        got = self.result['same-way-overlap']['error']
+        self.assertEqual(got['flags'], {'NONSIMPLE': 0, 'ACUTE': 0, 'OFFGRID': 0})
+
+
 if __name__ == '__main__':
     unittest.main()
