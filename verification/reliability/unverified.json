@@ -35,14 +35,6 @@
       "docs": ["docs/specs/0019-merge-gate.md", "docs/verification/pnr-methodology.md", "verification/reliability/golden/sta-20261128/README.md", "verification/reliability/golden/chip-openflow-20261128/README.md"]
     },
     {
-      "id": "sdc-portability",
-      "what": "흐름의 새 constraints.sdc 2행(get_ports로 입력 6개를 나열)을 Tempus가 읽은 기록이 없다",
-      "why": "2026-11-28 흐름 SDC 2행을 OpenSTA 전용 delete_from_list에서 표준 get_ports {IN[0] IN[1] IN[2] IN[3] IN_VALID RST_N}로 바꿨다. OpenSTA에서는 바꾸기 전후의 제약(write_sdc)과 끝점 72개 setup·hold slack이 같다(SPEF 없음·Calibre 3 corner, 흐름 STA 49.145/1.636 ns 그대로). Tempus는 옛 2행을 건너뛰었고(hold −4.958 ns), 2026-11-28 Tempus 대조는 2행을 remove_from_collection으로 바꾼 사본으로 했다(golden/sta-20261128). 그 사본은 같은 입력 6개에 50 ns가 걸린 Tempus 결과이지만, 새 파일의 버스 비트 이름(IN[0])을 Tempus가 같은 포트로 읽는다는 기록은 아니다.",
-      "exit_evidence": "Tempus가 흐름의 새 constraints.sdc를 오류·경고 없이 읽고, write_sdc에서 입력 6개에 set_input_delay 50·driving cell BUFX2가 걸리고, 끝점 slack이 같은 날 remove_from_collection 사본 실행과 같은 기록",
-      "allows_checks": [],
-      "docs": ["verification/reliability/golden/sta-20261128/README.md", "docs/specs/0019-merge-gate.md"]
-    },
-    {
       "id": "pex",
       "what": "PEX(배선 저항·용량 추출): OpenRCX와 상용 기준 Calibre xRC",
       "why": "2026-11-28 Calibre xRC 기준 자료를 받았다(패턴 164종 DSPF·코어 SPEF, 3 corner; golden/pex-reference-20261128, 파일은 저장소 밖). OpenRCX는 아직 보정·대조하지 않았고, 흐름의 estimated.spef는 RC가 0이다(wire-rc-zero). Quantus는 키트 기술 파일에 셀 수준 자료가 없어 실행할 수 없다.",
