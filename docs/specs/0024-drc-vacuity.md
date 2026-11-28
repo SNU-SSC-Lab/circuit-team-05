@@ -150,7 +150,7 @@ python scripts/asic/drc_vacuity.py gds --gds 칩.gds --top ternary8_sop28
 | `verification/asic/drc-vacuity.json` | 분석 결과(생성물) |
 | `verification/asic/drc-vacuity-corpus.json` | 변형본·칩 GDS 층 목록(생성물) |
 | `verification/reliability/**` | 대응표 DRC 행, 미검증 `drc-unported-rules` |
-| `tests/asic/test_drc_vacuity.py` | 연산 규칙, 분석 고정, Calibre 대조, 흐름 판정, KLayout 층 확인 |
+| `tests/asic/test_drc_vacuity.py` | 연산 규칙, 분석 고정, Calibre 대조, 흐름 판정, KLayout 층 확인, `drc_audit.py` 끝까지 실행(키트·KLayout이 있을 때) |
 | `.github/CODEOWNERS`, `docs/specs/*` | 새 파일 리뷰 요청, 이 SPEC |
 
 ## 합격 조건과 검증
@@ -161,7 +161,19 @@ python scripts/asic/drc_vacuity.py gds --gds 칩.gds --top ternary8_sop28
 4. 흐름 `run_asic --gate`(칩): 종료 코드 0. `asic-drc`는 위반 가능 규칙이 남으면 `unsupported`.
 5. `baseline-guard`는 대응표·미검증 목록 변경으로 실패한다(기준점 PR, 도재겸 우회 머지).
 
-{RESULTS}
+### 2026-11-29 실행 결과 (로컬, KLayout 0.28.16, 새로 받은 저장소 사본)
+
+| 명령 | 결과 |
+| --- | --- |
+| `drc_vacuity.py analyze` | 209개 규칙. fail closed 1(`SKEW`), conservative 2(`3.PL1.ANT`, `19.IO.W1`). 미이식 중 늘 위반 가능은 `1.PWL.bad1` 하나 |
+| `drc_vacuity.py corpus` | 변형본 1,495개 모두 `geometry_sha256`이 golden과 같음, 칩 6개 파일 sha256이 golden과 같음 |
+| `drc_vacuity.py cross-check` | 2,894 실행, 발동 8,765쌍, 209개 규칙 모두 발동, 어긋남 0, 묶이지 않은 항목 0 |
+| C10 fixture(저장소 밖) | Calibre 실행 106개(거부 3 제외), 발동 306쌍, 어긋남 0 |
+| `python -m unittest discover -s tests/asic`(키트 있음) | 352개 통과 |
+| `drc_selftest.py` → `reliability.py check`, `check-pending` | 통과(verified 136, 불일치 0), 통과(857 = 478 정의 + 379 moved, 제외 2) |
+| `run_asic.py --target chip --gate` | 종료 코드 0, 상태 incomplete. `asic-drc` unsupported(코어 위반 불가 58·위반 가능 27, 칩 54·31), 감사 두 번 23초. 칩 GDS sha256 181d5a48…(C11 Calibre 칩과 같은 파일) |
+| 흐름 안 `drc_audit.py` 코어·칩 | 둘 다 오류 마커 0, 상태 incomplete, 3.998초·18.856초 |
+| `baseline_guard.py --base origin/main` | 위반 4건(대응표 json·md, 미검증 목록, CODEOWNERS). 예상 |
 
 ## 한계
 
