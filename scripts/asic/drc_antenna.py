@@ -230,12 +230,15 @@ class _Nets:
     """One netlist extraction over flat regions with the given CONNECTs (KLayout LayoutToNetlist).
 
     The extractor joins shapes that only touch, which the deck does not (module docstring), and it splits
-    large polygons into pieces. So the nets are built on cores: each layer shrunk by one dbu, connected to
-    itself. Two polygons that meet at a vertex only have cores that do not touch. Layers join only through
-    link shapes that lie on the cores (overlap_links, and abut_links for `CONNECT a b`). A layer that is
-    measured (`measure`) is given whole as well, connected to nothing but its core, so its area and perimeter
-    are the drawn ones. Polygons are merged with minimum coherence (polygons meeting at a vertex only stay
-    separate shapes). `prepared` caches cores and links between extractions of one check."""
+    large polygons into pieces. Layers join only through link shapes (overlap_links, and abut_links for
+    `CONNECT a b`), never directly. Within a layer:
+    - no two polygons meet at a vertex only (the usual case): the layer is connected to itself as drawn;
+    - otherwise the nets are built on its core (the layer shrunk by one dbu, connected to itself), where two
+      polygons that meet at a vertex only do not touch. Links connect to the core. If the layer is measured
+      (`measure`) it is given whole as well, connected to nothing but its core, so its area and perimeter are
+      the drawn ones.
+    Polygons are merged with minimum coherence (polygons meeting at a vertex only stay separate shapes).
+    `prepared` caches cores, links and the vertex-touch test between extractions of one check."""
 
     def __init__(self, regions, connections, dbu, measure, prepared):
         import pya
@@ -254,9 +257,13 @@ class _Nets:
             if key not in prepared:
                 prepared[key] = make()
             return prepared[key]
+        # merged(False, 0) joins polygons that meet at a vertex; the regions keep them apart (minimum coherence)
+        def kiss(name):
+            return regions[name].merged(False, 0).count() != regions[name].count()
+        kissing = {name for name in names if cached(('kiss', name, id(regions[name])), lambda name=name: kiss(name))}
         cores = {name: source(cached(('core', name, id(regions[name])), lambda name=name: regions[name].sized(-1)))
-                 for name in names}
-        whole = {name: source(regions[name]) for name in names if name in measure}
+                 for name in kissing}
+        whole = {name: source(regions[name]) for name in names if name in measure or name not in kissing}
         links = []
         for a, b, by in connections:
             for one, other in ([(a, by), (by, b)] if by else [(a, b)]):
@@ -274,11 +281,16 @@ class _Nets:
         self.l2n = pya.LayoutToNetlist(pya.RecursiveShapeIterator(self.layout, cell, []))
         self.layers, core_layers = {}, {}
         for name in names:
-            core_layers[name] = self.l2n.make_layer(cores[name], name+'.core')
-            self.l2n.connect(core_layers[name])
+            if name in kissing:
+                core_layers[name] = self.l2n.make_layer(cores[name], name+'.core')
+                self.l2n.connect(core_layers[name])
             if name in whole:
                 self.layers[name] = self.l2n.make_layer(whole[name], name)
-                self.l2n.connect(self.layers[name], core_layers[name])
+                if name in kissing:
+                    self.l2n.connect(self.layers[name], core_layers[name])
+                else:
+                    self.l2n.connect(self.layers[name])
+                    core_layers[name] = self.layers[name]
         for number, (layer, one, other) in enumerate(links):
             link = self.l2n.make_layer(layer, f'link{number}')
             self.l2n.connect(core_layers[one], link)
@@ -287,13 +299,14 @@ class _Nets:
         circuit = self.l2n.netlist().circuit_by_name('ANTENNA')
         self.nets = [] if circuit is None else list(circuit.each_net())
         for net in self.nets:
-            for name in whole:
+            for name in kissing & set(whole):
                 # A piece of a polygon that does not reach the core (a part narrower than two dbu) is not joined.
                 core = self.l2n.shapes_of_net(net, core_layers[name], True)
                 if core.is_empty() and not self.shapes(net, name).is_empty():
                     box = self.shapes(net, name).bbox()
                     raise AntennaInputError(f'{name} shape narrower than two dbu (near dbu '
-                                            f'{[box.left, box.bottom, box.right, box.top]}): cannot be joined like the deck')
+                                            f'{[box.left, box.bottom, box.right, box.top]}): '
+                                            'cannot be joined like the deck')
 
     def shapes(self, net, name):
         return self.l2n.shapes_of_net(net, self.layers[name], True).merged()
