@@ -355,5 +355,65 @@ class GlobalFlagTests(unittest.TestCase):
         self.assertEqual(got['flags'], {'NONSIMPLE': 0, 'ACUTE': 0, 'OFFGRID': 0})
 
 
+# Runs inside KLayout: writes the case as a GDS (SSC_TEST_GDS), then calls check() with no `flags` argument,
+# the way drc_geometry.main() does for drc.py, drc_audit.py and check-mutations.
+DEFAULT_BATCH = '''
+import json, os, sys
+sys.path.insert(0, os.environ['SSC_TEST_ASIC'])
+import pya
+from drc_geometry import check
+result = {}
+for case in json.loads(os.environ['SSC_TEST_CASES']):
+    layout = pya.Layout()
+    layout.dbu = .001
+    top = layout.create_cell('t')
+    for layer, points in case['shapes']:
+        top.shapes(layout.layer(layer, 0)).insert(pya.DPolygon([pya.DPoint(*p) for p in points]))
+    layout.write(os.environ['SSC_TEST_GDS'])
+    try:
+        rules = check(layout, top, case['rules'])['rules']
+        result[case['name']] = {rule: rules[rule]['errors'] for rule in case['rules']}
+    except ValueError as error:
+        result[case['name']] = {'error': str(error)}
+with open(os.environ['SSC_TEST_OUT'], 'w') as stream:
+    json.dump(result, stream)
+'''
+
+
+@unittest.skipUnless(shutil.which('klayout'), 'KLayout is not installed')
+class DefaultModeTests(unittest.TestCase):
+    """Review I-1 (SPEC 0023): the default of check() is the gate's mode. A right triangle (two 45 degree
+    corners, like C1a 0222) must be an input error when check() is called without `flags` and when drc.py
+    runs the expanded profile; if the default became 'report', both tests fail."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.gds = Path(cls.tmp.name)/'acute.gds'
+        cases = [dict(name='acute', rules=['8.MET1.W'], shapes=[[32, [[0, 0], [4, 0], [0, 4]]]])]
+        os.environ['SSC_TEST_GDS'] = str(cls.gds)
+        try:
+            cls.result = run_cases(cases, DEFAULT_BATCH)
+        finally:
+            del os.environ['SSC_TEST_GDS']
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_check_without_flags_refuses_an_acute_input(self):
+        self.assertIn('FLAG ACUTE', self.result['acute'].get('error', ''))
+
+    def test_drc_py_writes_no_verdict_for_an_acute_input(self):
+        out = Path(self.tmp.name)/'geometry.json'
+        env = dict(os.environ, QT_QPA_PLATFORM='offscreen', PYTHONDONTWRITEBYTECODE='1', SSC_DRC_PROFILE='expanded',
+                   SSC_GDS=str(self.gds), SSC_TOP='t', SSC_DRC_OUT=str(out))
+        done = subprocess.run(['klayout', '-b', '-r', str(ASIC/'drc.py')], env=env, capture_output=True, text=True,
+                              timeout=120)
+        self.assertNotEqual(done.returncode, 0)
+        self.assertFalse(out.exists())
+        self.assertIn('FLAG ACUTE', done.stdout+done.stderr)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -20,7 +20,8 @@
     }
   },
   "global_flags_unported": [
-    "FLAG OFFGRID YES (global input flag): a vertex off the grid that no OFFGRID_* rule reports (PHRI, NODRC, hidden under NODRC) is a KLayout input error, not compared with Calibre"
+    "FLAG OFFGRID YES (global input flag): a vertex off the grid that no OFFGRID_* rule reports (PHRI, NODRC, hidden under NODRC) is a KLayout input error, not compared with Calibre",
+    "FLAG NONSIMPLE / ACUTE YES: a same-way self-overlap (self-crossing PATH, same-way keyhole) and a reflex acute vertex (V notch) are judged by KLayout, not compared with Calibre"
   ],
   "rules": [
     {
