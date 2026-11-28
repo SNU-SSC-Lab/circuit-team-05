@@ -22,9 +22,12 @@ golden's entries of that rule as moved (`reliability.check_pending`).
 
 Moved so far: the 12 ANT deck RULECHECKs (102 fixtures, drc_antenna.py; golden/ant-fixtures-20261128),
 including the two ANT_06 equality fixtures Calibre fired on (now `fail=True` in drc_cases.py), and the 17
-DRC deck rules of batch 1 (228 C1b fixtures, drc_ports.py; golden/drc-fixtures-20261128c, SPEC 0021). Their
-definitions stay in drc_cases_pending_c1b.py only as the record of what Calibre ran (the file is the
-verbatim generator); records() leaves them out and nothing checks them there. drc_cases.py is the source.
+DRC deck rules of batch 1 (228 C1b fixtures, drc_ports.py; golden/drc-fixtures-20261128c, SPEC 0021), and
+the 11 rules of batch 4 (SKEW: 6 C1a fixtures, 14.PL2PR.*: 43 C1c fixtures; golden/drc-fixtures-20261128e,
+SPEC 0023). Their definitions stay in the pending files only as the record of what Calibre ran (the files are
+the verbatim generators); records() leaves them out and nothing checks them there. drc_cases.py is the source.
+The C1a ACUTE and NONSIMPLE fixtures stay here: they test the deck's global input flags, not rules, and
+tests/asic/test_drc_geometry.py compares KLayout's input check with their Calibre verdicts (SPEC 0023).
 
 Batch 3 (SPEC 0021) moved the 21 front-end DRC deck rules the same way: 142 C1a fixtures, golden/drc-fixtures-
 20261128d. Their definitions stay in drc_cases_pending_c1a.py as the record of what Calibre ran; the 2.ACT.E4/E5
@@ -46,7 +49,10 @@ MOVED_RULES = {'ANT_01', 'ANT_02_1', 'ANT_02_2', 'ANT_02_3', 'ANT_03_1', 'ANT_03
                # DRC deck batch 1 (SPEC 0021): C1b metal/via/pad rules, golden/drc-fixtures-20261128c
                '8.MET1.S1', '8.MET1.S2', '9.VIA1.S2', '9.VIA1.E1', '9.VIA1.E2', '9.VIA1.E3', '9.VIA1.E4',
                '10.MET2.S1', '10.MET2.S2', '11.VIA2.S2', '11.VIA2.E1', '11.VIA2.E2', '11.VIA2.E3', '11.VIA2.E4',
-               '12.MET3.S1', '12.MET3.S2', '13.PAD.P'}
+               '12.MET3.S1', '12.MET3.S2', '13.PAD.P',
+               # DRC deck batch 4 (SPEC 0023): C1a SKEW and C1c 14.PL2PR, golden/drc-fixtures-20261128e
+               'SKEW', '14.PL2PR.W', '14.PL2PR.L', '14.PL2PR.S1', '14.PL2PR.S2', '14.PL2PR.E1', '14.PL2PR.E2',
+               '14.PL2PR.bad1', '14.PL2PR.bad2', '14.PL2PR.bad3', '14.PL2PR.bad4'}
 # DRC deck batch 3 (SPEC 0021): C1a front-end rules, golden/drc-fixtures-20261128d
 MOVED_RULES |= {'2.ACT.W2', '2.ACT.E1', '2.ACT.bad1', '2.ACT.bad2', '2.ACT.bad3', '3.PL1.W2', '3.PL1.S1', '3.PL1.S2',
                 '3.PL1.S3', '3.PL1.S4', '3.PL1.O', '5.NSD.E', '5.NSD.bad1', '6.PSD.E', '6.PSD.bad1', '7.CONT.S3',

@@ -1,0 +1,258 @@
+
+
+
+                  ##################################################
+                  ##                                              ##
+                  ##         C A L I B R E    S Y S T E M         ##
+                  ##                                              ##
+                  ##             L V S   R E P O R T              ##
+                  ##                                              ##
+                  ##################################################
+
+
+
+REPORT FILE NAME:         lvs.rep
+LAYOUT NAME:              layout.spi ('v_ternary8_top')
+SOURCE NAME:              v_ternary8_top.cdl ('v_ternary8_top')
+RULE FILE:                header.cal
+RULE FILE TITLE:          0.5um Analog CMOS 2P3M 5V NSPL PROCESS
+CREATION TIME:            Sat Nov 28 22:25:38 2026
+CURRENT DIRECTORY:        <rundir>
+USER NAME:                <user>
+CALIBRE VERSION:          v2023.4_17.10    Mon Oct 2 13:59:05 PDT 2023
+
+
+
+                               OVERALL COMPARISON RESULTS
+
+
+
+                         #       ###################       _   _   
+                        #        #                 #       *   *   
+                   #   #         #     CORRECT     #         |     
+                    # #          #                 #       \___/  
+                     #           ###################               
+
+
+
+
+**************************************************************************************************************
+                                      CELL  SUMMARY
+**************************************************************************************************************
+
+  Result         Layout                        Source
+  -----------    -----------                   --------------
+  CORRECT        v_ternary8_top                v_ternary8_top
+
+
+
+**************************************************************************************************************
+                                      LVS PARAMETERS
+**************************************************************************************************************
+
+
+o LVS Setup:
+
+   // LVS COMPONENT TYPE PROPERTY
+   // LVS COMPONENT SUBTYPE PROPERTY
+   // LVS PIN NAME PROPERTY
+   LVS POWER NAME                         "VDD"
+   LVS GROUND NAME                        "VSS"
+   LVS CELL SUPPLY                        NO
+   LVS RECOGNIZE GATES                    ALL
+   // LVS HCELL REPORT
+   LVS IGNORE PORTS                       NO
+   LVS CHECK PORT NAMES                   YES
+   LVS IGNORE TRIVIAL NAMED PORTS         NO
+   LVS BUILTIN DEVICE PIN SWAP            YES
+   LVS ALL CAPACITOR PINS SWAPPABLE       YES
+   LVS DISCARD PINS BY DEVICE             NO
+   LVS SOFT SUBSTRATE PINS                NO
+   LVS INJECT LOGIC                       YES
+   LVS EXPAND UNBALANCED CELLS            YES
+   LVS FLATTEN INSIDE CELL                NO
+   LVS EXPAND SEED PROMOTIONS             NO
+   LVS PRESERVE PARAMETERIZED CELLS       NO
+   LVS GLOBALS ARE PORTS                  YES
+   LVS RELAX INITIAL CPOINTS              NONE
+   LVS REVERSE WL                         NO
+   // LVS NETLIST FILTER DEVICES          NO
+   // LVS PRESERVE BOX PORTS              NO
+   LVS SPICE PREFER PINS                  YES
+   LVS SPICE SLASH IS SPACE               YES
+   LVS SPICE ALLOW FLOATING PINS          YES
+   // LVS SPICE ALLOW INLINE PARAMETERS     
+   LVS SPICE ALLOW UNQUOTED STRINGS       NO
+   LVS SPICE CONDITIONAL LDD              NO
+   LVS SPICE CULL PRIMITIVE SUBCIRCUITS   NO
+   // LVS SPICE EXCLUDE CELL SOURCE
+   // LVS SPICE EXCLUDE CELL LAYOUT
+   LVS SPICE IMPLIED MOS AREA             NO
+   // LVS SPICE MULTIPLIER NAME
+   LVS SPICE OVERRIDE GLOBALS             NO
+   LVS SPICE REDEFINE PARAM               NO
+   LVS SPICE REPLICATE DEVICES            NO
+   LVS SPICE SCALE X PARAMETERS           NO
+   LVS SPICE STRICT WL                    NO
+   // LVS SPICE OPTION
+   LVS STRICT SUBTYPES                    NO
+   LVS EXACT SUBTYPES                     NO
+   LAYOUT CASE                            NO
+   SOURCE CASE                            NO
+   LVS COMPARE CASE                       NO
+   LVS COMPARE CASE STRICT                NO
+   LVS DOWNCASE DEVICE                    NO
+   LVS REPORT MAXIMUM                     1000
+   LVS PROPERTY RESOLUTION MAXIMUM        65536
+   // LVS SIGNATURE MAXIMUM
+   LVS FILTER UNUSED OPTION               AB RC RE RG
+   LVS REPORT OPTION                      A B C D S V
+   LVS REPORT UNITS                       YES
+   LVS SWAPPABLE HCELL PINS               GENERAL
+   // LVS NON USER NAME PORT
+   // LVS NON USER NAME NET
+   // LVS NON USER NAME INSTANCE
+   // LVS IGNORE DEVICE PIN
+   // LVS PREFER NETS FILTER SOURCE
+   // LVS PREFER NETS FILTER LAYOUT
+   LVS PREFER PORT NETS                   NO
+   LVS EXPAND ON ERROR                    NO
+   LVS EXPAND AMBIGUOUSLY HIGH SHORTED HCELLS NO
+
+   // Reduction
+
+   LVS REDUCE SERIES MOS                  YES
+   LVS REDUCE PARALLEL MOS                YES
+   LVS REDUCE SEMI SERIES MOS             NO
+   LVS REDUCE SPLIT GATES                 YES
+   LVS REDUCE PARALLEL BIPOLAR            YES
+   LVS REDUCE SERIES CAPACITORS           NO
+   LVS REDUCE PARALLEL CAPACITORS         NO
+   LVS REDUCE SERIES RESISTORS            YES
+   LVS REDUCE PARALLEL RESISTORS          YES
+   LVS REDUCE PARALLEL DIODES             NO
+   LVS REDUCTION PRIORITY                 PARALLEL
+   
+   LVS SHORT EQUIVALENT NODES             NO
+
+   // Trace Property
+
+   TRACE PROPERTY  mn(nmos4)  l l 0
+   TRACE PROPERTY  mn(nmos4)  w w 0
+   TRACE PROPERTY  mp(pmos4)  l l 0
+   TRACE PROPERTY  mp(pmos4)  w w 0
+   TRACE PROPERTY  r(p2res)  l l 0
+   TRACE PROPERTY  r(p2res)  w w 0
+   TRACE PROPERTY  r(p2hres)  l l 0
+   TRACE PROPERTY  r(p2hres)  w w 0
+   TRACE PROPERTY  c(pipcap)  l l 0
+   TRACE PROPERTY  c(pipcap)  w w 0
+   TRACE PROPERTY  q(pnpbjt)  a a 0
+   TRACE PROPERTY  q(npnbjt)  a a 0
+   TRACE PROPERTY  d(pdiode)  w w 0
+   TRACE PROPERTY  d(pdiode)  l l 0
+   TRACE PROPERTY  d(ndiode)  w w 0
+   TRACE PROPERTY  d(ndiode)  l l 0
+
+
+
+                   CELL COMPARISON RESULTS ( TOP LEVEL )
+
+
+
+                         #       ###################       _   _   
+                        #        #                 #       *   *   
+                   #   #         #     CORRECT     #         |     
+                    # #          #                 #       \___/  
+                     #           ###################               
+
+
+
+LAYOUT CELL NAME:         v_ternary8_top
+SOURCE CELL NAME:         v_ternary8_top
+
+--------------------------------------------------------------------------------------------------------------
+
+INITIAL NUMBERS OF OBJECTS
+--------------------------
+
+                Layout    Source         Component Type
+                ------    ------         --------------
+ Ports:             15        15
+
+ Nets:            2096      2096
+
+ Instances:       1895      1895         MN (4 pins)
+                  1895      1895         MP (4 pins)
+                ------    ------
+ Total Inst:      3790      3790
+
+
+NUMBERS OF OBJECTS AFTER TRANSFORMATION
+---------------------------------------
+
+                Layout    Source         Component Type
+                ------    ------         --------------
+ Ports:             15        15
+
+ Nets:             854       854
+
+ Instances:         13        13         SPUP_2_2 (5 pins)
+                   379       379         _invv (4 pins)
+                     5         5         _invx2v (4 pins)
+                     9         9         _invx8v (4 pins)
+                   146       146         _nand2v (5 pins)
+                    43        43         _nand3v (6 pins)
+                    42        42         _nor2v (5 pins)
+                    16        16         _nor3v (6 pins)
+                   350       350         _smn2v (4 pins)
+                   324       324         _sup2v (4 pins)
+                    24        24         _xnor2v (5 pins)
+                     1         1         _xnori2v (5 pins)
+                     5         5         _xor2v (5 pins)
+                ------    ------
+ Total Inst:      1357      1357
+
+
+
+**************************************************************************************************************
+                               INFORMATION AND WARNINGS
+**************************************************************************************************************
+
+
+                  Matched    Matched    Unmatched    Unmatched    Component
+                   Layout     Source       Layout       Source    Type
+                  -------    -------    ---------    ---------    ---------
+   Ports:              15         15            0            0
+
+   Nets:              854        854            0            0
+
+   Instances:          13         13            0            0    SPUP_2_2
+                      379        379            0            0    _invv
+                        5          5            0            0    _invx2v
+                        9          9            0            0    _invx8v
+                      146        146            0            0    _nand2v
+                       43         43            0            0    _nand3v
+                       42         42            0            0    _nor2v
+                       16         16            0            0    _nor3v
+                      350        350            0            0    _smn2v
+                      324        324            0            0    _sup2v
+                       24         24            0            0    _xnor2v
+                        1          1            0            0    _xnori2v
+                        5          5            0            0    _xor2v
+                  -------    -------    ---------    ---------
+   Total Inst:       1357       1357            0            0
+
+
+o Initial Correspondence Points:
+
+   Ports:        VDD VSS CLK IN_VALID RST_N IN[0] IN[1] IN_READY OUT_VALID OUT[1] OUT[0] OUT[2]
+                 OUT[3] IN[2] IN[3]
+
+
+**************************************************************************************************************
+                                         SUMMARY
+**************************************************************************************************************
+
+Total CPU Time:      0 sec
+Total Elapsed Time:  0 sec

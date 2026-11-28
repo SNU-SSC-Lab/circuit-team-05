@@ -79,6 +79,23 @@ add('7.CONT.W', 'cut_size', 'CONT', [[.6, .6], [.6, 1.2]])
 add('9.VIA1.W', 'cut_size', 'VIA1', [[.8, .8]])
 add('11.VIA2.W', 'cut_size', 'VIA2', [[.8, .8]])
 
+# Batch 4 (SPEC 0023): POLY2 resistor rules on the deck's resistor layers (PPRES, POLY2_RES, PRES_DEF, ...;
+# drc_geometry.py) and DRAWN SKEW. Rules whose deck body is several outputs, or WITH WIDTH, or edges, are
+# computed there as the deck's output layers (`derived`); `edge_width` is INT on edges.
+# Layers Calibre reads (summary report, ORIGINAL LAYER STATISTICS): every deck LAYER except FVTN, which no
+# rule uses (OFFGRID_FVTN checks FVTP). DRAWN SKEW and the global input flags look at the drawn shapes.
+DRAWN_LAYERS = [layer for layer in GRID_LAYERS if layer != 'FVTN']+['FVTP', 'PHRI', 'NODRC']
+add('SKEW', 'skew', ' '.join(DRAWN_LAYERS))
+add('14.PL2PR.W', 'derived', 'PPRES_UN2')
+add('14.PL2PR.L', 'edge_width', 'PPRES_LVSD_EDGES', 4)
+add('14.PL2PR.S1', 'space', 'PL2PR_CONT', .6)
+add('14.PL2PR.S2', 'derived', 'PL2PR_CONT_IN_LVSD PL2PR_CONT_OFF_LVSD')
+add('14.PL2PR.E1', 'enclosure', 'PL2PR_HRI PHRI', 1)
+add('14.PL2PR.E2', 'enclosure', 'CONT POLY2_RES_DEF', .5)
+add('14.PL2PR.bad1', 'derived', 'PL2PR_OUT_RES PL2PR_OUT_HRI')
+add('14.PL2PR.bad2', 'overlap', 'POLY1 RES_DEVICE', None)
+add('14.PL2PR.bad3', 'overlap', 'ACT RES_DEVICE', None)
+add('14.PL2PR.bad4', 'overlap', 'NSD_OR_PSD RES', None)
 # Batch 3 (SPEC 0021): front-end edge rules on the deck's gate, contact and implant layers
 # (drc_geometry.py). 2.ACT.E4/E5 wait for batch 2 (PWELL enclosure up to the substrate EXTENT).
 add('2.ACT.W2', 'edge_length_over', 'PN_ACT_NOT_GATE', 100)

@@ -6,7 +6,7 @@
 
 | 구분 | 확인한 범위 | 남은 일 |
 | --- | --- | --- |
-| DRC | 원본 활성 209개 대조, 구현한 기하 검사 134개에서 코어·패드 포함 GDS 오류 0건. DRC 도형 시험 854개 통과, 134개 규칙의 판정이 Calibre golden과 일치(2026-11-28, `verification/reliability/`, 금속·via·PAD 17개와 active·poly·implant·contact 21개는 SPEC 0021). 키트 ANT deck 12개 검사도 옮겨 fixture 102개가 Calibre와 일치, 코어·칩 0건(SPEC 0020) | 75개 규칙·전역 입력 플래그 이식 |
+| DRC | 원본 활성 209개 대조, 구현한 기하 검사 145개에서 코어·패드 포함 GDS 오류 0건. DRC 도형 시험 903개 통과, 145개 규칙의 판정이 Calibre golden과 일치(2026-11-28, `verification/reliability/`, 금속·via·PAD 17개와 active·poly·implant·contact 21개는 SPEC 0021, SKEW·POLY2 저항 11개는 SPEC 0023). 전역 입력 플래그(자기 교차·예각·grid 밖 꼭짓점)는 입력 오류(SPEC 0023). 키트 ANT deck 12개 검사도 옮겨 fixture 102개가 Calibre와 일치, 코어·칩 0건(SPEC 0020) | 64개 규칙 이식, 규칙 없는 층의 전역 OFFGRID Calibre 대조 |
 | LVS | 내적 코어의 실제 GDS 추출 회로와 독립 기준 CDL 일치 | GPIO·ESD를 포함한 전체 칩 LVS |
 | 기능 | 최종 netlist의 6개 시험·42,907작업 회귀 통과 | 실제 제작 칩·보드 시험 |
 | RC·PEX | 추정 배선 RC와 탐색용 SPEF 생성 | 공정에 맞춘 RC 모델·정밀 추출·정확도 대조 |
@@ -74,7 +74,7 @@ python -m json.tool "$TEAM05_OUT/result.json"
 | `pnr/final.v`, `v_ternary8_top.gds` | 같은 실행의 최종 netlist·코어 GDS |
 | `pnr/estimated.spef` | 보정 전 전역 배선 추정값. 정밀 PEX 결과가 아님 |
 
-## 5. 생성한 GDS에 확장 DRC 적용(2026-11-28 기준 134개 규칙)
+## 5. 생성한 GDS에 확장 DRC 적용(2026-11-28 기준 145개 규칙)
 
 ```bash
 python scripts/asic/drc_audit.py --pdk "$TEAM05_PDK" --gds "$TEAM05_OUT/v_ternary8_top.gds" --top v_ternary8_top --out "$TEAM05_OUT/drc-expanded"
@@ -178,7 +178,7 @@ python scripts/run_physical.py report --result "$HOME/ssc-team05-runs/magic-prac
 
 ### 전체 DRC
 
-공개 키트에 Calibre·Assura 규칙 원본이 있다. 원본이 없어서 멈춘 작업이 아니다. 활성 209개 중 134개를 옮겼고(넓은 금속의 조건부 간격·via 둘러싸기, active·poly·implant·contact의 edge 조건은 SPEC 0021), 나머지 75개와 전역 입력 플래그는 아직 지원하지 않는다. 별도 antenna deck은 SPEC 0020에서 옮겼다. well의 전위·연결 조건, tap·guard ring·ESD 등은 단순 폭/간격 수치만 복사해서 구현할 수 없다.
+공개 키트에 Calibre·Assura 규칙 원본이 있다. 원본이 없어서 멈춘 작업이 아니다. 활성 209개 중 145개를 옮겼고(넓은 금속의 조건부 간격·via 둘러싸기, active·poly·implant·contact의 edge 조건은 SPEC 0021, SKEW·POLY2 저항은 SPEC 0023), 나머지 64개는 아직 지원하지 않는다. 전역 입력 플래그는 입력 검사로 옮겼다(SPEC 0023). 별도 antenna deck은 SPEC 0020에서 옮겼다. well의 전위·연결 조건, tap·guard ring·ESD 등은 단순 폭/간격 수치만 복사해서 구현할 수 없다.
 
 다음 실험은 [대조표](nspl-drc-rule-matrix.md)에서 미구현 규칙 하나를 골라 원본 식의 정상·위반·경계 예제를 만들고, KLayout 결과를 원본 도구 결과와 비교하는 것이다. 옮긴 96개 규칙은 2026-11-28 Calibre golden과 판정이 같다(fixture 451개 중 449개 일치·2개 제외, 실제 형상 변형본 1차 609개·2차 798개에서 불일치 0, `verification/reliability/table.md`). 113개 미구현 규칙의 fixture Calibre 판정도 받아 두었다(`verification/reliability/golden/drc-unported-20261128/`). Assura와의 대조는 하지 않았다. `96/209`를 공정 검증률로 해석하지 않는다.
 
@@ -200,7 +200,7 @@ PIC·POB4·PVDD·PVSS 중 작은 셀 하나부터 독립 기준 SPICE/CDL과 GDS
 
 ### 핀맵·제출 기준
 
-현재 SOP28 조립은 연결된 pad 28개를 둔 제안이다. 수업 안내서의 사용 핀 25개 이하 조건과 본딩·미사용 pad 처리, 필수 전원 수를 최종 확인하지 못했다. 이는 도구 설치로 해결되는 항목이 아니며 팀·수업 담당자와 정할 연결 조건이다. 서비스가 요구하는 검사 도구·규칙의 최종 적용 기준도 별도로 확인해야 한다.
+현재 SOP28 조립은 3팀 후보 A와 같은 배치의 제안이다(2026-11-28 변경). 17개 pad를 쓴다(신호 13개 + PVDD 2개 + PVSS 2개). 나머지 11개는 NC로, frame의 공식 `PAD80`만 남기고 어느 net에도 잇지 않는다. 통합 계약(`SNU-SSC-Lab/circuit-integration`의 `contract/interface.toml`)의 25핀 조건(전원 포함)은 17개로 만족한다. 핀 위치는 계약에 없어서 3팀 배치를 따랐다(같은 13신호 인터페이스, 측정 보드 공유). 남은 것은 NC 11개를 본딩하지 않아도 되는지에 대한 운영기관(ETRI) 답과 팀장 승인 최종 핀맵이다. 이는 도구 설치로 해결되는 항목이 아니다. 17-pad 칩과 그 코어 GDS는 2026-11-28 Calibre DRC 0·ANT 0·LVS CORRECT였다(`verification/reliability/golden/chip-openflow17-20261128/`). 대응표 칩·코어 행의 근거는 이 GDS다. 서비스가 요구하는 검사 도구·규칙의 최종 적용 기준도 별도로 확인해야 한다.
 
 공개 자료로 할 작업과 문의할 내용을 나눈 [자료·지원 요청문](pdk-support-request.md)이 있다. 이 요청문은 초안이며 발송하지 않았다.
 

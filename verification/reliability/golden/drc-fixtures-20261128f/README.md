@@ -1,6 +1,6 @@
 # DRC 묶음 3 규칙 추가 fixture Calibre golden (2026-11-28, C10)
 
-묶음 3(active·poly·implant·contact 21개 규칙, SPEC 0021 묶음 3 절)의 fixture가 덮지 못한 형상을 Calibre로 검사한 결과다. 대응표(`../../table.json`)의 `drc-fixtures` 칸 근거 중 하나다. fixture 정의는 `scripts/asic/drc_cases.py`의 끝부분(`0923`~`0955`)이다. `golden.json`은 상용 도구 출력에서만 만들었고, 손으로 고치지 않는다.
+묶음 3(active·poly·implant·contact 21개 규칙, SPEC 0021 묶음 3 절)의 fixture가 덮지 못한 형상을 Calibre로 검사한 결과다. 대응표(`../../table.json`)의 `drc-fixtures` 칸 근거 중 하나다. fixture 정의는 `scripts/asic/drc_cases.py`의 끝부분(`0972`~`1004`, 묶음 4가 먼저 머지되어 번호가 밀림)이다. `golden.json`은 상용 도구 출력에서만 만들었고, 손으로 고치지 않는다.
 
 ## 어디서 왔나
 

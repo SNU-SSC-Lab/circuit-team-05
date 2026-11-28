@@ -1,6 +1,6 @@
 # DRC active·poly·implant·contact 규칙 fixture Calibre golden (2026-11-28, 묶음 3)
 
-키트 DRC deck의 active·poly·implant·contact 규칙 21개마다 만든 fixture 142개를 Calibre로 한 번씩 검사한 결과다. 대응표(`../../table.json`)의 `drc-fixtures` 칸 근거 중 하나다. KLayout 구현은 `scripts/asic/drc_geometry.py`·`drc_ports.py`, fixture 정의는 `scripts/asic/drc_cases.py`의 끝부분(`0781`~`0922`)이다. 이식 내용은 SPEC 0021(`docs/specs/0021-drc-port-batch1.md`, 묶음 3 절)에 있다. `golden.json`은 상용 도구 출력에서만 만들었고, 손으로 고치지 않는다.
+키트 DRC deck의 active·poly·implant·contact 규칙 21개마다 만든 fixture 142개를 Calibre로 한 번씩 검사한 결과다. 대응표(`../../table.json`)의 `drc-fixtures` 칸 근거 중 하나다. KLayout 구현은 `scripts/asic/drc_geometry.py`·`drc_ports.py`, fixture 정의는 `scripts/asic/drc_cases.py`의 끝부분(`0830`~`0971`, 묶음 4가 먼저 머지되어 번호가 밀림)이다. 이식 내용은 SPEC 0021(`docs/specs/0021-drc-port-batch1.md`, 묶음 3 절)에 있다. `golden.json`은 상용 도구 출력에서만 만들었고, 손으로 고치지 않는다.
 
 ## 어디서 왔나
 

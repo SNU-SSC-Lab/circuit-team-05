@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import pya
 
-from drc_ports import PORTS
+from drc_ports import PORTS, DRAWN_LAYERS
 
 LAYERS = dict(CHIPBOUNDARY=0, KEY=1, NWELL=2, PWELL=3, HNWELL=4, HPWELL=5,
               DWELL=6, DNWELL=7, DPWELL=8, ACT=11, POLY1=12, POLY2=13, NSD=14,
@@ -70,7 +70,67 @@ def inside_wholly(edge, region):
     return edge.length() > 0 and pya.Edges([edge]).inside_part(region).length() == edge.length()
 
 
-def check(layout, top, selected=None):
+def drawn_flags(layout, top, reg):
+    """The deck's global input flags (FLAG NONSIMPLE/OFFGRID/ACUTE YES, lines 66-68) on the drawn shapes of
+    DRAWN_LAYERS (datatype 0, before NODRC and merging): {flag: {count, first_points_um}}.
+
+    NONSIMPLE: an outline that crosses itself so that parts of it wind both ways round. Calibre refuses such
+    input (`Non-orientable boundary`): C1a 0225/0226 and all 81 refused GDS of golden/drc-mutations-20261128.
+    An outline that overlaps itself the same way round is not flagged: Calibre warns `Non-simple boundary`
+    and judges the merged shape (14 GDS of that golden). Neither is a vertex touch (C1a 0227).
+    ACUTE: a vertex whose inner angle is below 90 degrees (Calibre RUNTIME WARNING: C1a 0218-0222).
+    OFFGRID: a vertex off the 0.01 um grid on a layer whose OFFGRID_* port reports nothing: PHRI and NODRC
+    have no such port, and a port reads its layer merged and minus NODRC, while Calibre warns for every
+    drawn vertex. FLAG SKEW is the SKEW rule (drc_ports.py)."""
+    dbu, grid = layout.dbu, round(.01/layout.dbu)
+    processor = pya.EdgeProcessor()
+    found = {flag: {'count': 0, 'first_points_um': []} for flag in ('NONSIMPLE', 'ACUTE', 'OFFGRID')}
+
+    def note(flag, layer, point):
+        found[flag]['count'] += 1
+        if len(found[flag]['first_points_um']) < 30:
+            found[flag]['first_points_um'].append([layer, round(point.x*dbu, 6), round(point.y*dbu, 6)])
+
+    def area(polygons):
+        return sum(polygon.area() for polygon in polygons)
+    for name in DRAWN_LAYERS:
+        index = layout.find_layer(LAYERS[name], 0)
+        if index is None:
+            continue
+        drawn = pya.Region(top.begin_shapes_rec(index))
+        drawn.merged_semantics = False
+        offgrid = drawn.grid_check(grid, grid)
+        ported = any(spec['kind'] == 'grid' and spec['layers'] == [name] for spec in PORTS.values())
+        if offgrid.count() and not (ported and reg[name].grid_check(grid, grid).count()):
+            for pair in offgrid.each():
+                note('OFFGRID', name, pair.first.p1)
+        shapes = top.begin_shapes_rec(index)
+        shapes.shape_flags = pya.Shapes.SPolygons | pya.Shapes.SPaths  # a box is simple and has no acute angle
+        while not shapes.at_end():
+            polygon = shapes.shape().polygon.transformed(shapes.trans())
+            shapes.next()
+            # Area with wrap count > 0 against != 0: a part winding the other way round is only in the second.
+            positive = area(processor.simple_merge_p2p([polygon], False, False, 1))
+            if positive and area(processor.simple_merge_p2p([polygon], False, False, -1)) > positive:
+                note('NONSIMPLE', name, polygon.bbox().center())
+                continue
+            points = [(point.x, point.y) for point in polygon.each_point_hull()]
+            turn = sum(x1*y2-x2*y1 for (x1, y1), (x2, y2) in zip(points, points[1:]+points[:1]))
+            for (ax, ay), (bx, by), (cx, cy) in zip(points[-1:]+points[:-1], points, points[1:]+points[:1]):
+                # Inner angle below 90: both edges at b point the same way (dot > 0) and b is not reflex.
+                cross = (bx-ax)*(cy-by)-(by-ay)*(cx-bx)
+                if (ax-bx)*(cx-bx)+(ay-by)*(cy-by) > 0 and cross*turn >= 0:
+                    note('ACUTE', name, pya.Point(bx, by))
+    return found
+
+
+def check(layout, top, selected=None, flags='error'):
+    """Named geometry ports on top. flags='error': a global input flag (drawn_flags) is an input error
+    (ValueError, no verdict). flags='report' (fixture test only): ACUTE and OFFGRID are only reported in
+    `input_flags` and the rules are judged, so that a rule can be compared with Calibre, which warns and
+    judges. NONSIMPLE is an error in both: Calibre refuses that input."""
+    if flags not in ('error', 'report'):
+        raise ValueError('flags must be error or report')
     if top is None or top.is_empty():
         raise ValueError('missing or empty DRC top')
     grid = .01/layout.dbu
@@ -102,6 +162,15 @@ def check(layout, top, selected=None):
     bulk = pya.Region(top.bbox()).sized(scale(.01))
     psub = bulk-(reg['NWELL'] | reg['HNWELL'] | reg['DNWELL'])-(raw['PWELL'] | reg['HPWELL'] | reg['DPWELL'])-reg['DWELL']
     reg['PWELL'] = (raw['PWELL'] | psub)-raw['NODRC']
+    # After PWELL takes the substrate in: OFFGRID_PWELL reads that layer (drawn_flags compares with it).
+    input_flags = drawn_flags(layout, top, reg)
+    if input_flags['NONSIMPLE']['count']:
+        raise ValueError('self-crossing polygon (outline winding both ways round), which Calibre refuses as '
+                         'input: '+str(input_flags['NONSIMPLE']['first_points_um'][:3]))
+    if flags == 'error' and (input_flags['ACUTE']['count'] or input_flags['OFFGRID']['count']):
+        raise ValueError('global input flag (FLAG ACUTE / OFFGRID), no verdict on this input: '
+                         + str({flag: value['first_points_um'][:3] for flag, value in input_flags.items()
+                                if value['count']}))
     reg['RESNW'] = reg['NWELL'] & reg['RES']
     reg['NACT'], reg['PACT'] = reg['ACT'] & reg['NSD'], reg['ACT'] & reg['PSD']
     reg['NMOS'] = reg['NACT'].interacting(reg['POLY1'])
@@ -137,6 +206,47 @@ def check(layout, top, selected=None):
         reg[cut+'_ARRAY'] = reg[cut] & block
     # Deck `PITCHPAD = SIZE PAD BY 19.99 OVERUNDER`, `A = PITCHPAD NOT PAD`; 13.PAD.P is `PAD INTERACT A`.
     reg['PAD_PITCH_FILL'] = reg['PAD'].sized(scale(19.99)).sized(-scale(19.99))-reg['PAD']
+    # Batch 4 (SPEC 0023): POLY2 resistor layers of the deck (lines 348-353) and the 14.PL2PR outputs.
+    # PPRES = POLY2 AND (LVSD AND RES); POLY2_RES = POLY2 INTERACT PPRES; PRES_DEF = LVSD INSIDE RES;
+    # PHRES_DEF = (LVSD AND NHRI) INSIDE RES.
+    reg['PPRES'] = reg['POLY2'] & reg['LVSD'] & reg['RES']
+    reg['POLY2_RES'] = reg['POLY2'].interacting(reg['PPRES'])
+    pres_def = reg['LVSD'].inside(reg['RES'])
+    res_def = pres_def | (reg['LVSD'] & reg['NHRI']).inside(reg['RES'])  # PRES_DEF OR PHRES_DEF
+    # 14.PL2PR.W: WITH WIDTH PPRES < 2, the parts narrower than 2 um (opening, as MET*UN10 above).
+    narrow = scale(2/2)-1
+    reg['PPRES_UN2'] = reg['PPRES']-(reg['PPRES'].sized(-narrow).sized(narrow) & reg['PPRES'])
+    # 14.PL2PR.L: B = PPRES edges not on LVSD (PPRES lies inside LVSD, so COIN INSIDE EDGE is COIN EDGE);
+    # E = WITH EDGE (PPRES INTERACT (POLY2 AND RES)) B; F = COIN EDGE E LVSD, the body ends; INT F < 4.0.
+    # An LVSD exactly as wide as the POLY2 leaves no B edge and so no E (C1c 0009: Calibre 0).
+    lvsd_edges = reg['LVSD'].edges()
+    body = pya.Region()
+    for polygon in reg['PPRES'].interacting(reg['POLY2'] & reg['RES']).each():
+        if not (pya.Edges(polygon)-lvsd_edges).is_empty():
+            body.insert(polygon)
+    reg['PPRES_LVSD_EDGES'] = body.edges() & lvsd_edges
+    # 14.PL2PR.S1: B = POLY2_ON_CONT AND (RES INTERACT PRES_DEF).
+    reg['PL2PR_CONT'] = reg['POLY2_ON_CONT'] & reg['RES'].interacting(pres_def)
+    # 14.PL2PR.S2: A = LVSD INTERACT PRES_DEF. A resistor contact (POLY2_ON_CONT_RES = POLY2_ON_CONT INTERACT
+    # RES) overlapping A, or without an edge on an A edge (NOT WITH EDGE ... COIN EDGE), is an error.
+    lvsd_of_res = reg['LVSD'].interacting(pres_def)
+    lvsd_of_res_edges = lvsd_of_res.edges()
+    res_cont = reg['POLY2_ON_CONT'].interacting(reg['RES'])
+    reg['PL2PR_CONT_IN_LVSD'] = res_cont & lvsd_of_res
+    reg['PL2PR_CONT_OFF_LVSD'] = pya.Region()
+    for polygon in res_cont.each():
+        if not any(edge.length() for edge in (pya.Edges(polygon) & lvsd_of_res_edges).each()):
+            reg['PL2PR_CONT_OFF_LVSD'].insert(polygon)
+    # 14.PL2PR.E1: AA = (POLY2 AND RES) AND PHRI. 14.PL2PR.E2: A = POLY2_RES INTERACT (PRES_DEF OR PHRES_DEF).
+    reg['PL2PR_HRI'] = reg['POLY2'] & reg['RES'] & reg['PHRI']
+    reg['POLY2_RES_DEF'] = reg['POLY2_RES'].interacting(res_def)
+    # 14.PL2PR.bad1: A = RES INTERACT POLY2_RES; (POLY2 INTERACT A) NOT RES; (POLY2 INTERACT (A AND PHRI)) NOT PHRI.
+    res_of_resistor = reg['RES'].interacting(reg['POLY2_RES'])
+    reg['PL2PR_OUT_RES'] = reg['POLY2'].interacting(res_of_resistor)-reg['RES']
+    reg['PL2PR_OUT_HRI'] = reg['POLY2'].interacting(res_of_resistor & reg['PHRI'])-reg['PHRI']
+    # 14.PL2PR.bad2/bad3: POLY1 / ACT AND (RES INTERACT (PRES_DEF OR PHRES_DEF)). bad4: (PSD OR NSD) AND RES.
+    reg['RES_DEVICE'] = reg['RES'].interacting(res_def)
+    reg['NSD_OR_PSD'] = reg['NSD'] | reg['PSD']
     # Batch 3 (SPEC 0021): the deck's gate, contact and implant layers for the front-end edge rules.
     reg['GATE'] = reg['ACT'] & reg['POLY1']
     reg['NGATE'] = (reg['NACT'] & reg['POLY1'])-reg['NWELL']
@@ -155,8 +265,7 @@ def check(layout, top, selected=None):
     reg['POLY1_TR'] = interacting_strict(reg['POLY1'], reg['ACT'])
     reg['TR_POLY1'] = interacting_strict(reg['ACT'], reg['POLY1_TR'])
     reg['ACT_ON_CONT'] = interacting_strict(reg['CONT'], reg['ACT'])
-    reg['PPRES'] = reg['POLY2'] & reg['LVSD'] & reg['RES']
-    reg['POLY2_RES'] = interacting_strict(reg['POLY2'], reg['PPRES'])
+    # PPRES and POLY2_RES are batch 4's (above); PPRES lies inside POLY2, so INTERACT there is overlap.
     pl2_only = reg['POLY2']-interacting_strict(reg['POLY2'], reg['POLY1'])
     reg['CONT_ON_PL2_ONLY'] = interacting_strict(reg['CONT'], pl2_only)
     reg['CONT_NOT_PL1_PL2'] = reg['CONT']-interacting_strict(reg['CONT'], reg['POLY2'] & reg['POLY1'])
@@ -226,6 +335,21 @@ def check(layout, top, selected=None):
             errors = [(regions[0] & regions[1])-regions[2]]
         elif kind == 'uncovered':
             errors = [regions[0]-regions[1]]
+        elif kind == 'derived':
+            # The deck's output layers computed above (several outputs, WITH WIDTH or edge selections).
+            errors = list(regions)
+        elif kind == 'edge_width':
+            # INT on an edge layer: facing edges with the inside between them closer than value.
+            errors = [regions[0].width_check(scale(value))]
+        elif kind == 'skew':
+            # DRAWN SKEW: drawn edges (each shape as drawn, before merging and NODRC) that are neither
+            # orthogonal nor at 45 degrees.
+            for layer in spec['layers']:
+                index = layout.find_layer(LAYERS[layer], 0)
+                if index is not None:
+                    drawn = pya.Region(top.begin_shapes_rec(index))
+                    drawn.merged_semantics = False
+                    errors.append(drawn.edges().with_angle(pya.Edges.OrthoDiagonalEdges, True))
         elif kind == 'cut_size':
             bad = pya.Region()
             allowed = {tuple(sorted(scale(x) for x in pair)) for pair in value}
@@ -313,12 +437,14 @@ def check(layout, top, selected=None):
     return {'top': top.name, 'profile': 'expanded-geometry', 'qualified_process_drc': False,
             'scope': 'named geometry ports; no Calibre/Assura golden comparison',
             'selected_rules': names, 'rules': rules, 'errors': sum(x['errors'] for x in rules.values()),
+            'input_flags': input_flags,
             'original_nodrc_area_um2': round(raw['NODRC'].area()*layout.dbu**2, 6),
             'masked_area_um2': {name: round((raw[name].area()-reg[name].area())*layout.dbu**2, 6)
                                 for name in sorted(MASKED) if raw[name].area() != reg[name].area()},
             'source_semantics_notes': ['NODRC subtraction follows the pinned source; no new waiver inserted',
                 'OFFGRID_FVTN checks FVTP as written; source naming disagreement remains',
                 'PWELL substrate extent uses top bbox + 0.01 um; golden EXTENT comparison pending',
+                'FLAG NONSIMPLE (self-crossing), ACUTE and OFFGRID (a vertex no OFFGRID_* port reports) are input errors',
                 'marker counts can duplicate a physical problem; not unique defect counts']}
 
 def main():

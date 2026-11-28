@@ -1,0 +1,51 @@
+{
+ "meta": {
+  "run_date": "2026-11-28",
+  "conformal_version": "lec 24.10-s500 (-XL)",
+  "design": "v_ternary8_top",
+  "rtl": "5팀 main ac5d641의 src/ 10개 파일(golden). 해시는 ../synth-20261128/summary.json meta.rtl_sha256과 같다",
+  "liberty_sha256": "0c84f0d970d374ba5c9c4cf7aec22fec96e306f8be373bda9ef20ce2bb48de51",
+  "source": "모든 판정은 Conformal 보고서(reports/)에서 옮겼다. Genus netlist는 저장소에 넣지 않는다(해시만)",
+  "checkpoint_only": "기준점 1건(RTL ac5d641). PR마다 도는 판정은 흐름 검사 asic-synth-equiv(오픈소스)다"
+ },
+ "dofile": {
+  "request": "wave4 L1 요청서의 lec.do. 원본은 레거시 dofile이 $env(L1_IN)을 풀지 못해 5행에서 중단(exit 6, 판정 없음)",
+  "lec_env": "$env(L1_X)만 $L1_X로 바꾼 사본(reports/lec_env.diff). Genus 대조에 씀",
+  "lec_fsm": "lec_env + read fsm encoding (golden 2비트 상태 → one-hot 4비트, reports/fsm_onehot.enc; reports/lec_fsm.diff)",
+  "lec_fsm_nets": "lec_fsm + set mapping method -nets (key point를 net 이름으로 매핑; reports/lec_fsm_nets.diff)",
+  "common": "set flatten model -seq_constant, add compared points -all, compare"
+ },
+ "results": {
+  "genus": {
+   "netlist_sha256": "6fef0f3e70eb4c857500e3d697cd0017ab54d4dc8481fc014e9997bc3600ed24",
+   "dofile": "lec_env",
+   "compare": "PASS", "eq": 70, "non_eq": 0, "abort": 0, "uncompared": 0,
+   "primary_outputs": "6/6 Equivalent", "dff": "64/64 Equivalent",
+   "unmapped": ["golden /u_tx/result_shift_reg[15] (unreachable)", "golden /u_tx/result_shift_reg[14] (unreachable)",
+                "golden /u_tx/result_shift_reg[13] (unreachable)"]
+  },
+  "yosys_033": {
+   "netlist_sha256": "dc3289292751316d9ddd46627f3d027464619698a5352d3dd7f23bf8069355e7",
+   "netlist": "CI와 같은 Ubuntu apt Yosys 0.33, 437셀",
+   "dofile": "lec_fsm",
+   "compare": "PASS", "eq": 72, "non_eq": 0, "abort": 0, "uncompared": 0,
+   "primary_outputs": "6/6 Equivalent", "dff": "66/66 Equivalent",
+   "unmapped": "golden result_shift_reg[15:13] 3개(unreachable)",
+   "without_fsm_encoding": "lec_env만으로는 exit 24(key point 다수 Not-mapped, 매핑된 것도 Non-equivalent). 상태 부호가 다르기 때문"
+  },
+  "yosys_068": {
+   "netlist_sha256": "29e667e21a1b3527ba4745f2685a1e6fae065fdd4db8b01b786605bc787b0490",
+   "netlist": "로컬 Yosys 0.68+40 흐름, 452셀",
+   "dofile": "lec_fsm_nets",
+   "compare": "PASS", "eq": 72, "non_eq": 0, "abort": 0, "uncompared": 0,
+   "primary_outputs": "6/6 Equivalent", "dff": "66/66 Equivalent",
+   "unmapped": "golden result_shift_reg[15:13] 3개(unreachable)",
+   "request_second_run": "요청서의 둘째 실행(lec_fsm, FSM 부호만)은 통과가 아니다: FAIL:NONEQ, EQ 46 · Non-eq 26(u_acc/Q_reg 12, u_tx/result_shift_reg 12, u_controller/state_reg 2). 기능 기반 매핑이 레지스터 짝을 잘못 지었다(예: golden state_reg[3] ↔ revised Q가 acc[0]인 flop). set mapping method -nets를 더해야 통과했다"
+  }
+ },
+ "notes": [
+  "Yosys 대조의 통과는 사람이 준 FSM 부호표(one-hot)를 전제로 한다. Conformal은 표 자체를 따로 증명하지 않는다. 표가 틀리면 상태 레지스터와 그 뒤 레지스터가 Non-equivalent로 나온다",
+  "같은 netlist의 오픈소스 판정(../synth-20261128/, Yosys equiv_*와 구조 검사)도 모두 같음이었다. 두 판정이 일치한다",
+  "공통 경고 RTL1.2, RTL1.5b, RTL14.1, RTL9.17(출력 없는 키트 셀 4개, blackbox)"
+ ]
+}
