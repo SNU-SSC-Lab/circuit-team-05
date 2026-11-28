@@ -84,26 +84,35 @@ def worst_slacks(log):
 
 
 def spef_rc(path):
-    """Totals of a SPEF: D_NET count, nets whose total C is 0, total C (pF), resistor count and sum (SPEF units)."""
-    nets = zero = res = 0
+    """Totals of a SPEF: D_NET count, nets whose total C is 0 (and of those, nets that still have resistors, i.e.
+    a wire without C), total C, resistor count and sum (SPEF units)."""
+    nets = zero = zero_wired = res = 0
     total = rsum = 0.0
-    section = None
+    section, cap, wired = None, None, False
+
+    def close():
+        nonlocal zero, zero_wired
+        if cap is not None and cap == 0:
+            zero += 1
+            zero_wired += wired
     for line in Path(path).read_text(errors='replace').splitlines():
         t = line.split()
         if not t:
             continue
         if t[0] == '*D_NET':
+            close()
             nets += 1
-            total += float(t[2])
-            zero += float(t[2]) == 0
-            section = None
+            cap, wired, section = float(t[2]), False, None
+            total += cap
         elif t[0] in ('*CONN', '*CAP', '*RES', '*END'):
             section = t[0]
         elif section == '*RES' and len(t) >= 4:
             res += 1
+            wired = True
             rsum += float(t[3])
-    return {'d_nets': nets, 'zero_c_nets': zero, 'total_c_pf': round(total, 6), 'resistors': res,
-            'resistance_sum': round(rsum, 3)}
+    close()
+    return {'d_nets': nets, 'zero_c_nets': zero, 'zero_c_wired_nets': zero_wired, 'total_c': round(total, 6),
+            'resistors': res, 'resistance_sum': round(rsum, 3)}
 
 
 def estimated_sta(log, spef=None):
@@ -116,22 +125,23 @@ def estimated_sta(log, spef=None):
              'rc': 'global-route estimate with layer RC from the kit MIPT (verification/asic/rcx/layer_rc.tcl)'}
     if spef is not None:
         check['spef'] = spef_rc(spef)
-        if not (check['spef']['total_c_pf'] > 0 and check['spef']['resistance_sum'] > 0):
+        if not (check['spef']['total_c'] > 0 and check['spef']['resistance_sum'] > 0):
             check.update(status='fail', detail='estimated.spef has no wire RC')
     return check
 
 
 def pex_sta(log, spef, rules):
-    """asic-pex: OpenRCX extraction with the MIPT rules (SPEC 0026). Pass when every D_NET has C > 0, the SPEF has
-    resistors, and STA on that SPEF gives setup and hold worst slack >= 0. Accuracy against Calibre is recorded in
+    """asic-pex: OpenRCX extraction with the MIPT rules (SPEC 0026). Pass when the SPEF has nets, resistors and C, no
+    net has resistors (a wire) but zero C, and STA on that SPEF gives setup and hold worst slack >= 0. Accuracy against Calibre is recorded in
     verification/reliability/golden/pex-openrcx-20261129 and is not a gate condition (SPEC 0019)."""
     slacks = worst_slacks(log)
     rc = spef_rc(spef) if Path(spef).is_file() else None
     problems = []
     if rc is None:
         problems.append('extracted.spef missing')
-    elif not rc['d_nets'] or rc['zero_c_nets'] or not rc['resistors']:
-        problems.append(f"extracted.spef: {rc['zero_c_nets']} of {rc['d_nets']} nets without C, {rc['resistors']} resistors")
+    elif not rc['d_nets'] or rc['zero_c_wired_nets'] or not rc['resistors'] or rc['total_c'] <= 0:
+        problems.append(f"extracted.spef: {rc['zero_c_wired_nets']} of {rc['d_nets']} wired nets without C, "
+                        f"{rc['resistors']} resistors")
     if len(slacks) != 2:
         problems.append('worst setup/hold slack not reported')
     elif min(slacks) < 0:

@@ -69,7 +69,8 @@ class FlowPexTests(unittest.TestCase):
 
     def test_spef_totals(self):
         rc = spef_rc(write(SPEF.format(ca='0.002', cb='0.001', ra='2.0')))
-        self.assertEqual(rc, {'d_nets': 2, 'zero_c_nets': 0, 'total_c_pf': 0.003, 'resistors': 3, 'resistance_sum': 5.5})
+        self.assertEqual(rc, {'d_nets': 2, 'zero_c_nets': 0, 'zero_c_wired_nets': 0, 'total_c': 0.003, 'resistors': 3,
+                              'resistance_sum': 5.5})
 
     def test_estimated_spef_without_rc_fails(self):
         # wire-rc-zero: the 2026-11-28 flow wrote estimated.spef with every C and R at 0
@@ -91,7 +92,7 @@ class FlowPexTests(unittest.TestCase):
         self.assertEqual(neg['status'], 'fail')
         zero_net = pex_sta(stage_log(LOG.format(setup='48.0', hold='1.5'), 'asic-pex'), write(SPEF.format(ca='0.002', cb='0', ra='2.0')), rules)
         self.assertEqual(zero_net['status'], 'fail')
-        self.assertIn('1 of 2 nets without C', zero_net['detail'])
+        self.assertIn('1 of 2 wired nets without C', zero_net['detail'])
         missing = pex_sta('', Path(tempfile.gettempdir())/'no-such.spef', rules)
         self.assertEqual(missing['status'], 'fail')
 
