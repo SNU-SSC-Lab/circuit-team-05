@@ -39,8 +39,8 @@ flowchart TD
 | `asic-extract` / `asic-lvs` | 실제 코어 GDS의 MOS·연결과 최종 netlist + 원본 CDL을 비교. 핀·W/L 오류를 무시하지 않음 |
 | `asic-gate` | 최종 netlist로 경계·오류·프로토콜·리셋·합법 가중치 전체 배열·무작위 회귀 |
 | `asic-estimated-sta` | 10MHz·TT·전파 클록의 setup/hold 탐색. RC는 보정 전 추정값 |
-| `asic-chip-gds` | 원본 pad opening 28개 위치·GPIO 도형 보존, 제안 핀맵으로 조립 |
-| `asic-chip-connectivity` | 183개 탐침점 및 모든 코어 금속 연결 성분 대조. 조립으로 생긴 단선·합선 검사 |
+| `asic-chip-gds` | 제안 핀맵(17개 사용, NC 11개)으로 조립. pad opening 28개 위치(사용 17개는 GPIO pad, NC 11개는 frame `PAD80`)와 공식 셀 도형 보존, 변마다 pad ring이 끊기지 않는지 확인 |
+| `asic-chip-connectivity` | 탐침점(17-pad 핀맵에서 174개: pad·GPIO·레일·코어 핀·코어 ring·NC pad) 및 모든 코어 금속 연결 성분 대조. 조립으로 생긴 단선·합선 검사. NC pad가 어느 net과도 붙지 않았는지도 본다 |
 | `asic-chip-antenna` | 같은 antenna 검사를 GPIO pad를 포함한 SOP28 칩 GDS에 실행 |
 
 `asic-pex`, `asic-drc`, `asic-chip-lvs`, `asic-chip-timing`, `asic-pinmap`은 현재 `unsupported`다. 이 항목이 남으면 전체 상태는 `incomplete`, 기본 명령의 종료 코드는 1이다. 실행 오류나 실제 위반은 `fail`, 앞 단계 때문에 못 돌린 검사는 `not_run`이다.
@@ -105,7 +105,7 @@ Summary에서 상태·시간을 읽고, `asic-실행ID-시도번호` artifact를
 1. **공정 RC 보정**: 키트에 ITF·TLU·Assura/Calibre 자료는 있으나 검증된 OpenRCX 규칙은 아직 없다. 배선 패턴 기준 추출과 오차 비교 후 SPEF·annotation·setup/hold 검사를 연결한다. 다른 공정 계수로 대체하지 않는다.
 2. **전체 DRC**: 배선 규칙 일부 외에 well·active·poly·implant·tap·pad·넓은 금속 등의 규칙과 정상/위반 예제가 필요하다. 0건을 전체 공정 DRC 통과로 읽지 않는다.
 3. **전체 칩 LVS·타이밍**: GPIO의 저항·ESD 소자 추출, 독립 기준 회로, GPIO/보드 타이밍 조건이 필요하다. 금속 연결 검사가 이를 대신하지 않는다.
-4. **핀맵 검토**: 제안 조립본은 13개 신호+15개 전원/접지로 28개 pad를 연결한다. 안내서의 사용 핀 25개 이하 조건과의 적용을 팀장·설계 담당자가 확인해야 한다. 전원·ESD를 임의로 제거해 숫자를 맞추지 않는다.
+4. **핀맵 검토**: 제안 조립본은 3팀 후보 A와 같은 배치로 17개 pad를 쓴다(신호 13개 + PVDD 2개 + PVSS 2개). 나머지 11개는 NC로, GPIO 없이 frame의 공식 `PAD80`만 남기고 어느 net에도 잇지 않는다. 통합 계약(`SNU-SSC-Lab/circuit-integration`의 `contract/interface.toml`)의 25핀 조건(전원 포함)은 17개로 만족한다. 핀 위치는 계약에 없어서 같은 13신호 인터페이스인 3팀 배치를 따랐다(측정 보드 공유). 남은 것은 NC 11개를 본딩하지 않아도 되는지에 대한 운영기관(ETRI) 답과 팀장 승인 최종 핀맵이다. 번호(`Util/ICC2_PIN_SETUP` 반시계)가 패키지 본딩 번호와 같은지도 확인하지 않았다.
 5. **제출 인정 확인**: 서비스에서 인정하는 최종 deck·도구·검사 범위를 확인한다. 오픈소스 실행 성공과 제출 승인을 구분한다.
 
 2026-11-24 추출/비교 경로에서는 34종 셀 중 23종이 일치했고 11종은 미확인이었다. 그 11종을 새 ASIC 합성에서 제외했다. 2026-11-28에 원인(병렬 MOS `m=`, 직렬 입력 순서, split gate를 키트 deck처럼 줄이지 않음)을 고쳐 34종 모두 일치한다([셀별 결과](../../verification/asic/cell-qualification.json), `scripts/asic/lvs_reduce.py`). 합성 제외 목록은 아직 그대로다. 원본 PDK·RTL·기존 PDK 검사의 기본 매핑은 바꾸지 않았다. LVS 핀·W/L 검사는 유지한다.
