@@ -153,7 +153,7 @@ verification/reliability/
 | 행 (`id`) | 단계 | 판정 | 근거 요약 | CI가 PR마다 확인하는 것 |
 | --- | --- | --- | --- | --- |
 | `drc-fixtures` | DRC 규칙 판정 | 일치 | 구현 145개 규칙의 fixture 903개 중 901개 대상 규칙 발동 여부 일치, 2개(0169·0170) Calibre 입력 거부로 제외(금속·via·PAD 228개는 SPEC 0021, SKEW·POLY2 저항 49개는 SPEC 0023, active·poly·implant·contact 142개 + C10 33개는 SPEC 0021 묶음 3) | `reliability-table`: fixture를 다시 만들어 `verified` 규칙의 KLayout 판정이 fixture golden(`drc-fixtures-*`·`ant-fixtures-*`)과 같은지(`reliability.py check`) |
-| `drc-mutations` | DRC 실제 형상 변형본 | 일치 | 1차 609개 × 145개 규칙 = MUT_N1 판정 불일치 0(81개 거부·빈 셀 5개 제외), 2차 키트 셀 602개 × 145개 = MUT_N2 판정 불일치 0(빈 셀 2개 제외), 같은 코어 GDS를 준 기준점 대조로 코어 창까지 798개 × 145개 = MUT_N3 판정 불일치 0 | 경로 필터에 걸린 PR과 main push에서 키트 부분을 다시 만들어 대조(`check-mutations`). 코어 창 196개는 기준점 전용 |
+| `drc-mutations` | DRC 실제 형상 변형본 | 일치 | 1차 609개 × 145개 규칙 = 88,305 판정 불일치 0(81개 거부·빈 셀 5개 제외), 2차 키트 셀 602개 × 145개 = 87,290 판정 불일치 0(빈 셀 2개 제외), 같은 코어 GDS를 준 기준점 대조로 코어 창까지 798개 × 145개 = 115,710 판정 불일치 0 | 경로 필터에 걸린 PR과 main push에서 키트 부분을 다시 만들어 대조(`check-mutations`). 코어 창 196개는 기준점 전용 |
 | `drc-unported` | DRC 미구현 규칙 | 근거 없음 | 64개 규칙 + ACUTE·NONSIMPLE fixture 336개의 Calibre golden 확보, 규칙 판정 없음(처음 755개 중 228개는 SPEC 0021, 49개는 SPEC 0023, 142개는 SPEC 0021 묶음 3에서 옮김). ACUTE·NONSIMPLE 7개는 입력 검사 시험(`GlobalFlagTests`)이 Calibre와 대조 | 판정 대조 없음. 정의와 golden이 1:1인지(`check-pending`) |
 | `drc-chip-v2` | DRC 실제 칩 (v2, 상용 흐름) | 일치 | seal ring 없음 0 ↔ 0, 있음 0 ↔ 1(`1.PWL.bad1`, KLayout 미구현) | 없음. v2 GDS는 저장소 밖(11-27 결정), 기준점에서만 |
 | `drc-chip-openflow` | DRC 실제 칩 (오픈소스 흐름) | 일치 | 17-pad 핀맵의 코어·SOP28 칩 KLayout 0 ↔ Calibre 0(28-pad 판도 같음, 이력) | `asic-gate`가 PR마다 새 GDS의 구현 규칙 DRC 0건 확인. Calibre 대조는 기준점에서만 |

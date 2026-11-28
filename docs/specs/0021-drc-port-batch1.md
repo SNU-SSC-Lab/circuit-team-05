@@ -157,7 +157,7 @@ flowchart TD
 
 ### What
 
-계획한 23개 중 21개를 옮겼다. 이미 받아 둔 Calibre 판정(fixture 142개, 2026-11-28 C1a 묶음)과 변형본 두 golden에서 모두 Calibre와 같아 21개 모두 `verified`다.
+계획한 23개 중 21개를 옮겼다. 이미 받아 둔 Calibre 판정(C1a fixture 142개)과 추가로 받은 판정(C10 fixture 33개), 변형본 두 golden에서 모두 Calibre와 같아 21개 모두 `verified`다.
 
 | 규칙 | deck 줄 | 내용 | 구현 |
 | --- | --- | --- | --- |
@@ -168,79 +168,83 @@ flowchart TD
 | `3.PL1.W2` | 635 | 게이트 길이 100 초과 금지 | 새 kind `gate_length_over` |
 | `3.PL1.S1` | 647 | field POLY1끼리 간격 0.6(간격 영역이 ACT와 닿지 않을 때) | 새 kind `space_region_not_interacting`(꼭짓점 맞닿음 포함) |
 | `3.PL1.S2` | 653 | 게이트끼리 간격 0.6 | 기존 `space` on `NGATE`·`PGATE` |
-| `3.PL1.S3`·`3.PL1.S4` | 659·664 | POLY1–ACT, 트랜지스터 POLY1–그 ACT 간격 0.5 | `separation_unshielded`(묶음 1의 kind) |
+| `3.PL1.S3`·`3.PL1.S4` | 659·664 | POLY1–ACT, 트랜지스터 POLY1–그 ACT 간격 0.5 | 새 kind `separation_outside` |
 | `3.PL1.O` | 671 | POLY1 끝 연장 0.5 | 새 kind `endcap` |
 | `5.NSD.E`·`6.PSD.E` | 751·784 | implant의 ACT 연장 0.5 | 새 kind `edge_band_overlap` |
-| `5.NSD.bad1`·`6.PSD.bad1` | 763·796 | implant 안에 ACT(또는 cap·저항 POLY2) 필요 | 기존 `not_interacting` |
-| `7.CONT.S3` | 825 | contact와 게이트 간격 0.75(NGATE·PGATE 따로) | 새 kind `separation_unshielded_each` |
-| `7.CONT.S4`·`S6`·`S7`·`S8` | 832~852 | contact와 field POLY1·POLY2·저항 POLY2·POLY1 간격 | `separation_unshielded` |
+| `5.NSD.bad1`·`6.PSD.bad1` | 763·796 | implant 안에 ACT(또는 cap·저항 POLY2) 필요 | 새 kind `not_interacting_strict` |
+| `7.CONT.S3` | 825 | contact와 게이트 간격 0.75(NGATE·PGATE 따로) | `separation_outside` |
+| `7.CONT.S4`·`S6`·`S7`·`S8` | 832~852 | contact와 field POLY1·POLY2·저항 POLY2·POLY1 간격 | `separation_outside` |
 | `7.CONT.E4` | 874 | contact의 POLY2(저항 제외) 둘러싸기 0.5 | 기존 `enclosure`(OVERLAP 포함) |
 
 | 결과 | 수 |
 | --- | --- |
-| verified DRC 규칙 | 113 → 134 (ANT 12개 포함 146) |
-| 미이식 DRC 규칙 | 96 → 75 |
-| fixture (`drc_cases.py`) | 781 → 923 |
-| pending 정의 (`drc_cases_pending*.py`) | 527 → 385 (+ moved 472) |
+| verified DRC 규칙 | 124 → 145 (ANT 12개 포함 157, 묶음 4가 먼저 머지됨) |
+| 미이식 DRC 규칙 | 85 → 64 |
+| fixture (`drc_cases.py`) | 830 → 1,005 (C1a에서 옮긴 142 + C10 33) |
+| pending 정의 (`drc_cases_pending*.py`) | 478 → 336 (+ moved 379 → 521) |
 
-**옮기지 않은 2개.** `2.ACT.E4`(NMOS의 PWELL 둘러싸기 1.4)와 `2.ACT.E5`(P tap의 PWELL 둘러싸기 0.5)는 묶음 2로 넘겼다. 둘 다 기판을 포함한 PWELL(`PSUB = BULK NOT …`, `BULK = SIZE EXTENT BY 0.01`)의 바깥 경계까지 거리를 잰다. 그 경계가 셀 경계인지 도형 경계인지(`EXTENT`)를 Calibre로 정해야 하는 묶음 2 규칙(`1.PWL.bad1`·`2.ACT.T2`)과 같은 입력이다. fixture 10개는 pending에 그대로 있다. `2.ACT.bad3`(PMOS ∧ PWELL)도 같은 PWELL을 쓰지만 겹침만 보므로 `EXTENT`가 어디든 결과가 같다(모든 도형은 EXTENT 안에 있다). 그래서 옮겼다. 넷 연결이 필요한 규칙은 이 묶음에 없다.
+**옮기지 않은 2개.** `2.ACT.E4`(NMOS의 PWELL 둘러싸기 1.4)와 `2.ACT.E5`(P tap의 PWELL 둘러싸기 0.5)는 묶음 2로 넘겼다. 둘 다 기판을 포함한 PWELL(`PSUB = BULK NOT …`, `BULK = SIZE EXTENT BY 0.01`)의 바깥 경계까지 거리를 잰다. 그 경계가 셀 경계인지 도형 경계인지(`EXTENT`)를 Calibre로 정해야 하는 묶음 2 규칙(`1.PWL.bad1`·`2.ACT.T2`)과 같은 입력이다. fixture 10개는 pending에 그대로 있다(C10의 EXTENT fixture `0031`~`0036`도 묶음 2 몫이다). `2.ACT.bad3`(PMOS ∧ PWELL)도 같은 PWELL을 쓰지만 겹침만 보므로 `EXTENT`가 어디든 결과가 같다(모든 도형은 EXTENT 안에 있다). 그래서 옮겼다. 넷 연결이 필요한 규칙은 이 묶음에 없다.
 
 ### How
 
-deck 식을 유도층(`drc_geometry.py`)과 규칙 표(`drc_ports.py`)로 옮겼다. 기존 verified 규칙의 kind와 유도층은 바꾸지 않았고, 새 유도층(`GATE`·`NGATE`·`PGATE`·`PNACT`·`POLY1_FIELD`·`POLY1_TR`·`TR_POLY1`·`ACT_ON_CONT`·`PPRES`·`POLY2_RES`·`CONT_ON_PL2_ONLY`·`CONT_NOT_PL1_PL2`·`POLY2_NOT_RES`·`NSD_HOLDER`·`PSD_HOLDER` 등)만 더했다.
+deck 식을 유도층(`drc_geometry.py`)과 규칙 표(`drc_ports.py`)로 옮겼다. 기존 verified 규칙의 kind와 유도층은 바꾸지 않았고, 새 유도층(`GATE`·`NGATE`·`PGATE`·`PNACT`·`POLY1_FIELD`·`POLY1_TR`·`TR_POLY1`·`ACT_ON_CONT`·`PPRES`·`POLY2_RES`·`CONT_ON_PL2_ONLY`·`CONT_NOT_PL1_PL2`·`POLY2_NOT_RES`·`NSD_HOLDER`·`PSD_HOLDER` 등)과 새 kind만 더했다.
 
 - **edge 연산은 KLayout `Edges`로 옮겼다.**
-  - `COINCIDENT EDGE`: `Edges & Edges`. KLayout의 edge AND는 방향과 관계없이 같은 선 위의 겹친 부분을 남긴다. deck의 `COIN EDGE`(안·밖 구분 없음)와 같다.
+  - `COINCIDENT EDGE`: `Edges & Edges`. KLayout의 edge AND는 방향과 관계없이 같은 선 위의 겹친 부분을 남긴다. deck의 `COIN EDGE`(안·밖 구분 없음)와 같다(C10 `0056`: 바깥에서 ACT 변에 맞닿은 poly 팔, Calibre 위반).
   - `INSIDE EDGE`: `Edges.inside_part(Region)`. 경계 위 변은 들지 않는다.
-  - `EXPAND EDGE … INSIDE BY v`: `Edges.extended_in(v)`. 병합한 implant의 변마다 안쪽 사각형을 만든다. 오목 꼭짓점에 모서리 정사각형이 생기지 않는다(`implant − implant.sized(−v)`와 다른 점).
-  - `LENGTH > v`: `Edges.with_length(v + 1 dbu, 없음)`.
-  - `ENC 엣지층 ACT`: `Edges.inside_check`. ACT 변 위에 놓인 게이트 변(poly 끝이 ACT 변과 같은 자리)은 재지 않는다. fixture `0134`에서 Calibre가 `2.ACT.E1`을 내지 않은 것과 맞춘 해석이다.
-- **두 층 간격은 차폐 없이 잰다.** 묶음 1과 같은 판단으로 새 두 층 `EXT` 7개 모두 차폐 없이 잰다(구현자 판단). 이 묶음의 fixture·변형본으로는 차폐 유무가 판정을 가르는 경우가 없었다. `7.CONT.S3`은 deck대로 `NGATE`와 `PGATE`를 따로 잰다(`separation_unshielded_each`). 둘을 합치면 맞닿은 N/P 게이트의 안쪽 변이 사라져, PGATE 위 contact가 NGATE 변에서 0.3 떨어진 경우를 놓친다(2026-11-28 리뷰 M-1).
-- **SINGULAR 영역.** `3.PL1.S1`은 `EXT POLY1 < 0.6 ABUT < 90 SINGULAR REGION`의 영역을 ACT와 닿는지 본다. 두 POLY1이 꼭짓점 하나로 닿으면 변 쌍의 넓이가 0이고, `EdgePairs.polygons()`는 넓이 0 다각형을 버린다. 그래서 넓이 0 쌍은 따로 남겨, 그 변이 ACT에 닿지 않으면 위반으로 센다. 같은 `EXT … SINGULAR`의 C1b `corner-touch-singular` fixture에서 Calibre가 위반을 냈다(2026-11-28 리뷰 I-1). 다른 간격 규칙은 변 쌍을 그대로 세므로 꼭짓점 맞닿음을 이미 잡는다(`3.PL1.S3` 꼭짓점 맞닿음 2건, KLayout으로 확인).
-- **`3.PL1.W2`는 deck 식을 그대로 계산한다.** `POLY1 INSIDE EDGE ACT`의 마주 보는 변 쌍(≤ 100)마다 두 변이 서로 투영되는 부분을 영역으로 만들어 게이트에서 뺀다. 키트 GPIO 0.1~0.2초, SOP28 칩 확장 검사 전체 27~34초다. 처음 구현은 게이트마다 자기 변 쌍으로 먼저 덮는 순서 바꾸기를 했는데, 서로 평행하지 않은 45° 변에서 deck 영역보다 넓게 덮어 위반 영역(60.76 µm²)을 지웠다(2026-11-28 리뷰 I-2). 그래서 뺐다. 그때 근거로 든 "70초·3분"은 유클리드 쌍으로 계산했을 때의 시간이다(같은 계산을 유클리드로 하면 GPIO 약 180초이고, 변형본 `0525-POB4-v3`에서 Calibre와 다르다).
-- **회전·반사.** fixture마다 회전+반사된 자식 셀 판이 하나 있다. 그와 별도로 142개 fixture를 8가지 회전·반사 모두로 놓아 판정이 같은지 시험한다(`tests/asic/test_drc_geometry.py`의 `OrientationTests`, 1,136회 모두 같음). Calibre 대조가 아니라 KLayout edge 연산의 방향 일관성 시험이다.
-- fixture 142개를 `drc_cases_pending_c1a.py`에서 `drc_cases.py` 끝(`0830`~`0971`, 묶음 4가 먼저 머지되어 번호가 밀림)으로 옮겼다. 그 파일의 도우미와 21개 규칙 절만 순서대로 옮겼고, 도우미 이름(`R`·`snap`·`mos` 등)이 위의 것을 덮지 않도록 함수 하나(`c1a_front_end`) 안에 두었다. `math.floor(v*100+1e-6)/100`은 같은 실수가 나오는 `(v*100+1e-6)//1/100`으로, lambda는 함수 이름으로 바꿨다. 142개의 `case_sha256`은 Calibre가 읽은 정의와 순서까지 같다. Calibre 판정이 가설과 다른 fixture는 없었다(고친 정의 0).
+  - `EXPAND EDGE … INSIDE BY v`: `Edges.extended_in(v)`. 병합한 implant의 변마다 안쪽 사각형을 만든다. 오목 꼭짓점에 모서리 정사각형이 생기지 않는다. Calibre도 채우지 않는다(C10 `0053`~`0055`, 0건). deck에 `CORNER FILL`이 없어 생기는 deck 자체의 빈틈이다.
+  - `LENGTH > v`: `Edges.with_length(v + 1 dbu, 없음)`. 45° 변은 유클리드 길이(C10 `0061`·`0062`, 99.999·100.0132, Calibre와 같음).
+  - `ENC 엣지층 ACT`: `Edges.inside_check`. ACT 변 위에 놓인 게이트 변(poly 끝이 ACT 변과 같은 자리)은 재지 않는다(C1a `0134`). 거리 0인 쌍(ACT 변과 만나거나 같은 직선 위에서 끝점이 닿는 변)도 재지 않는다. ABUT이 없는 ENC는 맞닿은 변을 재지 않는다(C10 `0089`, `0094`, 둘 다 0건).
+- **INTERACT는 꼭짓점 맞닿음을 빼고 본다.** Calibre `INTERACT`는 넓이나 길이 있는 변을 공유할 때만 닿은 것으로 본다. 꼭짓점 하나만 닿은 경우는 떨어진 것이다(C10 `0065`~`0067`, `0096`, `0098`, 모두 Calibre 위반). 변이 맞닿은 경우는 닿은 것이다(C1a `0207`). KLayout `interacting`은 꼭짓점도 닿은 것으로 보므로, 이 묶음의 INTERACT 선택(`POLY1_TR`·`TR_POLY1`·`ACT_ON_CONT`·`POLY2_RES`·`PL2_ONLY`·`CONT_ON_PL2_ONLY`·`CONT_NOT_PL1_PL2`)과 `5.NSD.bad1`·`6.PSD.bad1`·`3.PL1.S1`의 `NOT INTERACT`는 `interacting_strict`(겹침 또는 길이 ≥ 1 dbu의 공유 변)를 쓴다. 기존 verified 규칙의 유도층(`NMOS`·`PMOS`·`POLY1_ON_ACT`·`NTAP`·`PTAP` 등)은 바꾸지 않았다(아래 한계).
+- **두 층 간격(`separation_outside`).** 묶음 1과 같은 판단으로 차폐 없이 잰다(구현자 판단). 다만 다른 층 안에 통째로 들어간 변은 재지 않는다. `INSIDE ALSO`가 없는 Calibre EXT는 그 변을 재지 않는다(C10 `0063`: ACT A 안에서 끝난 poly 끝과 0.3 떨어진 ACT B, `0064`: contact 안에서 끝난 field poly, 둘 다 0건). `7.CONT.S3`은 deck대로 `NGATE`와 `PGATE`를 따로 잰다. 둘을 합치면 맞닿은 N/P 게이트의 안쪽 변이 사라진다(C10 `0088`, Calibre 1건, 리뷰 M-1).
+- **SINGULAR 영역.** `3.PL1.S1`은 `EXT POLY1 < 0.6 ABUT < 90 SINGULAR REGION`의 영역을 ACT와 닿는지 본다. 두 POLY1이 꼭짓점 하나로 닿으면 변 쌍의 넓이가 0이고, `EdgePairs.polygons()`는 넓이 0 다각형을 버린다. 그래서 넓이 0 쌍은 따로 남겨, ACT와 겹치거나 변을 공유하지 않으면 위반으로 센다(C10 `0087`, Calibre 2건, 리뷰 I-1). 다른 간격 규칙은 변 쌍을 그대로 세므로 꼭짓점 맞닿음을 이미 잡는다(`3.PL1.S3` 꼭짓점 맞닿음 2건, KLayout으로 확인).
+- **`3.PL1.W2`(`INT A <= 100 REGION`).** 하나의 단순한 해석으로는 모든 Calibre 판정과 맞지 않아, 두 종류 영역의 합을 B로 한다(구현자 판단). A는 `POLY1 INSIDE EDGE ACT`다.
+  - A 변 쌍 전부의 투영 영역(두 변이 서로 투영되는 부분). 한쪽 변만 닿는 게이트 끝은 남는다(변형본 `0525-POB4-v3`, Calibre 4건). 다른 finger의 변과 이룬 쌍이 홈 파인 게이트의 띠를 덮는다(변형본 `0008-AND2X2-v2`, Calibre 0건).
+  - POLY1 ∧ ACT 다각형 하나 안의 변 쌍(유클리드, 차폐)을 A 위 부분으로 잘라 만든 사각형. ㄱ자 게이트의 꺾인 모서리와 45° 게이트의 끝을 덮는다(C10 `0058`·`0092`·`0095` 0건, `0059`·`0060` 길이 99.999 없음·100.0132 위반).
+  - 둘 중 하나만 쓰면 위 변형본이나 C10 중 하나와 달랐다. 처음 구현(순서 바꾸기 최적화)은 리뷰 I-2에서, 투영만 쓴 계산은 C10에서, 다각형 안 사각형만 쓴 계산은 변형본 `0008-AND2X2-v2`에서 Calibre와 달라 버렸다. 키트 변형본 1,211개 전체의 `3.PL1.W2` 판정은 합 모형에서 Calibre와 모두 같다. 키트 GPIO 0.1~0.2초, SOP28 칩 확장 검사 전체 30~45초다.
+- **회전·반사.** fixture마다 회전+반사된 자식 셀 판이 하나 있다. 그와 별도로 C1a·C10 fixture 175개를 8가지 회전·반사 모두로 놓아 판정이 같은지 시험한다(`OrientationTests`, C1a 142개와 C10 33개 × 8 = 1,400회 모두 같음). Calibre 대조가 아니라 KLayout edge 연산의 방향 일관성 시험이다.
+- fixture 142개를 `drc_cases_pending_c1a.py`에서 `drc_cases.py`(`0830`~`0971`, 묶음 4가 먼저 머지되어 번호가 밀림)로 옮겼다. 그 파일의 도우미와 21개 규칙 절만 순서대로 옮겼고, 도우미 이름(`R`·`snap`·`mos` 등)이 위의 것을 덮지 않도록 함수 하나(`c1a_front_end`) 안에 두었다. `math.floor(v*100+1e-6)/100`은 같은 실수가 나오는 `(v*100+1e-6)//1/100`으로, lambda는 함수 이름으로 바꿨다. 142개의 `case_sha256`은 Calibre가 읽은 정의와 순서까지 같다. 고친 정의는 0이다.
 - golden은 고치지 않았다. pending golden에서 21개 규칙의 항목 142개를 순서·내용 그대로 `golden/drc-fixtures-20261128d/golden.json`으로 옮겼다. 21개 규칙은 `MOVED_RULES`(기존 집합 뒤에 따로 더함)와 `drc-rules.json`에서 verified다.
-- 판정할 수 없는 입력은 묶음 1의 처리(dbu·datatype·빈 입력)를 그대로 따른다. 이 묶음은 넷 연결을 쓰지 않으므로 맞닿음 연결은 해당 없다.
+- C10 fixture 33개는 pending을 거치지 않고 `drc_cases.py`(`0972`~`1004`)에 정의를 그대로 적었다. Calibre 판정은 `golden/drc-fixtures-20261128f/`에 있다. 가설과 Calibre가 다른 7개는 `fail`을 Calibre 판정으로 고치고, Calibre가 읽은 정의의 해시를 `run_case_sha256`으로 남겼다.
+- 판정할 수 없는 입력은 묶음 1의 처리(dbu·datatype·빈 입력)와 묶음 4의 전역 입력 플래그(SPEC 0023)를 그대로 따른다. C10 `0092`~`0094`(45° poly)는 ACUTE라 Calibre가 경고하고 판정했다. fixture 시험은 묶음 4처럼 `flags='report'`로 규칙을 판정하고, 칩 검사(`drc.py`·`drc_audit.py`)는 입력 오류로 멈춘다. 이 묶음은 넷 연결을 쓰지 않으므로 맞닿음 연결은 해당 없다.
 
 ### Calibre로 확인하지 않은 형상 (묶음 3)
 
-아래 해석은 C1a fixture 142개(직사각형 트랜지스터·tap·poly 막대·저항·PIP cap, 회전+반사 자식 셀 하나)와 변형본 두 golden에서 Calibre와 같다는 뜻이다. 다음 형상은 fixture가 없어 Calibre와 다를 수 있다. 다음 서버 묶음에서 정답을 받는다. 키트 셀과 맨해튼 흐름에는 드문 형상이다.
+위 해석은 C1a fixture 142개, C10 fixture 33개, 변형본 두 golden에서 Calibre와 같다는 뜻이다. 다음은 아직 fixture가 없다.
 
 | 형상 | KLayout 지금 판정 | Calibre와 다를 수 있는 점 |
 | --- | --- | --- |
-| implant의 오목 모서리 안쪽(ㄴ자 NSD의 안쪽 꼭짓점 가까이, 두 변에서 0.5 안·대각선으로 0.5 밖)에 놓인 ACT (`5.NSD.E`·`6.PSD.E`) | 변마다 띠만 만들어 모서리 정사각형이 없다. 띠에 닿지 않으면 위반 없음 | Calibre `EXPAND EDGE`가 오목 모서리를 채우면 위반(놓침 쪽). deck에 `CORNER FILL`이 없으므로 Calibre도 채우지 않는다면 이식의 놓침이 아니라 deck 자체의 빈틈이다 |
-| ACT 모서리에서 꺾인 게이트, 일부만 ACT 변 위에 놓인 게이트 변 (`2.ACT.E1`, 계획 B3-1) | ACT 변 위 부분만 빼고 나머지를 잰다. ㄴ자 ACT에서 남은 변이 같은 직선 위 ACT 변과 끝점에서 닿으면 거리 0으로 재 위반(리뷰 M-2 X4b) | 부분 겹침 변을 Calibre가 통째로 빼는지, 같은 직선 위 두 변을 마주 본다고 보는지. 지나치게 잡는 쪽(빠진 부분은 `3.PL1.O`가 늘 냄) |
-| ACT 모서리 대각선 방향으로 나간 poly 끝 (`3.PL1.O`, 계획 B3-2) | field 조각의 폭(유클리드)으로 잰다 | end cap 측정 범위 |
-| ACT 바깥에서 ACT 변에 맞닿은 트랜지스터 poly 조각 (`3.PL1.O`) | 방향과 관계없이 겹친 변으로 잡아 위반 | `COIN EDGE`가 바깥 맞닿음도 내는지. 지나치게 잡는 쪽 |
-| ㄱ자·45° 게이트, 비스듬한 source·drain 변 (`3.PL1.W2`·`2.ACT.W2`) | 투영되는 변 쌍 영역만 덮는다. 꺾인 모서리 정사각형과 45° 끝 삼각형은 덮이지 않아, 길이 0.6 µm 45° 게이트에서 2건·팔 0.6 µm ㄱ자 게이트에서 1건 위반. 45° 변 길이는 유클리드 | 거짓 위반 쪽(리뷰 M-3: 유클리드 해석 결과는 투영 해석 결과에 들어 있어 놓침은 없음). 꺾인 게이트를 Calibre `INT … REGION`이 덮는지, 45° 변의 `LENGTH` |
-| 다른 층 안에 들어간 변과 그 층의 다른 도형 사이 간격(예: ACT A 안의 poly 끝 변과 이웃 ACT B) (`3.PL1.S3` 등 두 층 간격) | 잰다 | Calibre 두 층 EXT는 기본으로 다른 층 안의 변을 재지 않을 수 있다(묶음 1 리뷰 D와 같은 종류). 지나치게 잡는 쪽 |
-| 꼭짓점 하나로만 닿은 도형의 INTERACT: `3.PL1.S1`의 간격 영역과 ACT, `5.NSD.bad1`·`6.PSD.bad1`의 implant와 ACT, `7.CONT.S8`의 `PL2_ONLY`(POLY2와 POLY1), `7.CONT.E4`의 `CONT_NOT_PL1_PL2`(contact와 POLY1∧POLY2) | KLayout `interacting`은 꼭짓점 닿음도 닿은 것으로 본다. 그래서 이 도형들이 선택에서 빠지거나(`PL2_ONLY`·`CONT_NOT_PL1_PL2`) 위반이 되지 않는다(`*.bad1`) | Calibre INTERACT가 꼭짓점 닿음을 닿지 않은 것으로 보면 KLayout이 놓친다. 변이 맞닿은 경우는 `0207`에서 같음을 확인 |
-| 꼭짓점으로만 닿은 두 POLY1 (`3.PL1.S1` SINGULAR) | 넓이 0 변 쌍을 남겨 위반(리뷰 I-1 뒤) | Calibre가 꼭짓점에 만드는 REGION이 `NOT INTERACT ACT`를 지나는지. 같은 꼭짓점을 `3.PL1.W1`·`W3`도 낸다 |
+| 기존 유도층의 꼭짓점 INTERACT: `NMOS`·`PMOS`(`2.ACT.bad2`·`bad3`), `POLY1_ON_ACT`(`3.PL1.O`), `PN_TR` | KLayout `interacting`(꼭짓점도 닿음)을 그대로 쓴다. 기존 verified 규칙의 판정을 바꾸지 않으려고 고치지 않았다 | Calibre는 꼭짓점만 닿으면 떨어진 것으로 본다(C10). POLY1이 ACT에 꼭짓점만 닿는 형상에서 KLayout이 트랜지스터로 보고 더 잡을 수 있다 |
+| 45° 변과 수직 변이 마주 보고 수직 변 일부가 ACT 변 위인 게이트(리뷰 I-2 반례) | 두 영역 어느 것도 덮지 않는 모서리 (20.41,26.51)-(31.07,32.21)이 남아 위반 | 꺾인 변 쌍의 영역 모양. 회귀 시험 값은 KLayout 모형의 값이다 |
+| 두 영역의 합 모형 자체 (`3.PL1.W2`) | 투영 영역 ∪ 다각형 안 사각형 | Calibre `INT … REGION`의 실제 영역은 모른다. 지금 근거(C1a fixture 7개·C10 5개·변형본 1,211개)와 모두 맞는 가장 단순한 모형일 뿐이다. 홈 파인 45° 게이트처럼 두 영역이 갈리는 형상이 더 나오면 다시 정해야 한다 |
+| 일부만 ACT 변 위에 놓인 게이트 변, ACT 모서리에서 꺾인 게이트 (`2.ACT.E1`, 계획 B3-1) | ACT 변 위 부분과 거리 0인 쌍을 빼고 잰다 | C10 `0050`·`0051`·`0089`~`0091`에서는 같다. 꺾인 게이트는 아직 없다 |
+| 다른 층 안에 일부만 들어간 변 (두 층 간격) | 통째로 들어간 변만 뺀다. 일부만 들어간 변은 쌍으로 잡힌 부분이 다른 층 안이어도 잰다 | Calibre가 변을 잘라 바깥 부분만 재는지 |
+| 두 층의 꼭짓점 맞닿음 (`3.PL1.S3` 등 SINGULAR) | 위반(변 쌍을 셈) | Calibre도 내는지(한 층 SINGULAR는 C10 `0087`에서 같음) |
 
 ### 합격 조건과 검증 (묶음 3)
 
-1. fixture 142개 모두 KLayout 판정 = Calibre 판정. 제외 0.
-2. 변형본 두 golden(`check-mutations --kit`)에서 verified DRC 규칙 134개 모두 불일치 0.
-3. 칩 GDS 네 개에서 KLayout 134개 규칙 0건(Calibre는 0·0·0·1, 1건은 미이식 `1.PWL.bad1`).
-4. `check-pending` 통과(385 정의 + 472 moved = 857, 정의 중 2개는 Calibre 거부 제외).
+1. fixture 175개(C1a 142 + C10 33) 모두 KLayout 판정 = Calibre 판정. 제외 0.
+2. 변형본 두 golden(`check-mutations --kit`)에서 verified DRC 규칙 145개 모두 불일치 0.
+3. 칩 GDS(v2 두 판, 28-pad 코어·칩, 17-pad 코어·칩)에서 KLayout 145개 규칙 0건(Calibre는 v2 seal ring 판만 미이식 `1.PWL.bad1` 1건).
+4. `check-pending` 통과(336 정의 + 521 moved = 857, 정의 중 2개는 Calibre 거부 제외).
 5. 기준점 PR이라 `baseline-guard`가 실패한다(도재겸 우회 머지).
 
-### 2026-11-28 실행 결과 (묶음 3, 로컬, KLayout 0.28.16)
+### 실행 결과 (묶음 3, 2026-11-28~29, 로컬, KLayout 0.28.16)
 
 | 명령 | 결과 |
 | --- | --- |
-| 프로토타입: pending fixture 전부에 134개 규칙 실행 | 옮긴 142개는 대상 규칙이 Calibre와 모두 같음. 남은 385개와 이미 옮긴 677개에서도 21개 규칙의 발동이 Calibre `other_rules`와 모두 같음(Calibre 거부 2개 제외) |
-| 첫 대조에서 고친 것 (1) | `2.ACT.W2`: `with_length(최소, None)`이 KLayout 0.28에서 "길이 정확히 같음"으로 읽혀 위반 fixture 4개가 0건. 세 번째 인자를 넣어 범위로 고침 |
-| 첫 대조에서 고친 것 (2) | `2.ACT.E1`: poly 끝이 ACT 변과 같은 fixture `0134`에서 KLayout만 위반. ACT 변 위의 게이트 변을 재지 않게 고침 |
-| 첫 대조에서 고친 것 (3) | `3.PL1.W2`: 1차 변형본 `0525-POB4-v3`(ACT 0.2 키움)에서 Calibre만 4건. 변 쌍 영역을 투영되는 부분으로만 만들게 고침(KLayout도 4건) |
-| 8가지 회전·반사 (`OrientationTests`) | 142 × 8 = 1,136회 모두 fixture의 Calibre 판정과 같음 |
-| `check-mutations --kit` (새 clone) | 1차 609 GDS × 134 = 81,606 판정(둘 다 899 · 둘 다 없음 80,707 · 한쪽만 0), 2차 키트 셀 602 × 134 = 80,668 판정(948 · 79,720 · 0) |
-| `check-mutations --core-gds`(2차, 코어 sha256 `fa6ab910…`) | 798 GDS × 134 = 106,932 판정(둘 다 3,101 · 둘 다 없음 103,831 · 한쪽만 0) |
+| 첫 대조에서 고친 것 | `2.ACT.W2` `with_length` 세 번째 인자(위반 fixture 4개가 0건이던 것), `2.ACT.E1` ACT 변 위 게이트 변 제외(C1a `0134`), `3.PL1.W2` 변형본 `0525-POB4-v3`(Calibre만 4건) |
+| 리뷰 뒤 고친 것 | `3.PL1.S1` 꼭짓점 맞닿음 유지(I-1), `3.PL1.W2` 최적화 제거(I-2), `7.CONT.S3` NGATE·PGATE 따로(M-1). 회귀 시험 `Batch3ReviewTests` |
+| C10 대조(묶음 3 대상 33개) | 처음 21개 일치 → 고친 뒤 33개 모두 일치. 고친 것은 꼭짓점 INTERACT(`0065`~`0067`·`0096`·`0098`), 다른 층 안의 변(`0063`·`0064`), ENC 거리 0 쌍(`0051`·`0089`·`0094`), SINGULAR(`0087`), 따로 재기(`0088`), 꺾인·45° 게이트(`0058`·`0092`·`0095`). 대상 밖 발동도 C10 DRC fixture 104개에서 Calibre와 같음 |
+| 기존 fixture 영향 | C10 대조로 바꾼 의미가 기존 fixture를 바꾸지 않음: 이미 옮긴 fixture 901개에서 21개 규칙의 발동이 Calibre `other_rules`와 모두 같음(golden 없음 103개는 ANT 등) |
+| 8가지 회전·반사 (`OrientationTests`) | 175 × 8 = 1,400회 모두 fixture의 Calibre 판정과 같음 |
+| `reliability.py check` (새 clone `2405749`) | verified 157개(DRC 145 + ANT 12) 모두 match, fixture 1,003 일치 · 2 제외 |
+| `check-pending` | 857 = 336 정의 + 521 moved, 정의 중 2개 제외, 통과 |
+| `check-mutations --kit --core-gds --jobs 3` (새 clone `2405749`, 한 번) | 1차 609 × 145 = 88,305 판정(둘 다 909 · 둘 다 없음 87,396 · 한쪽만 0), 2차 키트 셀 602 × 145 = 87,290(952 · 86,338 · 0), 코어 창 포함 798 × 145 = 115,710(3,105 · 112,605 · 0). 779초 |
 | 변형본에서 21개 규칙의 발동 | 1차 267회·2차 938회, 모두 Calibre와 같음. `2.ACT.W2`·`7.CONT.S6`·`S7`·`S8`은 두 golden 어디서도 Calibre가 내지 않아 위반 쪽 근거는 fixture뿐 |
-| 칩 GDS 4개 | 코어 `fa6ab910…`·SOP28 `967bcad6…`·v2 `521a5010…`·v2 seal ring `be472028…` 모두 134개 규칙 0건(Calibre 0·0·0·1, 1건은 미이식 `1.PWL.bad1`) |
-| 실행 시간(같은 기계, 다른 작업과 CPU 공유) | 확장 검사 코어 5초, SOP28 칩 27~34초(묶음 1 뒤 26~31초). `drc_audit` 시간 제한 180초 안 |
-| 리뷰 뒤 고친 것 (2026-11-28) | `3.PL1.S1` 꼭짓점 맞닿음 위반 남김(I-1), `3.PL1.W2` 직접 계산(I-2), `7.CONT.S3` NGATE·PGATE 따로(M-1). 회귀 시험 `Batch3ReviewTests` 3개. fixture 923개의 KLayout 오류 수는 고치기 전과 모두 같음, 칩 4개 0건 |
+| 칩 GDS | v2 `521a5010…`·v2 seal ring `be472028…`·28-pad 코어 `fa6ab910…`·SOP28 `967bcad6…`, gate가 만든 17-pad 코어·SOP28 칩 `181d5a48…` 모두 145개 규칙 0건 |
+| `run_asic.py --target chip --gate` (새 clone `2405749`) | 종료 0, 167초. unsupported는 허용 5개뿐. antenna 코어·칩 0 |
+| 실행 시간(같은 기계, CPU 공유) | 확장 검사 코어 5초, SOP28 칩 22~26초 |
 
 흐름 변경: 없음
 
@@ -248,4 +252,4 @@ deck 식을 유도층(`drc_geometry.py`)과 규칙 표(`drc_ports.py`)로 옮겼
 
 RFC 0001의 연산·통신·오류·리셋 규칙과 정답 모델은 바꾸지 않는다. RTL을 바꾸지 않고 검사만 더한다.
 
-RFC 0002 DOC01~DOC04에 따라 이 문서는 구현 계획과 결과 기록이며 제작 규약을 정하지 않는다. 113개 규칙 verified는 키트 DRC deck 범위에서 KLayout 판정이 Calibre와 같다는 근거일 뿐 제출 승인이 아니다. 96개 규칙과 전역 플래그는 아직 KLayout에 없다. 묶음 3 뒤에는 134개 규칙이 verified이고 75개 규칙과 전역 플래그가 남는다. 묶음 3의 verified도 C1a fixture 형상과 변형본 범위의 근거이며, 위 "Calibre로 확인하지 않은 형상 (묶음 3)"은 그 밖이다. 사실(Calibre 결과)과 구현 판단(deck 해석)을 나눠 적었다. PR01·AUTO01에 따라 기능 브랜치에서 PR로 검토받고, 기준 파일 변경은 SPEC 0019대로 도재겸이 근거를 확인한 뒤 우회 머지한다. 에이전트는 머지하지 않는다.
+RFC 0002 DOC01~DOC04에 따라 이 문서는 구현 계획과 결과 기록이며 제작 규약을 정하지 않는다. 113개 규칙 verified는 키트 DRC deck 범위에서 KLayout 판정이 Calibre와 같다는 근거일 뿐 제출 승인이 아니다. 96개 규칙과 전역 플래그는 아직 KLayout에 없다. 묶음 3·4(SPEC 0023) 뒤에는 145개 규칙이 verified이고 64개 규칙이 남는다(전역 입력 플래그는 SPEC 0023의 입력 검사). 묶음 3의 verified도 C1a·C10 fixture 형상과 변형본 범위의 근거이며, 위 "Calibre로 확인하지 않은 형상 (묶음 3)"은 그 밖이다. 사실(Calibre 결과)과 구현 판단(deck 해석)을 나눠 적었다. PR01·AUTO01에 따라 기능 브랜치에서 PR로 검토받고, 기준 파일 변경은 SPEC 0019대로 도재겸이 근거를 확인한 뒤 우회 머지한다. 에이전트는 머지하지 않는다.
