@@ -151,6 +151,10 @@ flowchart TD
 | 기존 fixture 679개(DRC)에 11개 규칙 | 대상 밖 규칙 발동이 Calibre `other_rules`와 모두 같음(0169는 Calibre 거부·KLayout 판정, 기존과 같음) |
 | 변형본 1차 695개 입력 검사 | KLayout 자기 교차 81개 = Calibre 거부 81개, 같은 방향 겹침 14개 = Calibre `Non-simple boundary` 경고 14개. ACUTE·SKEW·OFFGRID 0(Calibre 경고도 0) |
 | 변형본 2차 800개 입력 검사 | 플래그 0(Calibre 경고 0, 거부 0) |
+| `check-mutations --kit` | 두 golden 통과, 한쪽만 위반 0, KLayout 입력 오류 0. 1차 609 GDS × 124 = 75,516 판정(둘 다 642 · 둘 다 없음 74,874), 2차 키트 셀 602 × 124 = 74,648(723 · 73,925) |
+| `check-mutations --core-gds`(2차, 코어 sha256 `fa6ab910…` 일치) | 798 GDS × 124 = 98,952 판정(둘 다 2,167 · 둘 다 없음 96,785 · 한쪽만 0) |
+| 새 규칙이 변형본에서 발동한 곳 | `14.PL2PR.W` 4·`14.PL2PR.S2` 9·`14.PL2PR.E2` 1개 GDS에서 Calibre·KLayout 둘 다 발동(GPIO 저항 변형). `SKEW`와 나머지 7개 PL2PR 규칙은 둘 다 없음뿐 |
+| 칩 GDS 4개, 124개 규칙 | 코어·SOP28·v2(seal ring 없음)·v2(있음) 모두 KLayout 0건, 입력 플래그 0. Calibre 0·0·0·1(`1.PWL.bad1`, 미이식) |
 
 흐름·CI 명령의 실행 결과는 PR 본문에 적는다.
 
