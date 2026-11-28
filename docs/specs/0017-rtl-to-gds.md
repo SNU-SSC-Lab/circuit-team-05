@@ -182,6 +182,14 @@ flowchart TD
 
 제안 핀맵(2026-11-28 변경, `verification/asic/pinmap.toml`)은 3팀 후보 A와 같은 배치다. 17개를 쓴다: 신호 13개 + PVDD 2개(1·21번) + PVSS 2개(3·15번). 나머지 11개(10~14·23~28번)는 NC다. NC 자리에는 GPIO 없이 frame의 공식 `PAD80`만 원래 좌표에 남기고 어느 net에도 잇지 않는다. pad ring은 그 자리를 IOFILLER50 2개 + IOFILLER10 2개로 이어 끊기지 않는다. 통합 계약(`SNU-SSC-Lab/circuit-integration`의 `contract/interface.toml`, `max_used_pins = 25`, 전원 포함)의 25핀 조건을 17개로 만족한다. 핀 위치는 계약에 없다. 그래서 같은 13신호 인터페이스인 3팀 배치를 따라 측정 보드를 같이 쓸 수 있게 했다. 번호는 공식 PnR 템플릿 `Util/ICC2_PIN_SETUP`의 반시계 번호이고, 패키지 본딩 번호와 같은지는 확인하지 않았다. 남은 것은 NC 11개를 본딩하지 않아도 되는지에 대한 운영기관(ETRI) 답과 팀장 승인 최종 핀맵이다(미검증 `pinmap-25`). 필수 전원·ESD 구조는 삭제하지 않았다. 사용하지 않는 자리에 GPIO를 두지 않았을 뿐이다. 코어 전원은 4개 전원 pad에서 MET3 strap으로 코어 ring의 MET2 옆면에 잇고, 나머지는 pad ring이 잇는다. IR drop·EM은 검증하지 않았다. 이 핀맵으로 흐름이 만든 칩·코어 GDS는 2026-11-28 키트 Calibre deck 무수정으로 DRC 0·ANT 0, 코어 LVS CORRECT, 칩 LVS CORRECT(`VIRTUAL CONNECT` 없음, NC `PAD80`은 비교 net에 안 들어감)였다(`verification/reliability/golden/chip-openflow17-20261128/`). 검토 전 조립본은 실험 결과로만 표시하며 제출 준비 판정은 실패한다. GPIO 지연·ESD/저항 소자 추출과 독립 기준 회로가 확인되기 전에는 전체 칩 타이밍·LVS를 완료로 표시하지 않는다.
 
+**seal ring (2026-11-29 기록, 흐름 변경 없음).** 공식 `MPW_PAD_28pin` 프레임에는 seal ring 인스턴스가 없다. 그래서 오픈소스 흐름 칩에도 seal ring이 없다. 4·5·6팀 v2 칩은 프레임 라이브러리의 정적 셀(`SEALRING_*_CDNS`)을 다이 끝 37.5 µm에 직접 넣었고, Calibre DRC에서 `1.PWL.bad1` 1건이 나온다. 2026-11-28 C12 묶음(Virtuoso 시험 셀 + Calibre, `verification/reliability/golden/sealring-20261128/`)으로 원인을 가렸다.
+
+- `1.PWL.bad1`은 위치가 아니라 MPW 정적 seal ring 셀의 NODRC 띠 때문이다. 같은 셀을 30 µm로 옮겨도(A30) 1건이다. 닫힌 NODRC 고리가 기판을 나눠, 바깥쪽 폭 0.01 µm 띠(EXTENT + 0.01)에 tap이 없다.
+- 키트 pcell(`sealring_unit`·`sealring_corner`)은 `1.PWL.bad1` 0건이다. 대신 `7.CONT.W`·`9.VIA1.W`·`11.VIA2.W`가 걸린다. deck은 이 세 규칙에 "DRC Error Waive : Sealing Region" 주석을 단다. pcell 길이는 `SIZE` µm이고 0.01 µm 격자에 맞추지 않으므로 격자는 쓰는 쪽이 맞춘다(`SIZE` 1780, 모서리 (60, 60)이면 다이 끝에서 정확히 30 µm).
+- "Die to Seal ring 30 µm"를 다이 끝 기준으로 읽으면 37.5 µm 배치는 7.5 µm 안쪽이다. 회로(패드 금속)와 seal ring 사이로 읽으면 지금 배치가 맞다(패드 금속 97.5 µm → seal ring 안쪽 67.5 µm, 30.0 µm).
+
+seal ring을 넣을지, 넣으면 어느 셀을 쓰고 어떤 waiver를 받을지는 운영기관 답을 받은 뒤 정한다. 그때까지 칩 조립(`chip.py`)은 바꾸지 않는다.
+
 | 파일·경로 | 구현할 내용 |
 | --- | --- |
 | `verification/asic/` | 선택한 도구·이미지 digest, NSPL 파일 해시·매핑·규칙 지원표, 코어·칩 설정, SDC·pad·전원 계획 |
