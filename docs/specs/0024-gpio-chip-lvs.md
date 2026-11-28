@@ -69,20 +69,26 @@ PANA에서 Calibre 추출(1차 C4b)과 같은 값을 낸다: 저항 10개 W=2u L
 
 source는 C7·C11의 Calibre source와 같은 방법으로 만든다. 칩 계획(`chip-plan.json`)의 사용 pad마다 K1 패드 하나를 둔다. 신호 pad의 PAD 단자는 패키지 net, 코어 쪽 단자(PIC `Y`, POB4 `A`)와 같은 이름의 코어 핀은 `core_<이름>` net이다. PVDD·PVSS와 코어 전원 핀은 VDD·VSS다. NC 자리는 소자가 없어 instance를 두지 않는다. 계획에 PIC·POB4·PVDD·PVSS 말고 다른 master가 있으면 오류다. layout은 칩 GDS를 평평하게 뽑는다(최상위 PAD 글자가 포트, 레일 잇기 없음). 흐름에서는 코어 LVS 뒤에 돈다(약 7초).
 
-흐름 순서(`--target chip`) 변경 전후. 추가한 단계는 `asic-chip-lvs`이고, 다른 단계의 순서는 같다.
+흐름 순서(`--target chip`)에서 추가한 단계는 `asic-chip-lvs`이고, 다른 단계의 순서는 같다.
+
+### 변경 전
 
 ```mermaid
 flowchart LR
-  subgraph 전
-    A1[asic-chip-gds] --> B1[asic-chip-connectivity] --> C1[asic-chip-antenna] --> D1[asic-extract] --> E1[asic-lvs] --> F1[asic-gate]
-    X1[asic-chip-lvs = unsupported 고정]
-  end
-  subgraph 후
-    A2[asic-chip-gds] --> B2[asic-chip-connectivity] --> C2[asic-chip-antenna] --> D2[asic-extract] --> E2[asic-lvs] --> G2[asic-chip-lvs 추가: 칩 전체 추출 + Netgen] --> F2[asic-gate]
-  end
+  A[asic-chip-gds] --> B[asic-chip-connectivity] --> C[asic-chip-antenna] --> D[asic-extract] --> E[asic-lvs] --> F[asic-gate]
+  X[asic-chip-lvs: unsupported 고정, 미검증 허용]
 ```
 
-핵심 코드 차이(`scripts/asic/flow.py`):
+### 변경 후
+
+```mermaid
+flowchart LR
+  A[asic-chip-gds] --> B[asic-chip-connectivity] --> C[asic-chip-antenna] --> D[asic-extract] --> E[asic-lvs] --> G[asic-chip-lvs 추가: 칩 전체 추출 + Netgen] --> F[asic-gate]
+```
+
+### 핵심 코드 차이
+
+`scripts/asic/flow.py`:
 
 ```diff
 -            checks['asic-chip-lvs'] = {'status': 'unsupported', 'detail': 'core LVS is separate; ...'}
