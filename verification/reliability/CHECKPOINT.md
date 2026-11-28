@@ -91,6 +91,12 @@ KLayout 구현이 없는 규칙의 fixture golden이다. 항목 형식은 DRC fi
 
 규칙을 KLayout으로 옮기면 그 fixture를 `scripts/asic/drc_cases.py`로 옮기고(같은 `case_sha256`), 규칙을 `drc_cases_pending.py`의 `MOVED_RULES`에 넣는다. golden 항목은 pending 파일을 고치지 않고 새 fixture golden 폴더로 그대로 복사한다(`meta.moved_from`·`moved_from_sha256`). `check-pending`은 pending golden에 남은 항목 중 다음을 모두 만족하는 것만 `moved`로 센다: 규칙이 `MOVED_RULES`에 있고, `drc-rules.json`에서 verified이며(그래서 `check`가 그 규칙의 fixture golden 항목을 모두 `drc_cases.py`와 대조하고 하나라도 사라지면 실패한다), pending 정의가 없고, fixture golden에 같은 해시·규칙·Calibre 판정이 있다. 하나라도 어긋나면 실패다. 첫 사례는 키트 ANT deck 12개 검사(102개, `golden/ant-fixtures-20261128/`, SPEC 0020), 두 번째는 DRC deck 금속·via·PAD 17개 규칙(228개, `golden/drc-fixtures-20261128c/`, SPEC 0021), 세 번째는 SKEW·POLY2 저항 11개 규칙(49개, `golden/drc-fixtures-20261128e/`, SPEC 0023)이다. 전역 플래그 ACUTE·NONSIMPLE의 fixture는 규칙이 아니라 옮기지 않고, KLayout 입력 검사 시험이 pending 항목과 대조한다(SPEC 0023). 옮긴 규칙은 변형본 golden 두 개(`check-mutations --kit`)에서도 Calibre와 같아야 verified로 올린다.
 
+**이미 옮긴 규칙의 해석 확인 묶음(2026-11-29, C10).** 옮긴 뒤 남은 의문(맞닿은 연결, WITH WIDTH 대각선 목, 45° 저항 등)을 묻는 fixture는 저장소 밖에서 한 생성기로 만들어 한 번에 Calibre로 돌린다. 생성기 파일은 `drc_cases_pending_<묶음>.py`로 통째 옮긴다(guard가 막는 `math.ceil` 같은 것만 같은 값으로 바꾸고 132개 해시가 manifest와 같은지 확인). 결과는 셋으로 나눈다.
+- verified 규칙의 fixture는 `drc_cases.py` 끝에 같은 정의를 만드는 코드로 넣고(해시 같음), 새 fixture golden 폴더(`golden/drc-fixtures-20261128g/`, `golden/ant-fixtures-20261128b/`)로 바로 import한다. pending을 거치지 않는다. 가설과 다른 Calibre 판정은 정의를 고치고 `run_case_sha256`·`correction`을 남긴다(`0072`, `0114`).
+- 미구현 규칙과 전역 플래그의 fixture는 새 pending golden(`golden/drc-unported-20261128b/`)으로 넣고 `drc_cases_pending.records()`의 새 그룹(`C10`)으로 정의를 묶는다.
+- 다른 작업자가 맡은 묶음(묶음 3)의 fixture는 그 묶음의 PR이 가져간다(`drc_cases_pending.BATCH3_RULES`로 `C10` 그룹에서 뺌).
+처음 대조에서 KLayout이 Calibre와 다르면(놓침 2개, 더 잡음 1개, 맞닿음 입력 오류 4개) KLayout 쪽을 고친 뒤 golden과 함께 넣는다. 정의를 고쳐 맞추지 않는다.
+
 ### 합성 대조 (`golden/synth-YYYYMMDD/summary.json`)
 
 같은 RTL로 Genus netlist를 받고(서버), 로컬에서 Genus netlist와 Yosys netlist를 각각 RTL과 대조한다. 흐름 검사 `asic-synth-equiv`와 같은 스크립트다. 검사는 포트·클록 구조 검사, 다음 상태 형식 증명, 리셋 뒤 출발 조건(유계 SAT)이다. Genus netlist는 저장소에 넣지 않고 sha256만 적는다. 같은 RTL·netlist를 Conformal LEC으로도 대조해 상용 판정을 따로 남긴다(`golden/synth-lec-YYYYMMDD/`, 아래).

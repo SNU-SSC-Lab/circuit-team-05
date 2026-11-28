@@ -50,11 +50,28 @@ KLayout의 `antenna_check`는 쓰지 않는다. deck은 검사마다 연결(CONN
 
 유도 층은 deck 61~67번째 줄 그대로다(`POLY = POLY1 OR POLY2`, `GATE = ACTIVE_ALL AND POLY`, `ALL_SD = ACTIVE_ALL NOT POLY`, `ACTIVE_ALL`은 CAP·BJT·DIODE 표시층을 뺀 N+/P+ ACT). 계층은 평평하게 펴서 넷을 만든다(`LayoutToNetlist`, 한 셀). 위반 수는 위반한 넷의 수다(Calibre는 결과 다각형 수를 세므로 수는 다르다. 판정에는 발동 여부만 쓴다).
 
+### 맞닿은 도형의 연결 (2026-11-29, C10)
+
+처음에는 맞닿기만 한 연결을 모두 입력 오류로 두었다(Calibre 근거 없음). 2026-11-28 C10 묶음이 Calibre 판정을 주었다(`golden/ant-fixtures-20261128b/`). 넷은 그 결과대로 만든다.
+
+| 경우 | Calibre (C10) | 이 구현 |
+| --- | --- | --- |
+| 같은 층 두 도형이 겹치거나 변을 공유 | (한 다각형으로 합침) | 한 도체 |
+| 같은 층 두 도형이 꼭짓점만 닿음 | 따로(`0116` 위반) | 따로 |
+| `CONNECT a b BY c`에서 c가 a에 변·꼭짓점만 닿음 | 잇지 않음(`0109`·`0111`·`0112` 위반) | 잇지 않음 |
+| `CONNECT a b`(BY 없음: GATE-POLY, VIA1-MET1, VIA2-MET2)에서 변만 닿음 | 이음(`0114` 위반 11) | 이음 |
+| `CONNECT a b`에서 꼭짓점만 닿음 | 근거 없음 | 입력 오류 |
+
+- KLayout 넷 추출(`LayoutToNetlist`)은 맞닿은 도형을 모두 잇고, 큰 다각형을 조각으로 나눈다. 그래서 층을 직접 잇지 않는다. 각 층을 1 dbu 줄인 core 층(자기 자신과만 연결)으로 넷을 만들고, 층 사이는 연결 도형으로만 잇는다. 연결 도형은 두 층 겹침을 1 dbu 줄인 것과, BY 없는 CONNECT에서 공유 변 양쪽 1 dbu 띠(끝을 1 dbu씩 줄임)다. 꼭짓점만 닿은 두 도형의 core와 연결 도형은 서로 닿지 않는다.
+- 넓이·둘레를 재는 층(게이트, 검사 층, 다이오드)은 원래 도형을 그 core에만 연결해 넣는다. 잰 값은 이전 구현과 같다(칩 4건의 검사별 최댓값이 `golden/ant-fixtures-20261128/README.md` 표와 같음).
+- `BY` 맞닿음의 근거는 CONT–MET1 세 개뿐이다. VIA1–MET2 같은 다른 `BY` 쌍에도 같은 규칙을 쓴다. Calibre `CONNECT … BY`는 층과 무관한 같은 연산이라고 봤다.
+
 ### 판정할 수 없는 입력은 실패 (fail closed)
 
 다음 경우 `drc_antenna.py`는 검사를 판정하지 않고 오류(`AntennaInputError`)를 낸다. 리포트에는 `error`만 남고, 흐름은 `asic-antenna`·`asic-chip-antenna`를 실패로 둔다.
 
-- **겹침 없이 맞닿은 연결.** deck의 `CONNECT`는 두 층이 넓이를 갖고 겹친 곳에서만 잇는 것으로 읽었다. KLayout 넷 추출은 변이나 꼭짓점만 닿아도 잇는다. 그래서 연결하는 층 쌍(`BY` 층 포함)마다, 한 층 바깥 1 dbu 안에 있는 다른 층 도형 중 겹친 곳과 붙어 있지 않은 조각이 있으면 오류다. 다이오드 CONT가 M1에 변·꼭짓점만 닿은 경우, 큰 게이트를 변만 닿은 CONT로 붙인 경우가 여기에 걸린다(리뷰 반례, `tests/asic/test_antenna.py`). 이런 도형의 Calibre 판정은 아직 없다.
+- **BY 없는 CONNECT의 꼭짓점 맞닿음.** `GATE`-`POLY`, `VIA1`-`MET1`, `VIA2`-`MET2`가 꼭짓점으로만 닿은 곳이 있으면 오류다. 잇는지 정한 Calibre 결과가 없다.
+- **너비 2 dbu보다 얇은 겹침이나 도형.** 1 dbu 줄인 연결 도형·core가 사라져 deck처럼 이을 수 없다.
 - **datatype 0이 아닌 도형.** deck의 `LAYER MET1 32`는 모든 datatype을 읽는다. 이 구현은 datatype 0만 읽으므로 deck 층 번호에 다른 datatype 도형이 있으면 오류다.
 - **deck 정밀도와 다른 dbu.** deck은 `PRECISION 1000`이다. Calibre는 다른 dbu의 GDS를 거부하므로(golden 0169·0170) 이 구현도 거부한다.
 
@@ -141,6 +158,8 @@ flowchart TD
 | --- | --- |
 | 프로토타입(C1b 정의 그대로 GDS) | 102개 대상 검사 일치, 대상 밖 검사 발동도 102개 모두 Calibre와 같음 |
 | 칩 GDS 4개 | 모두 0건(sha256은 `golden/ant-fixtures-20261128/README.md`). 맞닿음·datatype 오류 없음. 코어 약 7초, 칩 약 50초(맞닿음 검사 포함) |
+| C10 fixture 23개(2026-11-29) | 처음 18개 일치. `0116` 놓침 1개와 맞닿음 입력 오류 4개를 위 연결 방식으로 고친 뒤 22개 일치, `0129`(dbu 0.0005)는 Calibre·KLayout 모두 거부. 첫 102개도 그대로 일치 |
+| 칩 GDS(2026-11-29, 고친 코드) | CHIP_ROW |
 
 흐름·CI 명령의 실행 결과는 PR 본문에 적는다.
 
