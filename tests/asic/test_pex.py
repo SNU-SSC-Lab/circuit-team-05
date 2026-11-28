@@ -129,6 +129,38 @@ class RulesFilesTests(unittest.TestCase):
                 self.assertIn(f'Metal {metal} RESOVER', text)
 
 
+class EvidenceTests(unittest.TestCase):
+    """golden/pex-openrcx-20261129: the record the pex and pnr-sta rows cite (values copied from the runs)."""
+
+    def setUp(self):
+        self.s = json.loads((ROOT/'verification/reliability/golden/pex-openrcx-20261129/summary.json').read_text(encoding='utf-8'))
+
+    def test_same_inputs_as_the_calibre_reference(self):
+        sha = self.s['meta']['inputs_sha256']
+        self.assertEqual(sha['c5_patterns.def'], '41f5eb72bfff9643dd5775912c2cfb5ac6e0530f6ab32aa04e1389db04046533')
+        self.assertEqual(sha['final.def'], '77e823d01476c16ded7c20964c0367f3227a6fe8038146c1653570c6cf40991d')
+        self.assertEqual(sha['final.v'], '1ffd0df62cfd19918932dd9c11f1b55ed84f7b30b68f171b9550b87e0cad3d35')
+
+    def test_three_corners_and_72_endpoints(self):
+        for corner in ('typical', 'bestRC', 'worstRC'):
+            with self.subTest(corner=corner):
+                self.assertEqual(self.s['core'][corner]['matched'], 468)
+                self.assertEqual(self.s['patterns'][corner]['nets'], 374)
+                self.assertEqual(self.s['patterns'][corner]['compared'], 368)
+                for kind in ('setup', 'hold'):
+                    sta = self.s['sta'][corner][kind]
+                    self.assertEqual(sta['common'], 72)
+                    if kind == 'hold' or corner != 'bestRC':
+                        self.assertEqual(sta['ref_worst_endpoint'], sta['test_worst_endpoint'])
+                # bestRC setup: Calibre _822_/D 48.4225 ns, OpenRCX _769_/D (Calibre has _769_/D 36 ps above, 5th)
+                self.assertEqual((self.s['sta']['bestRC']['setup']['ref_worst_endpoint'],
+                                  self.s['sta']['bestRC']['setup']['test_worst_endpoint']), ('_822_/D', '_769_/D'))
+                self.assertLess(self.s['sta'][corner]['setup']['max_abs_diff_ns'], 0.2)
+                self.assertLess(self.s['sta'][corner]['hold']['max_abs_diff_ns'], 0.15)
+        self.assertEqual(self.s['estimated']['sta_typical']['setup']['common'], 72)
+        self.assertGreater(self.s['estimated']['core_typical']['sum_ctot_test_fF'], 0)
+
+
 @unittest.skipUnless(HAVE_SCIPY, 'rcx_rules.py needs numpy and scipy (offline rule generation only)')
 class SolverTests(unittest.TestCase):
     MIPT = '''base = SUBSTRATE { zbottom = -1 thickness = 1 }
@@ -136,7 +168,7 @@ dielectric = D0 { diel_type = planar eps = 4 thickness = 0.9 }
 conductor = MET1 { thickness = 0.6 r_sheet = 0.08 }
 dielectric = D1 { measured_from = D0 thickness_type = relative diel_type = planar eps = 4 thickness = 1.1 }
 conductor = MET2 { thickness = 0.68 r_sheet = 0.08 }
-dielectric = AIR { measured_from = D1 thickness_type = relative diel_type = planar eps = 1 thickness = 10 }
+dielectric = TOP { measured_from = D1 thickness_type = relative diel_type = planar eps = 4 thickness = 10 }
 '''
 
     def setUp(self):

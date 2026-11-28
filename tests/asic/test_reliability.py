@@ -309,7 +309,7 @@ class UnverifiedListTests(unittest.TestCase):
         # synth-vs-genus left on 2026-11-28: RTL ↔ Genus and RTL ↔ Yosys formally proven (golden/synth-20261128).
         self.assertEqual([i['id'] for i in self.items], [
             'drc-unported-rules', 'drc-global-flags', 'gpio-internal-lvs',
-            'pnr-sta-vs-innovus-tempus', 'pex', 'wire-rc-zero', 'pinmap-25'])
+            'pnr-sta-vs-innovus-tempus', 'pex', 'pinmap-25'])
         for item in self.items:
             self.assertEqual(set(item), {'id', 'what', 'why', 'exit_evidence', 'allows_checks', 'docs'}, item['id'])
             for key in ('what', 'why', 'exit_evidence'):
@@ -319,7 +319,8 @@ class UnverifiedListTests(unittest.TestCase):
 
     def test_allowed_checks_are_the_unqualified_flow_checks(self):
         allowed = set().union(*(i['allows_checks'] for i in self.items))
-        self.assertEqual(allowed, {'asic-drc', 'asic-pex', 'asic-chip-lvs', 'asic-chip-timing', 'asic-pinmap'})
+        # asic-pex left the set on 2026-11-29: the flow extracts with OpenRCX and judges it (SPEC 0026).
+        self.assertEqual(allowed, {'asic-drc', 'asic-chip-lvs', 'asic-chip-timing', 'asic-pinmap'})
 
     def test_gpio_lvs_states_what_is_left(self):
         item = next(i for i in self.items if i['id'] == 'gpio-internal-lvs')
@@ -331,7 +332,10 @@ class UnverifiedListTests(unittest.TestCase):
         items = {i['id']: i for i in self.items}
         # std-cell-netgen-11 closed 2026-11-28: lvs_reduce.py + netgen_setup.tcl match all 34 kit cells.
         self.assertNotIn('std-cell-netgen-11', items)
-        self.assertIn('estimated.spef', items['wire-rc-zero']['what'])
+        # wire-rc-zero closed 2026-11-29: estimated.spef carries MIPT layer RC, compared with Calibre (SPEC 0026).
+        self.assertNotIn('wire-rc-zero', items)
+        self.assertEqual(items['pex']['allows_checks'], [])
+        self.assertIn('pex-openrcx-20261129', items['pex']['why'])
         # sdc-portability closed 2026-11-28: Tempus reads the flow's own SDC (golden/sdc-tempus-20261128).
         self.assertNotIn('sdc-portability', items)
         # pnr-sta-vs-innovus-tempus narrowed 2026-11-28 (approved): chip timing only, no Innovus placement match.
@@ -377,12 +381,13 @@ class TableTests(unittest.TestCase):
         self.assertEqual(verdicts, {
             'drc-fixtures': 'match', 'drc-mutations': 'match', 'drc-unported': 'no_evidence', 'drc-chip-v2': 'match',
             'drc-chip-openflow': 'match', 'lvs-core': 'match', 'lvs-cells': 'match', 'lvs-chip': 'match',
-            'spice': 'match', 'synth': 'match', 'pnr-sta': 'match', 'pex': 'no_evidence',
+            'spice': 'match', 'synth': 'match', 'pnr-sta': 'match', 'pex': 'match',
             'antenna': 'match'})
         self.assertEqual(rows['lvs-core']['scope'], '오픈소스 흐름 코어 1건')
         self.assertIn('오픈소스 쪽 패드 내부 소자 LVS는 아직 없음', rows['lvs-chip']['scope'])
         self.assertIn('gpio-internal-lvs', rows['lvs-chip']['unverified'])
-        self.assertIn('estimated.spef는 RC 0', rows['pnr-sta']['scope'])
+        self.assertIn('키트 MIPT에서 만든 RC', rows['pnr-sta']['scope'])
+        self.assertNotIn('wire-rc-zero', rows['pnr-sta']['unverified'])
         self.assertIn('hold 최대 0.353 ns', rows['pnr-sta']['scope'])
         self.assertTrue(rows['pnr-sta']['scope'].startswith('STA 계산만:'))
         self.assertIn('check-pending', rows['drc-unported']['pr_check'])
@@ -397,7 +402,8 @@ class TableTests(unittest.TestCase):
         self.assertEqual(rows['lvs-cells']['unverified'], [])
         self.assertIn('34/34 일치', rows['lvs-cells']['note'])
         self.assertIn('golden/lvs-20261128/README.md', rows['lvs-cells']['evidence'])
-        self.assertIn('wire-rc-zero', rows['pex']['unverified'])
+        self.assertEqual(rows['pex']['unverified'], ['pex'])
+        self.assertIn('golden/pex-openrcx-20261129/summary.json', rows['pex']['evidence'])
         self.assertIn('golden/ant-fixtures-20261128/golden.json', rows['antenna']['evidence'])
         self.assertEqual(rows['antenna']['unverified'], [])
         self.assertIn('102', rows['antenna']['scope'])
