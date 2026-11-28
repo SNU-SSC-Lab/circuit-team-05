@@ -91,10 +91,11 @@ add('3.PL1.S1', 'space_region_not_interacting', 'POLY1 ACT', .6)
 add('3.PL1.S2', 'space', 'NGATE PGATE', .6)
 for name, layers, value in [
     ('3.PL1.S3', 'ACT POLY1', .5), ('3.PL1.S4', 'POLY1_TR TR_POLY1', .5),
-    ('7.CONT.S3', 'ALLGATE ACT_ON_CONT', .75), ('7.CONT.S4', 'POLY1_FIELD ACT_ON_CONT', .75),
+    ('7.CONT.S4', 'POLY1_FIELD ACT_ON_CONT', .75),
     ('7.CONT.S6', 'POLY2 ACT_ON_CONT', 1), ('7.CONT.S7', 'POLY1_ON_CONT POLY2_RES', 1.25),
     ('7.CONT.S8', 'CONT_ON_PL2_ONLY POLY1', 1.25)]:
     add(name, 'separation_unshielded', layers, value)
+add('7.CONT.S3', 'separation_unshielded_each', 'NGATE PGATE ACT_ON_CONT', .75)
 add('3.PL1.O', 'endcap', 'POLY1_ON_ACT ACT', .5)
 for name, layers in [('5.NSD.E', 'NSD ACT'), ('6.PSD.E', 'PSD ACT')]:
     add(name, 'edge_band_overlap', layers, .5)

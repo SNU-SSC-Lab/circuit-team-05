@@ -166,13 +166,14 @@ flowchart TD
 | `2.ACT.bad1` | 605 | ACT는 NSD·PSD로 덮여야 함 | 기존 `uncovered` `ACT` − `PNACT` |
 | `2.ACT.bad2`·`2.ACT.bad3` | 612·617 | NMOS ∧ NWELL, PMOS ∧ PWELL(기판 포함) 금지 | 기존 `overlap` |
 | `3.PL1.W2` | 635 | 게이트 길이 100 초과 금지 | 새 kind `gate_length_over` |
-| `3.PL1.S1` | 647 | field POLY1끼리 간격 0.6(간격 영역이 ACT와 닿지 않을 때) | 새 kind `space_region_not_interacting` |
+| `3.PL1.S1` | 647 | field POLY1끼리 간격 0.6(간격 영역이 ACT와 닿지 않을 때) | 새 kind `space_region_not_interacting`(꼭짓점 맞닿음 포함) |
 | `3.PL1.S2` | 653 | 게이트끼리 간격 0.6 | 기존 `space` on `NGATE`·`PGATE` |
 | `3.PL1.S3`·`3.PL1.S4` | 659·664 | POLY1–ACT, 트랜지스터 POLY1–그 ACT 간격 0.5 | `separation_unshielded`(묶음 1의 kind) |
 | `3.PL1.O` | 671 | POLY1 끝 연장 0.5 | 새 kind `endcap` |
 | `5.NSD.E`·`6.PSD.E` | 751·784 | implant의 ACT 연장 0.5 | 새 kind `edge_band_overlap` |
 | `5.NSD.bad1`·`6.PSD.bad1` | 763·796 | implant 안에 ACT(또는 cap·저항 POLY2) 필요 | 기존 `not_interacting` |
-| `7.CONT.S3`·`S4`·`S6`·`S7`·`S8` | 825~852 | contact와 게이트·field POLY1·POLY2·저항 POLY2·POLY1 간격 | `separation_unshielded` |
+| `7.CONT.S3` | 825 | contact와 게이트 간격 0.75(NGATE·PGATE 따로) | 새 kind `separation_unshielded_each` |
+| `7.CONT.S4`·`S6`·`S7`·`S8` | 832~852 | contact와 field POLY1·POLY2·저항 POLY2·POLY1 간격 | `separation_unshielded` |
 | `7.CONT.E4` | 874 | contact의 POLY2(저항 제외) 둘러싸기 0.5 | 기존 `enclosure`(OVERLAP 포함) |
 
 | 결과 | 수 |
@@ -194,8 +195,9 @@ deck 식을 유도층(`drc_geometry.py`)과 규칙 표(`drc_ports.py`)로 옮겼
   - `EXPAND EDGE … INSIDE BY v`: `Edges.extended_in(v)`. 병합한 implant의 변마다 안쪽 사각형을 만든다. 오목 꼭짓점에 모서리 정사각형이 생기지 않는다(`implant − implant.sized(−v)`와 다른 점).
   - `LENGTH > v`: `Edges.with_length(v + 1 dbu, 없음)`.
   - `ENC 엣지층 ACT`: `Edges.inside_check`. ACT 변 위에 놓인 게이트 변(poly 끝이 ACT 변과 같은 자리)은 재지 않는다. fixture `0134`에서 Calibre가 `2.ACT.E1`을 내지 않은 것과 맞춘 해석이다.
-- **두 층 간격은 차폐 없이 잰다.** 묶음 1과 같은 판단으로 새 두 층 `EXT` 7개 모두 `separation_unshielded`를 쓴다(구현자 판단). 이 묶음의 fixture·변형본으로는 차폐 유무가 판정을 가르는 경우가 없었다.
-- **`3.PL1.W2`의 계산 순서.** deck 그대로 `POLY1 INSIDE EDGE ACT`의 모든 마주 보는 변 쌍(≤ 100)을 영역으로 만들어 빼면, 키트 GPIO처럼 100 µm 안에 finger가 많은 곳에서 겹친 영역 약 11,000개를 병합하느라 70초 넘게 걸렸다. 그래서 게이트마다 자기 두 변 사이 영역으로 먼저 덮고(deck 영역의 부분집합), 덮이지 않은 게이트만 닿는 범위의 모든 변 쌍으로 다시 뺀다. 결과는 deck 식과 같고, GPIO 0.1초·코어 0.3초다.
+- **두 층 간격은 차폐 없이 잰다.** 묶음 1과 같은 판단으로 새 두 층 `EXT` 7개 모두 차폐 없이 잰다(구현자 판단). 이 묶음의 fixture·변형본으로는 차폐 유무가 판정을 가르는 경우가 없었다. `7.CONT.S3`은 deck대로 `NGATE`와 `PGATE`를 따로 잰다(`separation_unshielded_each`). 둘을 합치면 맞닿은 N/P 게이트의 안쪽 변이 사라져, PGATE 위 contact가 NGATE 변에서 0.3 떨어진 경우를 놓친다(2026-11-28 리뷰 M-1).
+- **SINGULAR 영역.** `3.PL1.S1`은 `EXT POLY1 < 0.6 ABUT < 90 SINGULAR REGION`의 영역을 ACT와 닿는지 본다. 두 POLY1이 꼭짓점 하나로 닿으면 변 쌍의 넓이가 0이고, `EdgePairs.polygons()`는 넓이 0 다각형을 버린다. 그래서 넓이 0 쌍은 따로 남겨, 그 변이 ACT에 닿지 않으면 위반으로 센다. 같은 `EXT … SINGULAR`의 C1b `corner-touch-singular` fixture에서 Calibre가 위반을 냈다(2026-11-28 리뷰 I-1). 다른 간격 규칙은 변 쌍을 그대로 세므로 꼭짓점 맞닿음을 이미 잡는다(`3.PL1.S3` 꼭짓점 맞닿음 2건, KLayout으로 확인).
+- **`3.PL1.W2`는 deck 식을 그대로 계산한다.** `POLY1 INSIDE EDGE ACT`의 마주 보는 변 쌍(≤ 100)마다 두 변이 서로 투영되는 부분을 영역으로 만들어 게이트에서 뺀다. 키트 GPIO 0.1~0.2초, SOP28 칩 확장 검사 전체 27~34초다. 처음 구현은 게이트마다 자기 변 쌍으로 먼저 덮는 순서 바꾸기를 했는데, 서로 평행하지 않은 45° 변에서 deck 영역보다 넓게 덮어 위반 영역(60.76 µm²)을 지웠다(2026-11-28 리뷰 I-2). 그래서 뺐다. 그때 근거로 든 "70초·3분"은 유클리드 쌍으로 계산했을 때의 시간이다(같은 계산을 유클리드로 하면 GPIO 약 180초이고, 변형본 `0525-POB4-v3`에서 Calibre와 다르다).
 - **회전·반사.** fixture마다 회전+반사된 자식 셀 판이 하나 있다. 그와 별도로 142개 fixture를 8가지 회전·반사 모두로 놓아 판정이 같은지 시험한다(`tests/asic/test_drc_geometry.py`의 `OrientationTests`, 1,136회 모두 같음). Calibre 대조가 아니라 KLayout edge 연산의 방향 일관성 시험이다.
 - fixture 142개를 `drc_cases_pending_c1a.py`에서 `drc_cases.py` 끝(`0781`~`0922`)으로 옮겼다. 그 파일의 도우미와 21개 규칙 절만 순서대로 옮겼고, 도우미 이름(`R`·`snap`·`mos` 등)이 위의 것을 덮지 않도록 함수 하나(`c1a_front_end`) 안에 두었다. `math.floor(v*100+1e-6)/100`은 같은 실수가 나오는 `(v*100+1e-6)//1/100`으로, lambda는 함수 이름으로 바꿨다. 142개의 `case_sha256`은 Calibre가 읽은 정의와 순서까지 같다. Calibre 판정이 가설과 다른 fixture는 없었다(고친 정의 0).
 - golden은 고치지 않았다. pending golden에서 21개 규칙의 항목 142개를 순서·내용 그대로 `golden/drc-fixtures-20261128d/golden.json`으로 옮겼다. 21개 규칙은 `MOVED_RULES`(기존 집합 뒤에 따로 더함)와 `drc-rules.json`에서 verified다.
@@ -207,13 +209,14 @@ deck 식을 유도층(`drc_geometry.py`)과 규칙 표(`drc_ports.py`)로 옮겼
 
 | 형상 | KLayout 지금 판정 | Calibre와 다를 수 있는 점 |
 | --- | --- | --- |
-| implant의 오목 모서리 안쪽(ㄴ자 NSD의 안쪽 꼭짓점 가까이, 두 변에서 0.5 안·대각선으로 0.5 밖) 에 놓인 ACT (`5.NSD.E`·`6.PSD.E`) | 변마다 띠만 만들어 모서리 정사각형이 없다. 띠에 닿지 않으면 위반 없음 | Calibre `EXPAND EDGE`가 오목 모서리를 채우면 위반. 놓침 쪽 위험 |
-| ACT 모서리에서 꺾인 게이트, 일부만 ACT 변 위에 놓인 게이트 변 (`2.ACT.E1`, 계획 B3-1) | ACT 변 위 부분만 빼고 나머지를 잰다 | 부분 겹침 변을 Calibre가 통째로 빼는지 |
+| implant의 오목 모서리 안쪽(ㄴ자 NSD의 안쪽 꼭짓점 가까이, 두 변에서 0.5 안·대각선으로 0.5 밖)에 놓인 ACT (`5.NSD.E`·`6.PSD.E`) | 변마다 띠만 만들어 모서리 정사각형이 없다. 띠에 닿지 않으면 위반 없음 | Calibre `EXPAND EDGE`가 오목 모서리를 채우면 위반(놓침 쪽). deck에 `CORNER FILL`이 없으므로 Calibre도 채우지 않는다면 이식의 놓침이 아니라 deck 자체의 빈틈이다 |
+| ACT 모서리에서 꺾인 게이트, 일부만 ACT 변 위에 놓인 게이트 변 (`2.ACT.E1`, 계획 B3-1) | ACT 변 위 부분만 빼고 나머지를 잰다. ㄴ자 ACT에서 남은 변이 같은 직선 위 ACT 변과 끝점에서 닿으면 거리 0으로 재 위반(리뷰 M-2 X4b) | 부분 겹침 변을 Calibre가 통째로 빼는지, 같은 직선 위 두 변을 마주 본다고 보는지. 지나치게 잡는 쪽(빠진 부분은 `3.PL1.O`가 늘 냄) |
 | ACT 모서리 대각선 방향으로 나간 poly 끝 (`3.PL1.O`, 계획 B3-2) | field 조각의 폭(유클리드)으로 잰다 | end cap 측정 범위 |
 | ACT 바깥에서 ACT 변에 맞닿은 트랜지스터 poly 조각 (`3.PL1.O`) | 방향과 관계없이 겹친 변으로 잡아 위반 | `COIN EDGE`가 바깥 맞닿음도 내는지. 지나치게 잡는 쪽 |
-| ㄱ자·45° 게이트, 비스듬한 source·drain 변 (`3.PL1.W2`·`2.ACT.W2`) | 변 쌍 영역의 합으로 덮음, 45° 변 길이는 유클리드 | 꺾인 게이트의 모서리 영역을 `INT … REGION`이 덮는지, 45° 변의 `LENGTH` |
+| ㄱ자·45° 게이트, 비스듬한 source·drain 변 (`3.PL1.W2`·`2.ACT.W2`) | 투영되는 변 쌍 영역만 덮는다. 꺾인 모서리 정사각형과 45° 끝 삼각형은 덮이지 않아, 길이 0.6 µm 45° 게이트에서 2건·팔 0.6 µm ㄱ자 게이트에서 1건 위반. 45° 변 길이는 유클리드 | 거짓 위반 쪽(리뷰 M-3: 유클리드 해석 결과는 투영 해석 결과에 들어 있어 놓침은 없음). 꺾인 게이트를 Calibre `INT … REGION`이 덮는지, 45° 변의 `LENGTH` |
 | 다른 층 안에 들어간 변과 그 층의 다른 도형 사이 간격(예: ACT A 안의 poly 끝 변과 이웃 ACT B) (`3.PL1.S3` 등 두 층 간격) | 잰다 | Calibre 두 층 EXT는 기본으로 다른 층 안의 변을 재지 않을 수 있다(묶음 1 리뷰 D와 같은 종류). 지나치게 잡는 쪽 |
-| 꼭짓점 하나로만 닿은 도형의 INTERACT (`3.PL1.S1`의 간격 영역과 ACT, `5.NSD.bad1`의 implant와 ACT, `7.CONT.S8`의 POLY2와 POLY1) | KLayout `interacting`은 꼭짓점 닿음도 닿은 것으로 본다 | Calibre INTERACT의 꼭짓점 처리. 변이 맞닿은 경우는 `0207`에서 같음을 확인 |
+| 꼭짓점 하나로만 닿은 도형의 INTERACT: `3.PL1.S1`의 간격 영역과 ACT, `5.NSD.bad1`·`6.PSD.bad1`의 implant와 ACT, `7.CONT.S8`의 `PL2_ONLY`(POLY2와 POLY1), `7.CONT.E4`의 `CONT_NOT_PL1_PL2`(contact와 POLY1∧POLY2) | KLayout `interacting`은 꼭짓점 닿음도 닿은 것으로 본다. 그래서 이 도형들이 선택에서 빠지거나(`PL2_ONLY`·`CONT_NOT_PL1_PL2`) 위반이 되지 않는다(`*.bad1`) | Calibre INTERACT가 꼭짓점 닿음을 닿지 않은 것으로 보면 KLayout이 놓친다. 변이 맞닿은 경우는 `0207`에서 같음을 확인 |
+| 꼭짓점으로만 닿은 두 POLY1 (`3.PL1.S1` SINGULAR) | 넓이 0 변 쌍을 남겨 위반(리뷰 I-1 뒤) | Calibre가 꼭짓점에 만드는 REGION이 `NOT INTERACT ACT`를 지나는지. 같은 꼭짓점을 `3.PL1.W1`·`W3`도 낸다 |
 
 ### 합격 조건과 검증 (묶음 3)
 
@@ -236,7 +239,8 @@ deck 식을 유도층(`drc_geometry.py`)과 규칙 표(`drc_ports.py`)로 옮겼
 | `check-mutations --core-gds`(2차, 코어 sha256 `fa6ab910…`) | 798 GDS × 134 = 106,932 판정(둘 다 3,101 · 둘 다 없음 103,831 · 한쪽만 0) |
 | 변형본에서 21개 규칙의 발동 | 1차 267회·2차 938회, 모두 Calibre와 같음. `2.ACT.W2`·`7.CONT.S6`·`S7`·`S8`은 두 golden 어디서도 Calibre가 내지 않아 위반 쪽 근거는 fixture뿐 |
 | 칩 GDS 4개 | 코어 `fa6ab910…`·SOP28 `967bcad6…`·v2 `521a5010…`·v2 seal ring `be472028…` 모두 134개 규칙 0건(Calibre 0·0·0·1, 1건은 미이식 `1.PWL.bad1`) |
-| 실행 시간(같은 기계, 다른 작업과 CPU 공유) | 확장 검사 코어 5초, SOP28 칩 29~45초(묶음 1 뒤 26~31초). `drc_audit` 시간 제한 180초 안 |
+| 실행 시간(같은 기계, 다른 작업과 CPU 공유) | 확장 검사 코어 5초, SOP28 칩 27~34초(묶음 1 뒤 26~31초). `drc_audit` 시간 제한 180초 안 |
+| 리뷰 뒤 고친 것 (2026-11-28) | `3.PL1.S1` 꼭짓점 맞닿음 위반 남김(I-1), `3.PL1.W2` 직접 계산(I-2), `7.CONT.S3` NGATE·PGATE 따로(M-1). 회귀 시험 `Batch3ReviewTests` 3개. fixture 923개의 KLayout 오류 수는 고치기 전과 모두 같음, 칩 4개 0건 |
 
 흐름 변경: 없음
 

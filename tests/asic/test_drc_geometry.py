@@ -280,5 +280,71 @@ class OrientationTests(unittest.TestCase):
         self.assertEqual(wrong, [])
 
 
+# Runs inside KLayout: shapes are [layer, box] or [layer, [[x, y], ...]] at dbu 0.001; records errors and
+# first marker boxes of the listed rules.
+SHAPE_BATCH = '''
+import json, os, sys
+sys.path.insert(0, os.environ['SSC_TEST_ASIC'])
+import pya
+from drc_geometry import check
+result = {}
+for case in json.loads(os.environ['SSC_TEST_CASES']):
+    layout = pya.Layout()
+    layout.dbu = .001
+    top = layout.create_cell('t')
+    for layer, shape in case['shapes']:
+        shapes = top.shapes(layout.layer(layer, 0))
+        if isinstance(shape[0], list):
+            shapes.insert(pya.DPolygon([pya.DPoint(*p) for p in shape]))
+        else:
+            shapes.insert(pya.DBox(*shape))
+    rules = check(layout, top, case['rules'])['rules']
+    result[case['name']] = {rule: [rules[rule]['errors'], rules[rule]['first_boxes_um']] for rule in case['rules']}
+with open(os.environ['SSC_TEST_OUT'], 'w') as stream:
+    json.dump(result, stream)
+'''
+
+
+@unittest.skipUnless(shutil.which('klayout'), 'KLayout is not installed')
+class Batch3ReviewTests(unittest.TestCase):
+    """Batch 3 review (2026-11-28): shapes the C1a fixtures do not cover, kept as regression cases."""
+
+    @classmethod
+    def setUpClass(cls):
+        tap = [[11, [-10, -10, -8, -8]], [15, [-10.5, -10.5, -7.5, -7.5]]]
+        # 3.PL1.W2: poly with a vertical left side and a 45-degree right side; below y=26.51 the vertical side
+        # lies on the ACT edge, so it is not an A edge. The deck leaves the gate area no projecting pair spans.
+        poly45 = [[20.41, 17.15], [21.71, 17.15], [72.94, 68.38], [72.94, 95.73], [20.41, 95.73]]
+        acts45 = [[20.41, 26.51, 157.94, 41.39], [18.72, 32.21, 62.73, 59.01]]
+        cls.result = run_cases([
+            # EXT POLY1 < 0.6 SINGULAR: two field POLY1 bars touching at one vertex
+            dict(name='s1-corner-touch', rules=['3.PL1.S1'],
+                 shapes=tap+[[12, [0, 0, .6, 5]], [12, [.6, 5, 1.2, 10]]]),
+            dict(name='s1-apart', rules=['3.PL1.S1'],
+                 shapes=tap+[[12, [0, 0, .6, 5]], [12, [1.2, 5, 1.8, 10]]]),
+            dict(name='w2-45-degree', rules=['3.PL1.W2'],
+                 shapes=[[12, poly45]]+[[11, a] for a in acts45]+[[14, [16.72, 15.15, 159.94, 97.73]]]),
+            # NSD|PSD boundary on the NWELL edge under one poly: NGATE abuts PGATE; the contact sits on the
+            # PGATE 0.3 from the NGATE. Deck: NGATE and PGATE are measured apart, so NGATE fires.
+            dict(name='s3-abutting-gates', rules=['7.CONT.S3'],
+                 shapes=[[11, [0, 0, 10, 4]], [14, [-1, -1, 5, 5]], [15, [5, -1, 11, 5]], [2, [5, -3, 14, 7]],
+                         [12, [-1, 1.5, 11, 2.5]], [31, [5.3, 1.7, 5.9, 2.3]], [32, [4.7, 1.1, 6.5, 2.9]]]),
+        ], SHAPE_BATCH)
+
+    def test_singular_corner_touch_is_a_space_violation(self):
+        # C1b corner-touch-singular: Calibre fires on the same EXT ... SINGULAR; the zero-area pair must stay.
+        self.assertGreater(self.result['s1-corner-touch']['3.PL1.S1'][0], 0)
+        self.assertEqual(self.result['s1-apart']['3.PL1.S1'][0], 0)
+
+    def test_gate_length_keeps_the_uncovered_45_degree_part(self):
+        # The direct `gate NOT B` (projection pairs of A edges) leaves (20.41,26.51)-(36.77,37.17) uncovered.
+        errors, boxes = self.result['w2-45-degree']['3.PL1.W2']
+        self.assertGreater(errors, 0)
+        self.assertIn([20.41, 26.51, 36.77, 37.17], boxes)
+
+    def test_ngate_and_pgate_are_measured_apart(self):
+        self.assertGreater(self.result['s3-abutting-gates']['7.CONT.S3'][0], 0)
+
+
 if __name__ == '__main__':
     unittest.main()
