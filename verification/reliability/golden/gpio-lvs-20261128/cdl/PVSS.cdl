@@ -1,0 +1,33 @@
+************************************************************************
+* auCdl Netlist:
+* 
+* Library Name:  ETRI_NSPL_GPIO_250610
+* Top Cell Name: PVSS
+* View Name:     schematic
+* Netlisted on:  Nov 28 02:04:17 2026
+************************************************************************
+
+*.BIPOLAR
+*.RESI = 2000 
+*.RESVAL
+*.CAPVAL
+*.DIOPERI
+*.DIOAREA
+*.EQUATION
+*.SCALE METER
+*.MEGA
+.PARAM
+
+
+
+************************************************************************
+* Library Name: ETRI_NSPL_GPIO_250610
+* Cell Name:    PVSS
+* View Name:    schematic
+************************************************************************
+
+.SUBCKT PVSS VDD VSS
+*.PININFO VDD:B VSS:B
+MM0 VDD VSS VSS VSS nmos4 W=720u L=700n m=3
+.ENDS
+

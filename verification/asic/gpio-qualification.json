@@ -1,0 +1,65 @@
+{
+  "date": "2026-11-29",
+  "scope": "kit GPIO pad cells alone: KLayout extraction + lvs_reduce.py (flattened) + Netgen; not a manufacturing verdict",
+  "tools": {
+    "klayout": "0.28.16",
+    "netgen": "1.5.323"
+  },
+  "comparison": "extract.py with SSC_JOIN_NETS=VDD,VSS (the Calibre pad header line VIRTUAL CONNECT NAME \"VDD\" \"VSS\"), both netlists flattened per cell and reduced by lvs_reduce.py, Netgen with netgen_setup.tcl (W/L tolerance 0 on nmos4/pmos4/p2res/pdiode/ndiode)",
+  "command": "python scripts/asic/qualify_cells.py --cells PIC,POB4,POB8,POB24,PBCT4,PBCT8,PANA,PVDD,PVSS --gds <kit>/ETRI_NSPL_GPIO_250610.gds --cdl verification/reliability/golden/gpio-lvs-20261128/cdl --join VDD,VSS --flatten --out <new folder>",
+  "source_gds_sha256": "7d54a4948e775fc3a99faf157f91a3510a82c22cc134d677de83dd2214b6e971",
+  "source_cdl_sha256": {
+    "PANA": "c9a870d3c4e045195619750b87027768525d54aadf4f377d69fb55165732bb23",
+    "PBCT4": "8ce20fd3d38b5aaf88865986570cfc217b8e0b13803bd27af70c25fbb9fcf9da",
+    "PBCT8": "5fbf4449a2b34af82bc899a077d92bdefbcb2bf188d4435b0987d779d32c77b7",
+    "PIC": "5aaf21559d6f80d62608cfa49c9af1f6f8340cf2f6c6cf982cdea17b10709f85",
+    "POB24": "42e3b0b6b51dd9cb1bb42b30ab38062ef1b57ec38e3c617f957e350619f16b8c",
+    "POB4": "a312d27404ef311556264804f31fcf6db2ae28ff7b69916c0fc826bf9ad600fb",
+    "POB8": "3f9625aef38951f139fd604d3b3820b6e6223f0f188944c74aaa5fc05f2b3eff",
+    "PVDD": "5fd4397ade28d6eee9235168e948dd8bd8fa1cca98dc90e79fe74d8528239bfb",
+    "PVSS": "82ec6d658585f2c42c50a042f6c95d5c0c9c7c9b49a5a0fc9d54457e00f45ac4"
+  },
+  "extractor_sha256": "b85c2304f353b35e64dacc19bb858074d967041dc34cf2c923f3be47f65b8602",
+  "reducer_sha256": "4621f310360d1cf3110f3ec16a46e1ce9a7f4e55b14b53aa4bb826a7be2f5450",
+  "netgen_setup_sha256": "938e5b20cc9a85261a5c62934e7488669c67019385dd6d78f8f19f94c76c2311",
+  "calibre": "golden/gpio-lvs-20261128/summary.json: 9/9 CORRECT (C4c)",
+  "matched": "9/9",
+  "cells": {
+    "PANA": {
+      "pass": true,
+      "final": "Circuits match uniquely.\n."
+    },
+    "PBCT4": {
+      "pass": true,
+      "final": "Circuits match uniquely.\n."
+    },
+    "PBCT8": {
+      "pass": true,
+      "final": "Circuits match uniquely.\n."
+    },
+    "PIC": {
+      "pass": true,
+      "final": "Circuits match uniquely.\n."
+    },
+    "POB24": {
+      "pass": true,
+      "final": "Circuits match uniquely.\n."
+    },
+    "POB4": {
+      "pass": true,
+      "final": "Circuits match uniquely.\n."
+    },
+    "POB8": {
+      "pass": true,
+      "final": "Circuits match uniquely.\n."
+    },
+    "PVDD": {
+      "pass": true,
+      "final": "Circuits match uniquely.\n."
+    },
+    "PVSS": {
+      "pass": true,
+      "final": "Circuits match uniquely.\n."
+    }
+  }
+}

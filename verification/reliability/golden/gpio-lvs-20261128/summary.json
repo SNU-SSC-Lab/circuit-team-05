@@ -1,0 +1,191 @@
+{
+ "meta": {
+  "item": "C4c (1차), source K1 (1차)",
+  "run_date": "2026-11-28",
+  "calibre_version": "v2023.4_17.10",
+  "cdl_tool": "Virtuoso IC6.1.8-64b.500.29 si -batch -command netlist, simulator auCdl",
+  "pdk_tarball_sha256": "2e49115a08f6af96c1f8433130ad4316551b5eba9001a3133905b544166af954",
+  "layout_gds": "ETRI_NSPL_GPIO_250610.gds",
+  "layout_gds_sha256": "7d54a4948e775fc3a99faf157f91a3510a82c22cc134d677de83dd2214b6e971",
+  "lvs_deck_sha256": "4cebfddc77ab6b4fb20e869281a895be9933a900670c98ff792ed5204c6366e0",
+  "lvs_header_sha256": "59617401426050047494e0ef64976e463ea97a809832a0d5bde8de24fdbf05f2",
+  "deck_modified": false,
+  "header_extra": [
+   "VIRTUAL CONNECT NAME \"VDD\" \"VSS\""
+  ],
+  "command": "calibre -lvs -hier -spice layout.spi header.cal",
+  "counts": "ports·nets·instances는 [layout, source]. Calibre 보고서의 INITIAL NUMBERS OF OBJECTS(병렬·finger 줄이기 전) 값"
+ },
+ "cells": {
+  "PANA": {
+   "cdl": "cdl/PANA.cdl",
+   "cdl_sha256": "c9a870d3c4e045195619750b87027768525d54aadf4f377d69fb55165732bb23",
+   "result": "CORRECT",
+   "ports": [
+    4,
+    4
+   ],
+   "nets": [
+    4,
+    4
+   ],
+   "instances": [
+    12,
+    3
+   ],
+   "warnings": []
+  },
+  "PBCT4": {
+   "cdl": "cdl/PBCT4.cdl",
+   "cdl_sha256": "8ce20fd3d38b5aaf88865986570cfc217b8e0b13803bd27af70c25fbb9fcf9da",
+   "result": "CORRECT",
+   "ports": [
+    6,
+    6
+   ],
+   "nets": [
+    13,
+    13
+   ],
+   "instances": [
+    66,
+    20
+   ],
+   "warnings": []
+  },
+  "PBCT8": {
+   "cdl": "cdl/PBCT8.cdl",
+   "cdl_sha256": "5fbf4449a2b34af82bc899a077d92bdefbcb2bf188d4435b0987d779d32c77b7",
+   "result": "CORRECT",
+   "ports": [
+    6,
+    6
+   ],
+   "nets": [
+    13,
+    13
+   ],
+   "instances": [
+    66,
+    20
+   ],
+   "warnings": []
+  },
+  "PIC": {
+   "cdl": "cdl/PIC.cdl",
+   "cdl_sha256": "5aaf21559d6f80d62608cfa49c9af1f6f8340cf2f6c6cf982cdea17b10709f85",
+   "result": "CORRECT",
+   "ports": [
+    4,
+    4
+   ],
+   "nets": [
+    6,
+    6
+   ],
+   "instances": [
+    49,
+    8
+   ],
+   "warnings": []
+  },
+  "POB24": {
+   "cdl": "cdl/POB24.cdl",
+   "cdl_sha256": "42e3b0b6b51dd9cb1bb42b30ab38062ef1b57ec38e3c617f957e350619f16b8c",
+   "result": "CORRECT",
+   "ports": [
+    4,
+    4
+   ],
+   "nets": [
+    5,
+    5
+   ],
+   "instances": [
+    47,
+    6
+   ],
+   "warnings": []
+  },
+  "POB4": {
+   "cdl": "cdl/POB4.cdl",
+   "cdl_sha256": "a312d27404ef311556264804f31fcf6db2ae28ff7b69916c0fc826bf9ad600fb",
+   "result": "CORRECT",
+   "ports": [
+    4,
+    4
+   ],
+   "nets": [
+    5,
+    5
+   ],
+   "instances": [
+    41,
+    6
+   ],
+   "warnings": []
+  },
+  "POB8": {
+   "cdl": "cdl/POB8.cdl",
+   "cdl_sha256": "3f9625aef38951f139fd604d3b3820b6e6223f0f188944c74aaa5fc05f2b3eff",
+   "result": "CORRECT",
+   "ports": [
+    4,
+    4
+   ],
+   "nets": [
+    5,
+    5
+   ],
+   "instances": [
+    41,
+    6
+   ],
+   "warnings": []
+  },
+  "PVDD": {
+   "cdl": "cdl/PVDD.cdl",
+   "cdl_sha256": "5fd4397ade28d6eee9235168e948dd8bd8fa1cca98dc90e79fe74d8528239bfb",
+   "result": "CORRECT",
+   "ports": [
+    2,
+    2
+   ],
+   "nets": [
+    2,
+    2
+   ],
+   "instances": [
+    40,
+    2
+   ],
+   "warnings": [
+    "Unbalanced smashed mosfets were matched."
+   ]
+  },
+  "PVSS": {
+   "cdl": "cdl/PVSS.cdl",
+   "cdl_sha256": "82ec6d658585f2c42c50a042f6c95d5c0c9c7c9b49a5a0fc9d54457e00f45ac4",
+   "result": "CORRECT",
+   "ports": [
+    2,
+    2
+   ],
+   "nets": [
+    2,
+    2
+   ],
+   "instances": [
+    36,
+    1
+   ],
+   "warnings": []
+  }
+ },
+ "open_source": {
+  "date": "2026-11-29",
+  "tool": "KLayout 0.28.16 extract.py (SSC_JOIN_NETS=VDD,VSS) + lvs_reduce.py (셀마다 평탄화) + Netgen 1.5.323",
+  "matched": "9/9",
+  "record": "verification/asic/gpio-qualification.json"
+ }
+}

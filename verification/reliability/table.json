@@ -95,15 +95,15 @@
     {
       "id": "lvs-chip",
       "stage": "LVS 칩·pad",
-      "open_source": "KLayout 연결 검사(asic-chip-connectivity) + 코어 KLayout 추출 + Netgen",
+      "open_source": "KLayout 0.28.16 칩 전체 추출(패드 MOS·P2RES·다이오드 포함) + lvs_reduce.py + Netgen 1.5.323 (asic-chip-lvs), KLayout 연결 검사(asic-chip-connectivity)",
       "commercial": "Calibre LVS v2023.4_17.10, 키트 LVS deck 무수정",
       "verdict": "match",
-      "scope": "오픈소스 흐름 SOP28 칩 1건(17-pad 제안 핀맵). 오픈소스 쪽 패드 내부 소자 LVS는 아직 없음",
-      "note": "17-pad 칩의 같은 GDS(ternary8_sop28, sha256 181d5a48…)에서 Calibre 칩 LVS CORRECT(VIRTUAL CONNECT 없음; ports 15/15, nets 2129/2129, R 7/7; 축약 후 nets 869/869; NC PAD80 11개는 비교 net에 안 들어감; source = 코어 schematic + 표준셀 CDL + K1 패드 auCdl, 패드 17개) ↔ 오픈소스 연결 검사(탐침 174개 단선·합선 0, VDD·VSS 각각 한 net) + 코어 Netgen 일치. GPIO 9종 auCdl ↔ 키트 GDS Calibre LVS 9/9 CORRECT. v2 칩 Calibre CORRECT. 이력: 28-pad 칩(967bcad6…)도 Calibre CORRECT(golden/lvs-20261128)",
-      "pr_check": "연결 검사와 코어 LVS는 ASIC gate가 PR마다. 칩 단위 오픈소스 LVS는 미구현(asic-chip-lvs 미실행 허용)",
-      "evidence": ["golden/chip-openflow17-20261128/summary.json", "golden/lvs-20261128/summary.json", "golden/chip-v2-20261128/summary.json"],
-      "unverified": ["gpio-internal-lvs"],
-      "updated": "2026-11-28"
+      "scope": "오픈소스 흐름 SOP28 칩 1건(17-pad 제안 핀맵, 패드 내부 소자 포함)과 키트 GPIO 9종(셀마다 따로). source는 같은 K1 패드 auCdl",
+      "note": "17-pad 칩의 같은 GDS(ternary8_sop28, sha256 181d5a48…)에서 Calibre 칩 LVS CORRECT(VIRTUAL CONNECT 없음; ports 15/15, nets 2129/2129, R 7/7; source = 코어 schematic + 표준셀 CDL + K1 패드 auCdl, 패드 17개) ↔ 오픈소스 칩 LVS 일치(asic-chip-lvs, ports 15, MOS 3876·P2RES 7을 줄이기 뒤 같은 수로 대조, 2026-11-29). 같은 GDS에서 Calibre 추출 경고의 SCONNECT 거부 net 6개를 오픈소스 추출도 6개로 따로 둠. GPIO 9종: 같은 K1 auCdl ↔ 키트 GDS가 Calibre 9/9 CORRECT, 오픈소스 9/9 일치(golden/gpio-lvs-20261128). 일부러 틀린 패드 CDL 15개(저항 W·L·끝, 다이오드 크기·방향, ESD MOS finger·W, 연결)와 칩 source 4개(패드↔코어 교차, 패드 저항, ESD finger, PVSS 하나 뺌), 칩 GDS 2개(코어 VDD·VSS 공급선 끊음)는 모두 불일치(tests/asic/test_gpio_lvs.py). 이력: 28-pad 칩(967bcad6…)도 Calibre CORRECT ↔ 오픈소스 칩 LVS 일치(같은 GDS, 2026-11-29)",
+      "pr_check": "칩 LVS(asic-chip-lvs)와 연결 검사는 ASIC gate가 PR마다 오픈소스로. GPIO 9종 단독 대조는 verification/asic/gpio-qualification.json으로 따로 갱신. Calibre 재실행은 기준점에서",
+      "evidence": ["golden/chip-openflow17-20261128/summary.json", "golden/gpio-lvs-20261128/summary.json", "golden/lvs-20261128/summary.json", "golden/chip-v2-20261128/summary.json"],
+      "unverified": [],
+      "updated": "2026-11-29"
     },
     {
       "id": "spice",
