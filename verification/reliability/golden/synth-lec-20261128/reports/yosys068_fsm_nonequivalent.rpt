@@ -1,0 +1,217 @@
+Compared points are: Non-equivalent (reachable)
+  (G) + 47  DFF  /u_acc/Q_reg[11]
+  (R) + 42  DFF  /_795_/U$1
+Due to these Non-equivalent points:
+[DATA]
+  (G) + 791 DC   /u_controller/state_reg[0]
+  (R) + 573 INV  /_557_/U$1
+
+Compared points are: Non-equivalent (reachable)
+  (G) + 48  DFF  /u_acc/Q_reg[10]
+  (R) + 41  DFF  /_794_/U$1
+Due to these Non-equivalent points:
+[DATA]
+  (G) + 790 DC   /u_controller/state_reg[0]
+  (R) + 958 INV  /_757_/U$1
+
+Compared points are: Non-equivalent (reachable)
+  (G) + 49  DFF  /u_acc/Q_reg[9]
+  (R) + 40  DFF  /_793_/U$1
+Due to these Non-equivalent points:
+[DATA]
+  (G) + 789 DC   /u_controller/state_reg[0]
+  (R) + 969 INV  /_763_/U$1
+
+Compared points are: Non-equivalent (reachable)
+  (G) + 50  DFF  /u_acc/Q_reg[8]
+  (R) + 39  DFF  /_792_/U$1
+Due to these Non-equivalent points:
+[DATA]
+  (G) + 799 DC   /u_controller/state_reg[0]
+  (R) + 972 AND  /_766_/U$1
+
+Compared points are: Non-equivalent (reachable)
+  (G) + 51  DFF  /u_acc/Q_reg[7]
+  (R) + 38  DFF  /_791_/U$1
+Due to these Non-equivalent points:
+[DATA]
+  (G) + 798 DC   /u_controller/state_reg[0]
+  (R) + 511 AND  /_500_/U$1
+
+Compared points are: Non-equivalent (reachable)
+  (G) + 52  DFF  /u_acc/Q_reg[6]
+  (R) + 37  DFF  /_790_/U$1
+Due to these Non-equivalent points:
+[DATA]
+  (G) + 797 DC   /u_controller/state_reg[0]
+  (R) + 516 NOR  /_505_/U$1
+
+Compared points are: Non-equivalent (reachable)
+  (G) + 53  DFF  /u_acc/Q_reg[5]
+  (R) + 36  DFF  /_789_/U$1
+Due to these Non-equivalent points:
+[DATA]
+  (G) + 796 DC   /u_controller/state_reg[0]
+  (R) + 521 INV  /_510_/U$1
+
+Compared points are: Non-equivalent (reachable)
+  (G) + 54  DFF  /u_acc/Q_reg[4]
+  (R) + 35  DFF  /_788_/U$1
+Due to these Non-equivalent points:
+[DATA]
+  (G) + 795 DC   /u_controller/state_reg[0]
+  (R) + 526 INV  /_515_/U$1
+
+Compared points are: Non-equivalent (reachable)
+  (G) + 55  DFF  /u_acc/Q_reg[3]
+  (R) + 34  DFF  /_787_/U$1
+Due to these Non-equivalent points:
+[DATA]
+  (G) + 794 DC   /u_controller/state_reg[0]
+  (R) + 531 NOR  /_520_/U$1
+
+Compared points are: Non-equivalent (reachable)
+  (G) + 56  DFF  /u_acc/Q_reg[2]
+  (R) + 33  DFF  /_786_/U$1
+Due to these Non-equivalent points:
+[DATA]
+  (G) + 793 DC   /u_controller/state_reg[0]
+  (R) + 540 INV  /_529_/U$1
+
+Compared points are: Non-equivalent (reachable)
+  (G) + 57  DFF  /u_acc/Q_reg[1]
+  (R) + 20  DFF  /_773_/U$1
+Due to these Non-equivalent points:
+[DATA]
+  (G) + 792 DC   /u_controller/state_reg[0]
+  (R) + 622 NOR  /_599_/U$1
+
+Compared points are: Non-equivalent (reachable)
+  (G) + 58  DFF  /u_acc/Q_reg[0]
+  (R) + 32  DFF  /_785_/U$1
+Due to these Non-equivalent points:
+[DATA]
+  (G) + 788 DC   /u_controller/state_reg[0]
+  (R) + 545 INV  /_534_/U$1
+
+Compared points are: Non-equivalent (reachable)
+  (G) + 67  DFF  /u_tx/result_shift_reg[11]
+  (R) + 25  DFF  /_778_/U$1
+Due to these Non-equivalent points:
+[DATA]
+  (G) + 826 DC   /u_controller/state_reg[0]
+  (R) + 583 AND  /_566_/U$1
+
+Compared points are: Non-equivalent (reachable)
+  (G) + 68  DFF  /u_tx/result_shift_reg[10]
+  (R) + 24  DFF  /_777_/U$1
+Due to these Non-equivalent points:
+[DATA]
+  (G) + 825 DC   /u_controller/state_reg[0]
+  (R) + 590 AND  /_572_/U$1
+
+Compared points are: Non-equivalent (reachable)
+  (G) + 69  DFF  /u_tx/result_shift_reg[9]
+  (R) + 23  DFF  /_776_/U$1
+Due to these Non-equivalent points:
+[DATA]
+  (G) + 824 DC   /u_controller/state_reg[0]
+  (R) + 597 AND  /_578_/U$1
+
+Compared points are: Non-equivalent (reachable)
+  (G) + 70  DFF  /u_tx/result_shift_reg[8]
+  (R) + 22  DFF  /_775_/U$1
+Due to these Non-equivalent points:
+[DATA]
+  (G) + 838 DC   /u_controller/state_reg[0]
+  (R) + 608 INV  /_587_/U$1
+
+Compared points are: Non-equivalent (reachable)
+  (G) + 71  DFF  /u_tx/result_shift_reg[7]
+  (R) + 21  DFF  /_774_/U$1
+Due to these Non-equivalent points:
+[DATA]
+  (G) + 837 DC   /u_controller/state_reg[0]
+  (R) + 615 NOR  /_593_/U$1
+
+Compared points are: Non-equivalent (reachable)
+  (G) + 72  DFF  /u_tx/result_shift_reg[6]
+  (R) + 79  DFF  /_832_/U$1
+Due to these Non-equivalent points:
+[DATA]
+  (G) + 836 DC   /u_controller/state_reg[0]
+  (R) + 423 AND  /_431_/U$1
+
+Compared points are: Non-equivalent (reachable)
+  (G) + 73  DFF  /u_tx/result_shift_reg[5]
+  (R) + 19  DFF  /_772_/U$1
+Due to these Non-equivalent points:
+[DATA]
+  (G) + 835 DC   /u_controller/state_reg[0]
+  (R) + 629 NOR  /_605_/U$1
+
+Compared points are: Non-equivalent (reachable)
+  (G) + 74  DFF  /u_tx/result_shift_reg[4]
+  (R) + 18  DFF  /_771_/U$1
+Due to these Non-equivalent points:
+[DATA]
+  (G) + 834 DC   /u_controller/state_reg[0]
+  (R) + 636 INV  /_611_/U$1
+
+Compared points are: Non-equivalent (reachable)
+  (G) + 75  DFF  /u_tx/result_shift_reg[3]
+  (R) + 17  DFF  /_770_/U$1
+Due to these Non-equivalent points:
+[DATA]
+  (G) + 833 DC   /u_controller/state_reg[0]
+  (R) + 647 INV  /_617_/U$1
+
+Compared points are: Non-equivalent (reachable)
+  (G) + 76  DFF  /u_tx/result_shift_reg[2]
+  (R) + 16  DFF  /_769_/U$1
+Due to these Non-equivalent points:
+[DATA]
+  (G) + 832 DC   /u_controller/state_reg[0]
+  (R) + 654 INV  /_624_/U$1
+
+Compared points are: Non-equivalent (reachable)
+  (G) + 77  DFF  /u_tx/result_shift_reg[1]
+  (R) + 15  DFF  /_768_/U$1
+Due to these Non-equivalent points:
+[DATA]
+  (G) + 831 DC   /u_controller/state_reg[0]
+  (R) + 661 INV  /_631_/U$1
+
+Compared points are: Non-equivalent (reachable)
+  (G) + 78  DFF  /u_tx/result_shift_reg[0]
+  (R) + 14  DFF  /_767_/U$1
+Due to these Non-equivalent points:
+[DATA]
+  (G) + 823 DC   /u_controller/state_reg[0]
+  (R) + 668 INV  /_638_/U$1
+
+Compared points are: Non-equivalent (reachable)
+  (G) + 79  DFF  /u_controller/state_reg[3]
+  (R) + 31  DFF  /_784_/U$1
+Due to these Non-equivalent points:
+[DATA]
+  (G) + 803 DC   /u_controller/state_reg[0]
+  (R) + 550 INV  /_539_/U$1
+
+Compared points are: Non-equivalent (reachable)
+  (G) + 82  DFF  /u_controller/state_reg[0]
+  (R) + 76  DFF  /_829_/U$1
+Due to these Non-equivalent points:
+[DATA]
+  (G) + 806 DC   /u_controller/state_reg[0]
+  (R) + 416 NAND /_424_/U$1
+
+26 Non-equivalent point(s) reported
+26 compared point(s) reported
+================================================================================
+Compared points      PO     DFF       Total   
+--------------------------------------------------------------------------------
+Equivalent           6      40        46      
+--------------------------------------------------------------------------------
+Non-equivalent       0      26        26      
+================================================================================

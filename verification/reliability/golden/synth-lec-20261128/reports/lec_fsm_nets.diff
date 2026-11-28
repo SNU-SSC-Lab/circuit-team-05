@@ -1,0 +1,4 @@
+11a12
+> read fsm encoding $L1_FSM -golden
+14a16
+> set mapping method -nets

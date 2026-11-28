@@ -309,7 +309,7 @@ class UnverifiedListTests(unittest.TestCase):
         # synth-vs-genus left on 2026-11-28: RTL ↔ Genus and RTL ↔ Yosys formally proven (golden/synth-20261128).
         self.assertEqual([i['id'] for i in self.items], [
             'drc-unported-rules', 'drc-global-flags', 'gpio-internal-lvs',
-            'pnr-sta-vs-innovus-tempus', 'sdc-portability', 'pex', 'wire-rc-zero', 'pinmap-25'])
+            'pnr-sta-vs-innovus-tempus', 'pex', 'wire-rc-zero', 'pinmap-25'])
         for item in self.items:
             self.assertEqual(set(item), {'id', 'what', 'why', 'exit_evidence', 'allows_checks', 'docs'}, item['id'])
             for key in ('what', 'why', 'exit_evidence'):
@@ -332,10 +332,8 @@ class UnverifiedListTests(unittest.TestCase):
         # std-cell-netgen-11 closed 2026-11-28: lvs_reduce.py + netgen_setup.tcl match all 34 kit cells.
         self.assertNotIn('std-cell-netgen-11', items)
         self.assertIn('estimated.spef', items['wire-rc-zero']['what'])
-        # sdc-portability narrowed 2026-11-28: the flow SDC now lists the inputs; only a Tempus read is missing.
-        self.assertIn('Tempus', items['sdc-portability']['what'])
-        self.assertIn('get_ports {IN[0] IN[1] IN[2] IN[3] IN_VALID RST_N}', items['sdc-portability']['why'])
-        self.assertIn('remove_from_collection', items['sdc-portability']['why'])
+        # sdc-portability closed 2026-11-28: Tempus reads the flow's own SDC (golden/sdc-tempus-20261128).
+        self.assertNotIn('sdc-portability', items)
         # pnr-sta-vs-innovus-tempus narrowed 2026-11-28 (approved): chip timing only, no Innovus placement match.
         chip = items['pnr-sta-vs-innovus-tempus']
         self.assertEqual(chip['what'], 'GPIO·패키지 지연을 넣은 칩 단위 타이밍')
@@ -407,12 +405,16 @@ class TableTests(unittest.TestCase):
         self.assertIn('golden/pex-reference-20261128/README.md', rows['pex']['evidence'])
         self.assertIn('golden/spice-20261128/summary.json', rows['spice']['evidence'])
         self.assertIn('golden/sta-20261128/summary.json', rows['pnr-sta']['evidence'])
-        self.assertEqual(rows['synth']['evidence'], ['golden/synth-20261128/summary.json'])
+        self.assertEqual(rows['synth']['evidence'], ['golden/synth-20261128/summary.json',
+                                                     'golden/synth-lec-20261128/summary.json'])
+        self.assertIn('golden/sdc-tempus-20261128/summary.json', rows['pnr-sta']['evidence'])
+        self.assertNotIn('sdc-portability', rows['pnr-sta']['unverified'])
         self.assertTrue(rows['synth']['scope'].startswith('기준점 1건'))
         self.assertIn('기준점에서만', rows['synth']['pr_check'])
         self.assertIn('asic-synth-equiv', rows['synth']['pr_check'])
         self.assertIn('CI가 만든 Yosys netlist', rows['synth']['open_source'])
-        self.assertIn('상용 LEC 대조는 아님', rows['synth']['note'])
+        self.assertIn('Conformal LEC도 Equivalent(Genus·CI Yosys 0.33. 0.68은 net 이름 매핑 필요)', rows['synth']['note'])
+        self.assertNotIn('상용 LEC 대조는 아님', rows['synth']['note'])
         for key in ('lvs-cells', 'lvs-chip'):
             self.assertIn('golden/lvs-20261128/summary.json', rows[key]['evidence'])
 
@@ -1124,6 +1126,55 @@ class EvidenceSummaryTests(unittest.TestCase):
         self.assertIn('6fef0f3e70eb4c857500e3d697cd0017ab54d4dc8481fc014e9997bc3600ed24', readme)
         self.assertIn('상용 LEC', readme)
         self.assertFalse(list((RELIABILITY/'golden'/'synth-20261128').glob('*.v')))
+
+    def test_sdc_tempus_summary(self):
+        # Tempus reads the flow SDC: same 6 data ports, no SDC messages, slacks equal to the copy (2026-11-28 K4).
+        summary, readme = self.load('sdc-tempus-20261128')
+        folder = RELIABILITY/'golden'/'sdc-tempus-20261128'/'reports'
+        self.assertEqual(summary['meta']['tempus_version'], 'v23.14-s089_1')
+        self.assertEqual(summary['meta']['inputs_sha256']['constraints.sdc (흐름의 새 SDC)'],
+                         'af969d44482a78069a29432973a8d4a4b7c1545126e14a213953cd4d19667bb9')
+        ports = ['IN[0]', 'IN[1]', 'IN[2]', 'IN[3]', 'IN_VALID', 'RST_N']
+        self.assertEqual(summary['new_sdc']['input_delay_ports'], ports)
+
+        def slacks(name):
+            lines = (folder/name).read_text(encoding='utf-8').splitlines()[1:]
+            return sorted(tuple(line.split(',')[2:]) for line in lines)
+        for corner in ('nospef', 'typical', 'bestRC', 'worstRC'):
+            written = (folder/f'new_{corner}_written.sdc').read_text(encoding='utf-8')
+            delayed = sorted(re.findall(r'set_input_delay -add_delay 50 .*\[get_ports \{([^}]*)\}\]', written))
+            self.assertEqual(delayed, sorted(ports), corner)
+            self.assertEqual(len(re.findall(r'set_driving_cell -lib_cell BUFX2', written)), 4 * len(ports), corner)
+            self.assertIsNone(re.search(r'CTE-|TCLNL-', (folder/f'new_{corner}_sdc_messages.txt').read_text(encoding='utf-8')))
+            for kind in ('setup', 'hold'):
+                new, copy = slacks(f'new_{corner}_{kind}_paths.csv'), slacks(f'copy_{corner}_{kind}_paths.csv')
+                self.assertEqual(len(new), 72, (corner, kind))
+                self.assertEqual(new, copy, (corner, kind))
+            worst = summary['slack_compare']['worst_ns'][corner]
+            self.assertEqual(min(float(s) for _, s in slacks(f'new_{corner}_setup_paths.csv')), worst['setup'])
+            self.assertEqual(min(float(s) for _, s in slacks(f'new_{corner}_hold_paths.csv')), worst['hold'])
+        self.assertIn('af969d44482a78069a29432973a8d4a4b7c1545126e14a213953cd4d19667bb9', readme)
+
+    def test_synth_lec_summary(self):
+        # Conformal LEC: Genus and CI Yosys 0.33 Equivalent; 0.68 needs net-name mapping (2026-11-28 L1).
+        summary, readme = self.load('synth-lec-20261128')
+        folder = RELIABILITY/'golden'/'synth-lec-20261128'/'reports'
+        self.assertEqual(summary['meta']['conformal_version'], 'lec 24.10-s500 (-XL)')
+        for key, report, eq in (('genus', 'genus_verification.rpt', 70), ('yosys_033', 'yosys033_fsm_verification.rpt', 72),
+                                ('yosys_068', 'yosys068_fsm_nets_verification.rpt', 72)):
+            r = summary['results'][key]
+            self.assertEqual((r['compare'], r['eq'], r['non_eq'], r['abort']), ('PASS', eq, 0, 0), key)
+            text = (folder/report).read_text(encoding='utf-8')
+            self.assertRegex(text, r'Compare Results:\s+PASS')
+            self.assertRegex(text, rf'Number of EQ compare points:\s+{eq}\b')
+            self.assertRegex(text, r'Number of NON-EQ compare points:\s+0\b')
+        failed = (folder/'yosys068_fsm_verification.rpt').read_text(encoding='utf-8')
+        self.assertRegex(failed, r'Number of NON-EQ compare points:\s+26\b')
+        self.assertIn('set mapping method -nets', (folder/'lec_fsm_nets.diff').read_text(encoding='utf-8'))
+        self.assertEqual(summary['results']['genus']['netlist_sha256'],
+                         '6fef0f3e70eb4c857500e3d697cd0017ab54d4dc8481fc014e9997bc3600ed24')
+        self.assertIn('통과가 아니었다', readme)
+        self.assertFalse(list((RELIABILITY/'golden'/'synth-lec-20261128').rglob('*.v')))
 
     def test_spice_summary(self):
         summary, readme = self.load('spice-20261128')

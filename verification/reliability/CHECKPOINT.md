@@ -93,7 +93,7 @@ KLayout 구현이 없는 규칙의 fixture golden이다. 항목 형식은 DRC fi
 
 ### 합성 대조 (`golden/synth-YYYYMMDD/summary.json`)
 
-같은 RTL로 Genus netlist를 받고(서버), 로컬에서 Genus netlist와 Yosys netlist를 각각 RTL과 대조한다. 흐름 검사 `asic-synth-equiv`와 같은 스크립트다. 검사는 포트·클록 구조 검사, 다음 상태 형식 증명, 리셋 뒤 출발 조건(유계 SAT)이다. Genus netlist는 저장소에 넣지 않고 sha256만 적는다. 판정은 오픈소스 형식 검증이므로 상용 LEC(Conformal) 결과를 받으면 함께 적는다.
+같은 RTL로 Genus netlist를 받고(서버), 로컬에서 Genus netlist와 Yosys netlist를 각각 RTL과 대조한다. 흐름 검사 `asic-synth-equiv`와 같은 스크립트다. 검사는 포트·클록 구조 검사, 다음 상태 형식 증명, 리셋 뒤 출발 조건(유계 SAT)이다. Genus netlist는 저장소에 넣지 않고 sha256만 적는다. 같은 RTL·netlist를 Conformal LEC으로도 대조해 상용 판정을 따로 남긴다(`golden/synth-lec-YYYYMMDD/`, 아래).
 
 ```
 python scripts/asic/synth_equiv.py --netlist <Genus netlist> --liberty <키트 tt Liberty> --out <새 폴더> --cell-models <키트 Verilog 셀 모델>
@@ -103,6 +103,14 @@ python scripts/asic/synth_equiv.py --netlist <결과>/synth/netlist.v --liberty 
 - 두 실행 모두 `summary.json`의 `status`가 `pass`여야 한다(포트·클록 구조 통과, 모든 짝 증명, 리셋 뒤 출발 조건 통과, 셀 모델 다름 없음). `problems`가 비어 있어야 한다.
 - Yosys가 FSM을 다시 부호화하면 합성 로그(`synth.log`)의 `FSM_RECODE` 표가 필요하다. 없으면 상태 레지스터를 짝짓지 못해 실패한다.
 - 같은 팀 시험을 두 netlist에 돌린 결과(시험, 증명 아님)와 일부러 고친 netlist가 실패하는 확인을 함께 적는다. golden에는 상용 출력(Genus netlist 해시·`report_gates`)과 오픈소스 판정 기록을 나눠 적는다. 예시는 `golden/synth-20261128/`이다.
+
+### 합성 상용 판정 (`golden/synth-lec-YYYYMMDD/summary.json`)
+
+Conformal LEC으로 RTL(golden) ↔ netlist(revised)를 대조한다. 키트 Liberty를 `read library -liberty -both`로 읽고 `set flatten model -seq_constant`, `add compared points -all`, `compare`를 쓴다. 2026-11-28 실행(`golden/synth-lec-20261128/`)에서 배운 것:
+
+- 레거시 dofile은 `$env(X)`를 풀지 못한다. 셸 환경 변수는 `$X`로 쓴다.
+- Yosys netlist는 flop 인스턴스 이름이 일련번호이고 상태 레지스터를 one-hot으로 다시 부호화한다. `read fsm encoding <표> -golden`(합성 로그 `FSM_RECODE` 표를 Conformal 형식으로 옮긴 것)과 `set mapping method -nets`를 함께 쓴다. 부호표만 주면 기능 기반 매핑이 짝을 잘못 지어 Non-equivalent가 날 수 있다(0.68 netlist에서 26개).
+- 판정 조건: `report verification`의 Compare Results가 PASS, Non-eq 0, Abort 0, 미매핑은 unreachable만. golden에는 `verification.rpt`·`statistics.rpt`·`unmapped.rpt`와 dofile 변경 diff, 실패한 실행의 보고서를 함께 둔다.
 
 ## 6. 첫 사례
 
@@ -115,6 +123,7 @@ python scripts/asic/synth_equiv.py --netlist <결과>/synth/netlist.v --liberty 
 - 오픈소스 흐름 코어·SOP28 칩의 DRC·ANT·LVS → `golden/chip-openflow-20261128/`
 - v2 칩의 DRC·ANT·LVS → `golden/chip-v2-20261128/`
 - 2차(같은 날): 아직 KLayout에 없는 113개 규칙·전역 플래그·ANT deck 12개 검사의 fixture 857개 → `golden/drc-unported-20261128/`(ANT 102개는 KLayout 이식 뒤 `golden/ant-fixtures-20261128/`로, 금속·via·PAD 17개 규칙의 228개는 `golden/drc-fixtures-20261128c/`로, SKEW·POLY2 저항 11개 규칙의 49개는 `golden/drc-fixtures-20261128e/`로 옮김), 코어·SOP28 칩·표준셀 34종·GPIO 9종 LVS → `golden/lvs-20261128/`, OpenSTA ↔ Tempus 타이밍 → `golden/sta-20261128/`, ngspice ↔ Spectre → `golden/spice-20261128/`, Calibre xRC 기준 자료(파일은 저장소 밖) → `golden/pex-reference-20261128/`, 같은 RTL의 Genus·Yosys netlist ↔ RTL 형식 증명(Genus netlist는 저장소 밖) → `golden/synth-20261128/`
+- 3차(같은 날, 서버 묶음 K4·L1): 흐름의 새 SDC를 Tempus가 읽은 기록 → `golden/sdc-tempus-20261128/`, Conformal LEC RTL ↔ Genus·Yosys 0.33·0.68 → `golden/synth-lec-20261128/`
 
 ## 7. 2026-11-28 실행에서 배운 절차
 
@@ -130,7 +139,7 @@ python scripts/asic/synth_equiv.py --netlist <결과>/synth/netlist.v --liberty 
 - 묶음마다 `REQUEST.md`(정확한 명령·header 변경), `SHA256SUMS`(입력), 결과 README(도구 판, deck·입력 sha256, 실제 명령, 지시서와 다르게 한 점)를 둔다.
 - 결과 CSV는 열을 고정한다(`gds,target_rule,target_rule_count,other_rules_fired,status,calibre_exit,run_ms`). `status`는 실행 상태일 뿐이고, 의도와의 비교는 로컬에서 한다.
 - 저장소에는 판정에 필요한 요약(`golden.json` 또는 `summary.json` + `README.md`)과 해시만 넣는다. DSPF·SPEF·svdb·GDS·원본 보고서는 저장소 밖 근거 묶음에 두고, README에는 실행일과 sha256으로 가리킨다. 로컬 컴퓨터 경로도 적지 않는다.
-- 두 도구를 비교할 때는 입력을 같게 만든 방법을 적는다. 이름 형식 차이(SPEF의 인스턴스 `X` 접두어, 넷 이름 대소문자)를 로컬에서 고쳤다면 고친 규칙과 개수, 고친 파일의 sha256을 남긴다. 한 도구만 읽는 제약 문법(OpenSTA 전용 `delete_from_list`)은 다른 도구용 사본을 만들고 정확한 diff를 적는다.
+- 두 도구를 비교할 때는 입력을 같게 만든 방법을 적는다. 이름 형식 차이(SPEF의 인스턴스 `X` 접두어, 넷 이름 대소문자)를 로컬에서 고쳤다면 고친 규칙과 개수, 고친 파일의 sha256을 남긴다. 한 도구만 읽는 제약 문법(OpenSTA 전용 `delete_from_list`)은 다른 도구용 사본을 만들고 정확한 diff를 적는다. 흐름 SDC는 2026-11-28부터 표준 `get_ports` 나열이라 Tempus가 그대로 읽는다(`golden/sdc-tempus-20261128/`).
 
 ### deck 수정이 불가피할 때
 

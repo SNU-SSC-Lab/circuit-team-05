@@ -1,0 +1,15 @@
+Unmapped point (unreachable: all paths to outputs are blocked):
+  (G)   63  DFF  /u_tx/result_shift_reg[15]
+Unmapped point (unreachable: all paths to outputs are blocked):
+  (G)   64  DFF  /u_tx/result_shift_reg[14]
+Unmapped point (unreachable: all paths to outputs are blocked):
+  (G)   65  DFF  /u_tx/result_shift_reg[13]
+
+3 unmapped points reported
+================================================================================
+Golden:
+--------------------------------------------------------------------------------
+Unmapped points   DFF       Total   
+--------------------------------------------------------------------------------
+Unreachable       3         3       
+================================================================================
