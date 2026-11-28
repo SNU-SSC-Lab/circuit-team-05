@@ -274,7 +274,7 @@ class OrientationTests(unittest.TestCase):
         cls.result = run_cases(BATCH3_RULES, ORIENTATION_BATCH)
 
     def test_every_orientation_gives_the_calibre_verdict(self):
-        self.assertEqual(len(self.result), 142*8)
+        self.assertEqual(len(self.result), (142+33)*8)  # C1a moved fixtures + C10 fixtures
         self.assertEqual({row[0] for row in self.result}, set(BATCH3_RULES))
         wrong = [row[:4] for row in self.result if row[4] != row[5]]
         self.assertEqual(wrong, [])

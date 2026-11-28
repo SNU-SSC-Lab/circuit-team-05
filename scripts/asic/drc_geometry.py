@@ -254,16 +254,18 @@ def check(layout, top, selected=None):
                 errors.append(kept)
         elif kind == 'gate_length_over':
             # Deck `A = POLY1 INSIDE EDGE ACT`, `B = INT A <= v REGION`, `NOT ALLGATE B`: the gate area that
-            # no pair of facing A edges spans at <= v. INT is internal: pairs are taken inside one polygon of
-            # POLY1 AND ACT (Euclidean, shielded), so two fingers never span the field between them. Each
-            # pair edge is cut down to its parts on A, and the region is the quadrilateral of those parts.
-            # This matches every Calibre case so far: the trapezoid of a full and a cut-short edge leaves the
-            # gate-end triangles (mutation 0525-POB4-v3, 4 markers); bent and 45-degree gates are covered by
-            # their own pairs (C10 0058, 0092, 0095 clean; 0060 45-degree length 100.0132 fires). Pairs
-            # across fingers (thousands of overlapping spans in the kit GPIO) are never made.
+            # no pair of facing A edges spans at <= v. B is taken as the union of two kinds of pair region,
+            # the reading that matches every Calibre verdict so far (no single simple reading does):
+            # - every pair of A edges, by projection: where the two edges project onto each other. A gate end
+            #   that only one edge reaches stays out (mutation 0525-POB4-v3: Calibre 4), and a pair with an
+            #   edge of another finger can cover a strip of a notched gate (mutation 0008-AND2X2-v2: Calibre 0)
+            # - pairs inside one polygon of POLY1 AND ACT (Euclidean, shielded), cut to their A parts, as the
+            #   quadrilateral of those parts: this covers the corner of a bent gate and the ends of a 45-degree
+            #   gate (C10 0058, 0092, 0095: Calibre 0; 0060, 45-degree length 100.0132: Calibre fires)
             poly, act, gate = regions
-            on_a = collinear_parts(poly.edges().inside_part(act))
-            spans = pya.Region()
+            a = poly.edges().inside_part(act)
+            on_a = collinear_parts(a)
+            spans = a.width_check(scale(value)+1, False, pya.Edges.Projection).polygons()
             for pair in (poly & act).width_check(scale(value)+1).each():
                 for first in on_a(pair.first):
                     for second in on_a(pair.second):

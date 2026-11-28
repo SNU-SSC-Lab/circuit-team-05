@@ -108,7 +108,7 @@ python scripts/asic/synth_equiv.py --netlist <결과>/synth/netlist.v --liberty 
 
 2026-11-28 실행이 첫 기준점이다. Calibre `v2023.4_17.10`, 키트 deck 무수정으로 다음을 받았다.
 
-- DRC fixture 427개(첫 묶음 기록): 425 일치, 2개 Calibre 거부(dbu). 아래 둘러싸기 묶음과 합치면 451개 중 449개 일치, 2개 제외(금속·via·PAD 묶음 228개와 active·poly·implant·contact 묶음 142개를 더한 지금은 821개 중 819개 일치, 2개 제외). 입력 묶음 sha256 `a125b25350f984c46dde3d9c73f172bd085508ac540eddb35b86709e18a394d8`, 생성 커밋 `303bcb6` → `golden/drc-fixtures-20261128/`
+- DRC fixture 427개(첫 묶음 기록): 425 일치, 2개 Calibre 거부(dbu). 아래 둘러싸기 묶음과 합치면 451개 중 449개 일치, 2개 제외(금속·via·PAD 묶음 228개, active·poly·implant·contact 묶음 142개와 그 추가 시험 33개를 더한 지금은 854개 중 852개 일치, 2개 제외). 입력 묶음 sha256 `a125b25350f984c46dde3d9c73f172bd085508ac540eddb35b86709e18a394d8`, 생성 커밋 `303bcb6` → `golden/drc-fixtures-20261128/`
 - 둘러싸기 경계 fixture 24개(`0427`~`0450`): 24개 모두 정의의 기대값과 같음 → `golden/drc-fixtures-20261128b/`. 두 묶음을 합쳐 fixture 451개 중 449개 일치, 2개 제외(2026-11-28 첫 기준점 기록)
 - 키트 셀 변형본 695개(1차, `mutate.py`): 81개 Calibre 거부(자기 교차) → `golden/drc-mutations-20261128/`
 - 키트 셀 604개 + 코어 창 196개 변형본 800개(2차, `mutate_v2.py`): Calibre 거부 0 → `golden/drc-mutations-20261128b/`

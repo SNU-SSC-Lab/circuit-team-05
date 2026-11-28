@@ -130,6 +130,7 @@ verification/reliability/
     drc-fixtures-20261128b/  둘러싸기 규칙 fixture 24개(0427~0450, 일부 겹침·겹침 없음·안쪽 섬·바깥 근접)의 Calibre 판정
     drc-fixtures-20261128c/  금속·via·PAD 17개 규칙 fixture 228개(0553~0780)의 Calibre 판정(pending golden에서 항목 그대로 옮김, SPEC 0021)
     drc-fixtures-20261128d/  active·poly·implant·contact 21개 규칙 fixture 142개(0781~0922)의 Calibre 판정(같은 방식, SPEC 0021 묶음 3)
+    drc-fixtures-20261128f/  같은 21개 규칙의 추가 fixture 33개(0923~0955)의 Calibre 판정(2026-11-28 C10, SPEC 0021 묶음 3)
     drc-mutations-20261128/  키트 셀 변형본 695개의 형상 해시와 Calibre 발동 규칙(81개는 Calibre 입력 거부)
     drc-mutations-20261128b/ 2차 변형본 800개(키트 셀 604 + 코어 창 196, 모두 Calibre 검사)
     drc-unported-20261128/   pending golden: 미구현 113개 규칙·전역 플래그·ANT deck 12개 검사의 fixture 857개 Calibre 판정(ANT 102개·금속·via·PAD 228개·active·poly·implant·contact 142개는 옮겨짐, 파일은 그대로)
@@ -147,7 +148,7 @@ verification/reliability/
 
 | 행 (`id`) | 단계 | 판정 | 근거 요약 | CI가 PR마다 확인하는 것 |
 | --- | --- | --- | --- | --- |
-| `drc-fixtures` | DRC 규칙 판정 | 일치 | 구현 134개 규칙의 fixture 821개 중 819개 대상 규칙 발동 여부 일치, 2개(0169·0170) Calibre 입력 거부로 제외(금속·via·PAD 228개와 active·poly·implant·contact 142개는 SPEC 0021) | `reliability-table`: fixture를 다시 만들어 `verified` 규칙의 KLayout 판정이 fixture golden(`drc-fixtures-*`·`ant-fixtures-*`)과 같은지(`reliability.py check`) |
+| `drc-fixtures` | DRC 규칙 판정 | 일치 | 구현 134개 규칙의 fixture 854개 중 852개 대상 규칙 발동 여부 일치, 2개(0169·0170) Calibre 입력 거부로 제외(금속·via·PAD 228개와 active·poly·implant·contact 142개 + C10 33개는 SPEC 0021) | `reliability-table`: fixture를 다시 만들어 `verified` 규칙의 KLayout 판정이 fixture golden(`drc-fixtures-*`·`ant-fixtures-*`)과 같은지(`reliability.py check`) |
 | `drc-mutations` | DRC 실제 형상 변형본 | 일치 | 1차 609개 × 134개 규칙 = 81,606 판정 불일치 0(81개 거부·빈 셀 5개 제외), 2차 키트 셀 602개 × 134개 = 80,668 판정 불일치 0(빈 셀 2개 제외), 같은 코어 GDS를 준 기준점 대조로 코어 창까지 798개 × 134개 = 106,932 판정 불일치 0 | 경로 필터에 걸린 PR과 main push에서 키트 부분을 다시 만들어 대조(`check-mutations`). 코어 창 196개는 기준점 전용 |
 | `drc-unported` | DRC 미구현 규칙 | 근거 없음 | 75개 규칙 + ACUTE·NONSIMPLE fixture 385개의 Calibre golden 확보, KLayout 판정 없음(처음 755개 중 228개·142개는 SPEC 0021에서 옮김) | 판정 대조 없음. 정의와 golden이 1:1인지(`check-pending`) |
 | `drc-chip-v2` | DRC 실제 칩 (v2, 상용 흐름) | 일치 | seal ring 없음 0 ↔ 0, 있음 0 ↔ 1(`1.PWL.bad1`, KLayout 미구현) | 없음. v2 GDS는 저장소 밖(11-27 결정), 기준점에서만 |
