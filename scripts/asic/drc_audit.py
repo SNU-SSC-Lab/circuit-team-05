@@ -47,8 +47,7 @@ def main():
         if set(geometry['rules']) != set(PORTS) or geometry['top'] != args.top:
             raise ValueError('missing geometry check or wrong GDS top')
         census = drc_vacuity.census([{'gds': args.gds, 'top': args.top}], timeout=600)[0]
-        (out/'layers.json').write_text(json.dumps(census, indent=1)+'
-')
+        (out/'layers.json').write_text(json.dumps(census, indent=1)+'\n')
         vacuity = drc_vacuity.verdicts(analysis, drc_vacuity.unported(catalog), drc_vacuity.present(census))
         if sha(args.gds.read_bytes()) != before:
             raise ValueError('GDS changed during the audit')
