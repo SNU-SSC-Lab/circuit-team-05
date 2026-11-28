@@ -94,11 +94,11 @@ for name, layers, value in [
     ('7.CONT.S4', 'POLY1_FIELD ACT_ON_CONT', .75),
     ('7.CONT.S6', 'POLY2 ACT_ON_CONT', 1), ('7.CONT.S7', 'POLY1_ON_CONT POLY2_RES', 1.25),
     ('7.CONT.S8', 'CONT_ON_PL2_ONLY POLY1', 1.25)]:
-    add(name, 'separation_unshielded', layers, value)
-add('7.CONT.S3', 'separation_unshielded_each', 'NGATE PGATE ACT_ON_CONT', .75)
+    add(name, 'separation_outside', layers, value)
+add('7.CONT.S3', 'separation_outside', 'NGATE PGATE ACT_ON_CONT', .75)
 add('3.PL1.O', 'endcap', 'POLY1_ON_ACT ACT', .5)
 for name, layers in [('5.NSD.E', 'NSD ACT'), ('6.PSD.E', 'PSD ACT')]:
     add(name, 'edge_band_overlap', layers, .5)
 for name, layers in [('5.NSD.bad1', 'NSD NSD_HOLDER'), ('6.PSD.bad1', 'PSD PSD_HOLDER')]:
-    add(name, 'not_interacting', layers)
+    add(name, 'not_interacting_strict', layers)
 add('7.CONT.E4', 'enclosure', 'CONT_NOT_PL1_PL2 POLY2_NOT_RES', .5)

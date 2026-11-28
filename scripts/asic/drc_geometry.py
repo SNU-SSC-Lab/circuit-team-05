@@ -1,5 +1,6 @@
 """KLayout geometry ports of named NSPL checks, not qualified full-process DRC."""
 import json
+import math
 import os
 from pathlib import Path
 import pya
@@ -14,6 +15,60 @@ LAYERS = dict(CHIPBOUNDARY=0, KEY=1, NWELL=2, PWELL=3, HNWELL=4, HPWELL=5,
               PAD=37, RES=51, ESD=52, CAP=53, HVMS=54, HVMA=55, BJT=56,
               DIODE=57, NODRC=58, ESDD=59, LVSD=60)
 MASKED = set('NWELL HNWELL HPWELL DWELL DNWELL DPWELL ACT POLY1 POLY2 NSD PSD FVTN FVTP VTN VTP NHRI PHRI NPI PPI NDRIFT PDRIFT TGOX JISO TISO CONT MET1 VIA1 MET2 VIA2 MET3 PAD'.split())
+
+def interacting_strict(region, other):
+    """Calibre INTERACT as the C10 fixtures show it (2026-11-28): polygons sharing area or a boundary segment
+    with `other`. One shared vertex is not an interaction (C10 0065·0066·0067·0096·0098: Calibre treats
+    vertex-only contact as apart; a shared edge counts, C1a 0207). KLayout `interacting` also takes vertices."""
+    touching = region.interacting(other)
+    shared = (touching.edges() & other.edges()).with_length(1, None, False)
+    return touching.overlapping(other) | touching.interacting(shared)
+
+
+def collinear_parts(edges):
+    """A function: edge -> the parts of it that lie on `edges` (collinear overlap, either direction)."""
+    lines = {}
+
+    def line(edge):
+        dx, dy = edge.dx(), edge.dy()
+        step = math.gcd(abs(dx), abs(dy)) or 1
+        ux, uy = dx//step, dy//step
+        if ux < 0 or ux == 0 and uy < 0:
+            ux, uy = -ux, -uy
+        return (ux, uy, uy*edge.p1.x-ux*edge.p1.y), ux*edge.p1.x+uy*edge.p1.y, ux*edge.p2.x+uy*edge.p2.y
+
+    for edge in edges.each():
+        key, t1, t2 = line(edge)
+        lines.setdefault(key, []).append((min(t1, t2), max(t1, t2)))
+    for key, spans in lines.items():
+        spans.sort()
+        merged = [list(spans[0])]
+        for lo, hi in spans[1:]:
+            if lo <= merged[-1][1]:
+                merged[-1][1] = max(merged[-1][1], hi)
+            else:
+                merged.append([lo, hi])
+        lines[key] = merged
+
+    def parts(edge):
+        key, t1, t2 = line(edge)
+        lo, hi = min(t1, t2), max(t1, t2)
+        result = []
+        for a, b in lines.get(key, []):
+            s, e = max(a, lo), min(b, hi)
+            if e > s:
+                # back to points on the edge, keeping its direction
+                f1, f2 = (s-t1)/(t2-t1), (e-t1)/(t2-t1)
+                p = lambda f: pya.Point(round(edge.p1.x+f*edge.dx()), round(edge.p1.y+f*edge.dy()))
+                result.append(pya.Edge(p(min(f1, f2)), p(max(f1, f2))))
+        return result
+    return parts
+
+
+def inside_wholly(edge, region):
+    """True when the whole edge lies inside `region` (its interior, not on the boundary)."""
+    return edge.length() > 0 and pya.Edges([edge]).inside_part(region).length() == edge.length()
+
 
 def check(layout, top, selected=None):
     if top is None or top.is_empty():
@@ -96,13 +151,15 @@ def check(layout, top, selected=None):
     poly1_edges = reg['POLY1'].edges()
     reg['NGATE_W'], reg['PGATE_W'] = reg['NGATE'].edges() & poly1_edges, reg['PGATE'].edges() & poly1_edges
     reg['POLY1_FIELD'] = reg['POLY1']-reg['ALLGATE']
-    reg['POLY1_TR'] = reg['POLY1'].interacting(reg['ACT'])
-    reg['TR_POLY1'] = reg['ACT'].interacting(reg['POLY1_TR'])
-    reg['ACT_ON_CONT'] = reg['CONT'].interacting(reg['ACT'])
+    # The INTERACT selections of this batch leave out vertex-only contact (interacting_strict).
+    reg['POLY1_TR'] = interacting_strict(reg['POLY1'], reg['ACT'])
+    reg['TR_POLY1'] = interacting_strict(reg['ACT'], reg['POLY1_TR'])
+    reg['ACT_ON_CONT'] = interacting_strict(reg['CONT'], reg['ACT'])
     reg['PPRES'] = reg['POLY2'] & reg['LVSD'] & reg['RES']
-    reg['POLY2_RES'] = reg['POLY2'].interacting(reg['PPRES'])
-    reg['CONT_ON_PL2_ONLY'] = reg['CONT'].interacting(reg['POLY2'].not_interacting(reg['POLY1']))
-    reg['CONT_NOT_PL1_PL2'] = reg['CONT'].not_interacting(reg['POLY2'] & reg['POLY1'])
+    reg['POLY2_RES'] = interacting_strict(reg['POLY2'], reg['PPRES'])
+    pl2_only = reg['POLY2']-interacting_strict(reg['POLY2'], reg['POLY1'])
+    reg['CONT_ON_PL2_ONLY'] = interacting_strict(reg['CONT'], pl2_only)
+    reg['CONT_NOT_PL1_PL2'] = reg['CONT']-interacting_strict(reg['CONT'], reg['POLY2'] & reg['POLY1'])
     reg['POLY2_NOT_RES'] = reg['POLY2']-reg['RES']
     # 5.NSD.bad1 / 6.PSD.bad1: what an implant must interact, `(A OR B) OR ACT`.
     for imp in ('NSD', 'PSD'):
@@ -130,11 +187,20 @@ def check(layout, top, selected=None):
             # EXCLUDE SHIELDED, so measure unshielded. Coincident edges face the same way and are not pairs.
             errors = [regions[0].separation_check(regions[1], scale(value), False, pya.Region.Euclidian,
                                                   None, None, None, False)]
-        elif kind == 'separation_unshielded_each':
-            # Deck `TwoSpace_check NGATE ACT_ON_CONT v` and `TwoSpace_check PGATE ACT_ON_CONT v`: each of the
-            # first layers against the last one, apart (an NGATE abutting a PGATE keeps its own edge).
-            errors = [first.separation_check(regions[-1], scale(value), False, pya.Region.Euclidian,
-                                             None, None, None, False) for first in regions[:-1]]
+        elif kind == 'separation_outside':
+            # Deck `EXT a b < v ABUT < 90 SINGULAR REGION` (TwoSpace_check), each first layer against the last
+            # one apart (7.CONT.S3: `TwoSpace_check NGATE ACT_ON_CONT` and `PGATE ACT_ON_CONT`, so an NGATE
+            # abutting a PGATE keeps its own edge). Unshielded as separation_unshielded, but an edge lying
+            # inside the other layer is not measured: without INSIDE ALSO, Calibre EXT leaves it out (C10 0063:
+            # a poly end inside ACT A 0.4 from ACT B, 0064: a field poly ending inside the contact; both clean).
+            last = regions[-1]
+            for first in regions[:-1]:
+                kept = pya.EdgePairs()
+                for pair in first.separation_check(last, scale(value), False, pya.Region.Euclidian,
+                                                   None, None, None, False).each():
+                    if not (inside_wholly(pair.first, last) or inside_wholly(pair.second, first)):
+                        kept.insert(pair)
+                errors.append(kept)
         elif kind == 'enclosure':
             # Deck: ENC inner outer < v ABUT < 90 SINGULAR OVERLAP REGION. ENC compares
             # interacting layers only: contacts solely on ACT must not fail the separate
@@ -151,6 +217,9 @@ def check(layout, top, selected=None):
             errors = [regions[0].not_interacting(regions[1])]
         elif kind == 'interacting':
             errors = [regions[0].interacting(regions[1])]
+        elif kind == 'not_interacting_strict':
+            # Deck NOT INTERACT with Calibre's vertex rule (interacting_strict; C10 0066, 0098).
+            errors = [regions[0]-interacting_strict(regions[0], regions[1])]
         elif kind == 'overlap':
             errors = [regions[0] & regions[1]]
         elif kind == 'overlap_except':
@@ -172,32 +241,52 @@ def check(layout, top, selected=None):
             # Deck `ENC NGATE_W ACT < v`: edge layers (all but the last) inside the last layer by v. ENC does
             # not measure an edge lying on the outer edge (a gate whose poly ends flush with the ACT edge:
             # C1a 3.PL1.O endcap-0, Calibre 2.ACT.E1 clean), so those parts are left out.
+            # A pair that touches (distance 0: the measured edge meets the ACT edge, at an angle or end to end
+            # on one line) is not measured either; ENC without ABUT leaves abutting edges alone (C10 0089: the
+            # rest of a gate edge meeting the collinear ACT edge, 0094: a 45-degree gate edge meeting the ACT
+            # edge; both clean).
             outer = regions[-1].edges()
-            errors = [(edges-outer).inside_check(outer, scale(value)) for edges in regions[:-1]]
+            for edges in regions[:-1]:
+                kept = pya.EdgePairs()
+                for pair in (edges-outer).inside_check(outer, scale(value)).each():
+                    if pair.distance() > 0:
+                        kept.insert(pair)
+                errors.append(kept)
         elif kind == 'gate_length_over':
             # Deck `A = POLY1 INSIDE EDGE ACT`, `B = INT A <= v REGION`, `NOT ALLGATE B`: the gate area that
-            # no pair of facing POLY1 edges inside ACT spans at <= v. The region of a pair is where the two
-            # edges project onto each other: a gate end that only one edge reaches is not covered (mutation
-            # 0525-POB4-v3, ACT grown 0.2 past a finger's poly edge on one side: Calibre 4 markers). Projection
-            # pairs are cheap (kit GPIO 0.2 s); Euclidean pairs, which would also cover that gate end, took
-            # 180 s there because the spans across many fingers overlap.
+            # no pair of facing A edges spans at <= v. INT is internal: pairs are taken inside one polygon of
+            # POLY1 AND ACT (Euclidean, shielded), so two fingers never span the field between them. Each
+            # pair edge is cut down to its parts on A, and the region is the quadrilateral of those parts.
+            # This matches every Calibre case so far: the trapezoid of a full and a cut-short edge leaves the
+            # gate-end triangles (mutation 0525-POB4-v3, 4 markers); bent and 45-degree gates are covered by
+            # their own pairs (C10 0058, 0092, 0095 clean; 0060 45-degree length 100.0132 fires). Pairs
+            # across fingers (thousands of overlapping spans in the kit GPIO) are never made.
             poly, act, gate = regions
-            spans = poly.edges().inside_part(act).width_check(scale(value)+1, False, pya.Edges.Projection)
-            errors = [gate-spans.polygons()]
+            on_a = collinear_parts(poly.edges().inside_part(act))
+            spans = pya.Region()
+            for pair in (poly & act).width_check(scale(value)+1).each():
+                for first in on_a(pair.first):
+                    for second in on_a(pair.second):
+                        spans.insert(pya.EdgePair(first, second).polygon(0))
+            errors = [gate-spans]
         elif kind == 'space_region_not_interacting':
             # Deck `A = EXT POLY1 < v ABUT < 90 SINGULAR REGION`, `NOT INTERACT A ACT`. A SINGULAR pair
             # (two polygons touching at one vertex) spans no area, and EdgePairs.polygons() drops zero-area
             # polygons; such a pair stays a violation unless its edges touch the second layer (C1b
             # corner-touch-singular: Calibre fires on the same EXT ... SINGULAR).
+            # NOT INTERACT follows interacting_strict: a region meeting ACT at one vertex stays (C10 0065).
             spaced, other = regions
             areas, singular = pya.Region(), pya.Edges()
             for pair in spaced.space_check(scale(value)).each():
                 region = pair.polygon(0)
                 if region.area() > 0:
                     areas.insert(region)
-                elif pya.Edges([pair.first, pair.second]).interacting(other).is_empty():
+                    continue
+                line = pya.Edges([pair.first, pair.second])
+                if line.inside_part(other).is_empty() and \
+                        (line & other.edges()).with_length(1, None, False).is_empty():
                     singular.insert(pair.first)
-            errors = [areas.not_interacting(other), singular]
+            errors = [areas-interacting_strict(areas, other), singular]
         elif kind == 'endcap':
             # Deck `INT (POLY1_ON_ACT NOT ACT) < v ABUT < 90` and `COIN EDGE POLY1_ON_ACT ACT`.
             poly, act = regions

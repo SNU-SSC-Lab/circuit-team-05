@@ -713,7 +713,7 @@
       "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
       "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 8
+      "fixture_definitions": 10
     },
     {
       "source_line": 547,
@@ -752,7 +752,7 @@
       "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
       "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 6
+      "fixture_definitions": 12
     },
     {
       "source_line": 564,
@@ -908,7 +908,7 @@
       "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
       "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 7
+      "fixture_definitions": 12
     },
     {
       "source_line": 642,
@@ -934,7 +934,7 @@
       "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
       "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 5
+      "fixture_definitions": 8
     },
     {
       "source_line": 653,
@@ -960,7 +960,7 @@
       "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
       "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 7
+      "fixture_definitions": 8
     },
     {
       "source_line": 664,
@@ -986,7 +986,7 @@
       "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
       "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 8
+      "fixture_definitions": 12
     },
     {
       "source_line": 679,
@@ -1142,7 +1142,7 @@
       "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
       "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 7
+      "fixture_definitions": 9
     },
     {
       "source_line": 758,
@@ -1168,7 +1168,7 @@
       "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
       "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 7
+      "fixture_definitions": 9
     },
     {
       "source_line": 774,
@@ -1207,7 +1207,7 @@
       "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
       "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 7
+      "fixture_definitions": 8
     },
     {
       "source_line": 791,
@@ -1233,7 +1233,7 @@
       "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
       "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 7
+      "fixture_definitions": 8
     },
     {
       "source_line": 807,
@@ -1285,7 +1285,7 @@
       "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
       "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 6
+      "fixture_definitions": 7
     },
     {
       "source_line": 832,
@@ -1298,7 +1298,7 @@
       "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
       "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 9
+      "fixture_definitions": 10
     },
     {
       "source_line": 837,
@@ -1350,7 +1350,7 @@
       "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
       "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 7
+      "fixture_definitions": 9
     },
     {
       "source_line": 859,
@@ -1402,7 +1402,7 @@
       "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
       "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 7
+      "fixture_definitions": 9
     },
     {
       "source_line": 881,

@@ -337,10 +337,13 @@ class Batch3ReviewTests(unittest.TestCase):
         self.assertEqual(self.result['s1-apart']['3.PL1.S1'][0], 0)
 
     def test_gate_length_keeps_the_uncovered_45_degree_part(self):
-        # The direct `gate NOT B` (projection pairs of A edges) leaves (20.41,26.51)-(36.77,37.17) uncovered.
+        # `gate NOT B` with B from pairs of A edges inside one POLY1-over-ACT polygon (SPEC 0021 batch 3) leaves
+        # the corner (20.41,26.51)-(31.07,32.21) uncovered: the vertical side below y=32.21 is on the ACT edge,
+        # so no A edge faces the 45-degree side there. A shortcut that covered it (review I-2) hid it. Calibre
+        # has not judged this shape; the value guards the KLayout model.
         errors, boxes = self.result['w2-45-degree']['3.PL1.W2']
         self.assertGreater(errors, 0)
-        self.assertIn([20.41, 26.51, 36.77, 37.17], boxes)
+        self.assertIn([20.41, 26.51, 31.07, 32.21], boxes)
 
     def test_ngate_and_pgate_are_measured_apart(self):
         self.assertGreater(self.result['s3-abutting-gates']['7.CONT.S3'][0], 0)
