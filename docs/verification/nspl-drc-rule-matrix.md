@@ -2,7 +2,7 @@
 
 원본 전체를 목록화한 결과다. 구현·시험 수는 공정 정확도나 제출 승인 비율이 아니다.
 
-활성 209개 / 원본 비활성 7개 / 상태 {'geometry_port': 113, 'unported': 96}
+활성 209개 / 원본 비활성 7개 / 상태 {'geometry_port': 124, 'unported': 85}
 
 | 원본 규칙 | 줄 | 이전 routing 검사 | 확장 검사 | Assura 동일 ID | 공개 변환본 동일 ID | 부족한 조건·다음 작업 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -48,7 +48,7 @@
 | OFFGRID_DIODE | 191 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | OFFGRID_ESDD | 194 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | OFFGRID_LVSD | 197 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
-| SKEW | 202 | 미실행 | 미구현 | False | False | 원본 DRAWN SKEW와 입력 polygon/각도 플래그의 의미 대조·이식 필요 |
+| SKEW | 202 | 미실행 | 기하 검사·Calibre 일치(verified) | False | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 1.NWL.W | 486 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 1.NWL.S.1 | 491 | 미실행 | 미구현 | True | True | 전위·net 연결을 구분하는 추출과 원본 도구 기준 결과 필요 |
 | 1.NWL.S.2 | 496 | 미실행 | 미구현 | True | True | 전위·net 연결을 구분하는 추출과 원본 도구 기준 결과 필요 |
@@ -149,16 +149,16 @@
 | 13.PAD.A | 1122 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | Calibre 본문은 최소 폭 검사. min/max라는 주석 및 Assura 사각 치수 검사와 대조 필요 |
 | 13.PAD.E | 1127 | 미실행 | 기하 검사·Calibre 일치(verified) | False | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 13.PAD.S | 1134 | 미실행 | 기하 검사·Calibre 일치(verified) | False | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
-| 14.PL2PR.W | 1143 | 미실행 | 미구현 | True | False | 저항·커패시터 유도 도형·edge/예외 조건 이식 필요 |
-| 14.PL2PR.L | 1148 | 미실행 | 미구현 | True | False | 저항·커패시터 유도 도형·edge/예외 조건 이식 필요 |
-| 14.PL2PR.S1 | 1159 | 미실행 | 미구현 | True | False | 저항·커패시터 유도 도형·edge/예외 조건 이식 필요 |
-| 14.PL2PR.S2 | 1166 | 미실행 | 미구현 | True | False | 저항·커패시터 유도 도형·edge/예외 조건 이식 필요 |
-| 14.PL2PR.E1 | 1174 | 미실행 | 미구현 | True | False | 저항·커패시터 유도 도형·edge/예외 조건 이식 필요 |
-| 14.PL2PR.E2 | 1180 | 미실행 | 미구현 | True | False | 저항·커패시터 유도 도형·edge/예외 조건 이식 필요 |
-| 14.PL2PR.bad1 | 1186 | 미실행 | 미구현 | False | False | 저항·커패시터 유도 도형·edge/예외 조건 이식 필요 |
-| 14.PL2PR.bad2 | 1193 | 미실행 | 미구현 | True | False | 저항·커패시터 유도 도형·edge/예외 조건 이식 필요 |
-| 14.PL2PR.bad3 | 1198 | 미실행 | 미구현 | True | False | 저항·커패시터 유도 도형·edge/예외 조건 이식 필요 |
-| 14.PL2PR.bad4 | 1203 | 미실행 | 미구현 | True | False | 저항·커패시터 유도 도형·edge/예외 조건 이식 필요 |
+| 14.PL2PR.W | 1143 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
+| 14.PL2PR.L | 1148 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
+| 14.PL2PR.S1 | 1159 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
+| 14.PL2PR.S2 | 1166 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
+| 14.PL2PR.E1 | 1174 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
+| 14.PL2PR.E2 | 1180 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
+| 14.PL2PR.bad1 | 1186 | 미실행 | 기하 검사·Calibre 일치(verified) | False | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
+| 14.PL2PR.bad2 | 1193 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
+| 14.PL2PR.bad3 | 1198 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
+| 14.PL2PR.bad4 | 1203 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 15.CAP.W1 | 1211 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 15.CAP.W2 | 1216 | 미실행 | 미구현 | True | True | 저항·커패시터 유도 도형·edge/예외 조건 이식 필요 |
 | 15.CAP.S1 | 1224 | 미실행 | 미구현 | True | False | 저항·커패시터 유도 도형·edge/예외 조건 이식 필요 |
@@ -241,6 +241,6 @@ Assura에서만 같은 이름이 잡힌 항목: 10.MET2.ANT, 12.MET3.ANT, 14.PL2
 
 공개 변환본에서 다른 이름을 쓴 항목: 11.VIA2.S_Check, 11.VIA2.S_Stack, 15.CAP.W2_max, 2.ACT.W1_NMOS, 2.ACT.W1_PMOS, 3.PL1.S2_N, 3.PL1.S2_P, 7.CONT.E.1, 7.CONT.E.2, 7.CONT.E.3, 9.VIA1.S_Check, 9.VIA1.S_Stack
 
-아직 옮기지 않은 전역 입력 플래그: FLAG NONSIMPLE YES, FLAG OFFGRID YES (global input flag), FLAG ACUTE YES, FLAG SKEW YES
+Calibre 대조가 끝나지 않은 전역 입력 플래그: FLAG OFFGRID YES (global input flag): a vertex off the grid that no OFFGRID_* rule reports (PHRI, NODRC, hidden under NODRC) is a KLayout input error, not compared with Calibre, FLAG NONSIMPLE / ACUTE YES: a same-way self-overlap (self-crossing PATH, same-way keyhole) and a reflex acute vertex (V notch) are judged by KLayout, not compared with Calibre
 
 동일 ID는 이름 대조이며 같은 식·조건의 증거가 아니다. 변환본에서 ID를 나누거나 바꾼 경우도 있다. Calibre 결과와의 대조는 verification/reliability/(신뢰성 대응표)에 있다: verified DRC 규칙은 fixture와 실제 형상 변형본에서, verified ANT 검사는 fixture에서 KLayout 판정이 Calibre golden과 같다. Assura 결과와의 대조는 하지 않았다. verified도 공정 전체 DRC 통과나 제출 승인이 아니다.

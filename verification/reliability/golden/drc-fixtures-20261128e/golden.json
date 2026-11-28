@@ -1,0 +1,694 @@
+{
+  "meta": {
+    "calibre_version": "v2023.4_17.10",
+    "deck_sha256": "6c01207311236d148dc183576fa8f5156e1a21d40a19609322c810fa919c4f0f",
+    "fixture_tarball_sha256": "c1a-fixtures.tar.gz 69f0e00051546ae97619ad0ab61ffc9f8fe5c8fed8b7a7b1dd620bef4a21a10f (C1a); c1c-fixtures.tar.gz 76d120fdd2fd826e1b7fb79eb8602ad345e2ace5203eb5e23eb5f4b61d6aeef9 (C1c)",
+    "generator_commit": "none: \uc800\uc7a5\uc18c \ubc16\uc5d0\uc11c \ub9cc\ub4e0 \uc815\uc758 \ud30c\uc77c\uc744 \uc774 \uae30\uc900\uc810 \ucee4\ubc0b\uc5d0\uc11c scripts/asic/drc_cases_pending_c1a.py\u00b7_c1b.py\u00b7_c1c.py\ub85c \uadf8\ub300\ub85c \uc62e\uae40",
+    "run_date": "2026-11-28",
+    "header": "\ud0a4\ud2b8 drc_header.cal\u00b7ant_header.cal\uc5d0\uc11c \ucd5c\uc0c1\uc704 \uc140 \uc774\ub984\ub9cc fixture\ub85c \ubc14\uafc8. DRC MAXIMUM RESULTS ALL. fixture GDS \ud558\ub098\ub9c8\ub2e4 \ud55c \ubc88\uc529 \uc2e4\ud589",
+    "case_sha256_from": "drc_cases",
+    "moved_from": "drc-unported-20261128/golden.json",
+    "moved_from_sha256": "cd3c3c67a37b82dc131a2e80a747c28a3fd1c8dc0176d936f21d01a0c12e02c1",
+    "moved": "DRC deck \ubb36\uc74c 4(SPEC 0023) 11\uac1c \uaddc\uce59(SKEW, 14.PL2PR.*)\uc758 \ud56d\ubaa9 49\uac1c\ub97c \uc21c\uc11c\u00b7\ub0b4\uc6a9 \uadf8\ub300\ub85c \uc62e\uae40(\uc6d0\ubcf8 \ud30c\uc77c\uc740 \uace0\uce58\uc9c0 \uc54a\uc74c)"
+  },
+  "fixtures": [
+    {
+      "group": "C1a",
+      "gds": "0216-SKEW-rectangle.gds",
+      "rule": "SKEW",
+      "deck": "DRC",
+      "case_sha256": "d4418c09137a00402b0fd63ccdce4cb025e55c1b785132bd0eebe3e3b5b5dfb7",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "1.PWL.bad1": 1,
+        "8.MET1.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1a",
+      "gds": "0217-SKEW-octagon-45-degree.gds",
+      "rule": "SKEW",
+      "deck": "DRC",
+      "case_sha256": "186fede995415e8f03962f78e782b77b28b69360ec2c7164946bac6a7347f562",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "1.PWL.bad1": 1,
+        "8.MET1.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1a",
+      "gds": "0218-SKEW-slope-1-to-2-edge.gds",
+      "rule": "SKEW",
+      "deck": "DRC",
+      "case_sha256": "7a3fa5543ae7a22cb4a9ec84a204de988379815ac449f30849799d1d2f050afa",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "1.PWL.bad1": 1,
+        "8.MET1.W": 1,
+        "8.MET1.bad1": 1
+      },
+      "refused_reason": null,
+      "runtime_warnings": [
+        "ACUTE angle on layer MET1i at location (0,4) in cell fixture.",
+        "SKEW edge on layer MET1i from location (4,2) to location (0,4) in cell fixture."
+      ]
+    },
+    {
+      "group": "C1a",
+      "gds": "0219-SKEW-near-45-off-by-one-grid.gds",
+      "rule": "SKEW",
+      "deck": "DRC",
+      "case_sha256": "46a3490620f961a63699bd2962c46b638490ca4f8a6bd94556b74dcfb52b3117",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "1.PWL.bad1": 1,
+        "8.MET1.bad1": 1
+      },
+      "refused_reason": null,
+      "runtime_warnings": [
+        "SKEW edge on layer MET1i from location (4,2) to location (2,4.01) in cell fixture."
+      ]
+    },
+    {
+      "group": "C1a",
+      "gds": "0220-SKEW-slope-edge-child-rotated.gds",
+      "rule": "SKEW",
+      "deck": "DRC",
+      "case_sha256": "dafd98b5fd02c67468fded7a1d47309bf73485b77604fb24e614b57bbea768af",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "1.PWL.bad1": 1,
+        "8.MET1.W": 1,
+        "8.MET1.bad1": 1
+      },
+      "refused_reason": null,
+      "runtime_warnings": [
+        "ACUTE angle on layer MET1i at location (0,4) in cell leaf.",
+        "SKEW edge on layer MET1i from location (4,2) to location (0,4) in cell leaf."
+      ]
+    },
+    {
+      "group": "C1a",
+      "gds": "0221-SKEW-slope-edge-on-key-layer.gds",
+      "rule": "SKEW",
+      "deck": "DRC",
+      "case_sha256": "48ca23439a47c82c97f745713bfcc37815417509be7ebcec832659cc0be1889d",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "1.PWL.bad1": 1
+      },
+      "refused_reason": null,
+      "runtime_warnings": [
+        "ACUTE angle on layer KEY at location (0,4) in cell fixture.",
+        "SKEW edge on layer KEY from location (4,2) to location (0,4) in cell fixture."
+      ]
+    },
+    {
+      "group": "C1c",
+      "gds": "0000-14.PL2PR.W-width-2.gds",
+      "rule": "14.PL2PR.W",
+      "deck": "DRC",
+      "case_sha256": "9566876f8d46356e489d59885d2fbb17fc58e475acdb2dc8a16abec48a387c47",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "1.PWL.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0001-14.PL2PR.W-width-1.99.gds",
+      "rule": "14.PL2PR.W",
+      "deck": "DRC",
+      "case_sha256": "882f22237d0cc23de04a3fa67e3379176e44f639a1abe33e9ab514b4dd3de558",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "1.PWL.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0002-14.PL2PR.W-width-2.01.gds",
+      "rule": "14.PL2PR.W",
+      "deck": "DRC",
+      "case_sha256": "b702d479a5fc6a8c7e9faae0b8fd5ef54ea3bb25f30392a67c592c29a05474c2",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "1.PWL.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0003-14.PL2PR.W-width-1.5.gds",
+      "rule": "14.PL2PR.W",
+      "deck": "DRC",
+      "case_sha256": "675e0e2a31ea92f5b68ada70674320c74cd567345f0d255a63c14ec39c0fa726",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "1.PWL.bad1": 1,
+        "14.PL2PR.E2": 4
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0004-14.PL2PR.W-width-1.99-child-rotated.gds",
+      "rule": "14.PL2PR.W",
+      "deck": "DRC",
+      "case_sha256": "252197bb25fbf06a78a41a0ed01266ec7586ff27f55d7ef7bfd450ce0b696623",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "1.PWL.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0005-14.PL2PR.L-length-4.gds",
+      "rule": "14.PL2PR.L",
+      "deck": "DRC",
+      "case_sha256": "26733a1b2de023f0cf11089913d69143c18d0c743499ac34111a710793b116c2",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "1.PWL.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0006-14.PL2PR.L-length-3.99.gds",
+      "rule": "14.PL2PR.L",
+      "deck": "DRC",
+      "case_sha256": "1e564175926e5da7bcd46e09b019796dcb984e6283f8f79f09f670c27a83dd70",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "1.PWL.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0007-14.PL2PR.L-length-4.01.gds",
+      "rule": "14.PL2PR.L",
+      "deck": "DRC",
+      "case_sha256": "04b8c00245e6e1e69087c008832ffe921aba552ea270f314e03a4eb1401dce52",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "1.PWL.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0008-14.PL2PR.L-length-2.gds",
+      "rule": "14.PL2PR.L",
+      "deck": "DRC",
+      "case_sha256": "7b0326d3d15e643f546da5d61fc8510dbe12be2f0277ab0f467c12a65d8bdfdc",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "1.PWL.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0009-14.PL2PR.L-length-3-lvsd-flush-width.gds",
+      "rule": "14.PL2PR.L",
+      "deck": "DRC",
+      "case_sha256": "fa946a5bb92023ea0bc93fbf36382e4d7382239a43d29a7354e25c106542f01f",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "1.PWL.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0010-14.PL2PR.S1-cont-space-0.6.gds",
+      "rule": "14.PL2PR.S1",
+      "deck": "DRC",
+      "case_sha256": "535760540d544b757e17a199363b57ce2326423d64d1c522fa94a75d4350a517",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "1.PWL.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0011-14.PL2PR.S1-cont-space-0.59.gds",
+      "rule": "14.PL2PR.S1",
+      "deck": "DRC",
+      "case_sha256": "7754653f53efc7bb72e1758530fe8997f9d6509f851d2f262a8dacd5e83ff160",
+      "calibre": "fired",
+      "target_count": 2,
+      "other_rules": {
+        "1.PWL.bad1": 1,
+        "7.CONT.S1": 2
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0012-14.PL2PR.S1-cont-space-0.61.gds",
+      "rule": "14.PL2PR.S1",
+      "deck": "DRC",
+      "case_sha256": "727b161b3b0218104111dfb59b0d9221311671a077df7c56bc3f921ef7b32bd4",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "1.PWL.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0013-14.PL2PR.S1-cont-space-0.3.gds",
+      "rule": "14.PL2PR.S1",
+      "deck": "DRC",
+      "case_sha256": "fa84b31e14623278cde9c505c2bec5edcda056d90270ce9bd8afc05c9dd1c969",
+      "calibre": "fired",
+      "target_count": 2,
+      "other_rules": {
+        "1.PWL.bad1": 1,
+        "7.CONT.S1": 2
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0014-14.PL2PR.S2-cont-to-lvsd-0.gds",
+      "rule": "14.PL2PR.S2",
+      "deck": "DRC",
+      "case_sha256": "70a30d9e49f2226d89ef7f0f52a0b897e91bd9736b5452cc5abf256070bfaf38",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "1.PWL.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0015-14.PL2PR.S2-cont-to-lvsd-0.01.gds",
+      "rule": "14.PL2PR.S2",
+      "deck": "DRC",
+      "case_sha256": "5a7d921bfdbb86fd180371e79da740ebab8746d9b40a77dda876c1f2cc230324",
+      "calibre": "fired",
+      "target_count": 2,
+      "other_rules": {
+        "1.PWL.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0016-14.PL2PR.S2-cont-to-lvsd--0.01.gds",
+      "rule": "14.PL2PR.S2",
+      "deck": "DRC",
+      "case_sha256": "fd81b019277f4f8eecb18798b053644f69f93cb26e73594dbbdd0473efcf341e",
+      "calibre": "fired",
+      "target_count": 4,
+      "other_rules": {
+        "1.PWL.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0017-14.PL2PR.S2-cont-to-lvsd-0.5.gds",
+      "rule": "14.PL2PR.S2",
+      "deck": "DRC",
+      "case_sha256": "7484febf770bc8338f67d72211c3111cf4f0e3f396c7795f073e4941f56486fb",
+      "calibre": "fired",
+      "target_count": 2,
+      "other_rules": {
+        "1.PWL.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0018-14.PL2PR.E1-phri-enc-1.0.gds",
+      "rule": "14.PL2PR.E1",
+      "deck": "DRC",
+      "case_sha256": "275d2e98259aa908cd467741b3d5c5daee77dea92a3fef996bbcad059622cb9c",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "1.PWL.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0019-14.PL2PR.E1-phri-enc-0.99.gds",
+      "rule": "14.PL2PR.E1",
+      "deck": "DRC",
+      "case_sha256": "4c715e155b2baccdd4115fb31973b61a003018edeb2eb7200c8dba48927707f1",
+      "calibre": "fired",
+      "target_count": 4,
+      "other_rules": {
+        "1.PWL.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0020-14.PL2PR.E1-phri-enc-1.01.gds",
+      "rule": "14.PL2PR.E1",
+      "deck": "DRC",
+      "case_sha256": "3ae6ea5d738c6c12637c4e7a5d19b9a1adb59ea8e4a1c32bb89b5ef90a10f4da",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "1.PWL.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0021-14.PL2PR.E1-phri-enc-0.5.gds",
+      "rule": "14.PL2PR.E1",
+      "deck": "DRC",
+      "case_sha256": "d2b4f8fad9bb4f0af904a99d92a9f67d67727aafe432b198b98bc83c2bc035f9",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "1.PWL.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0022-14.PL2PR.E2-cont-enc-0.5.gds",
+      "rule": "14.PL2PR.E2",
+      "deck": "DRC",
+      "case_sha256": "699eb4808605e9343fd1658d555546022912a314db607f0272adb1da8b4d08b4",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "1.PWL.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0023-14.PL2PR.E2-cont-enc-0.49.gds",
+      "rule": "14.PL2PR.E2",
+      "deck": "DRC",
+      "case_sha256": "2376e0d4b0bea5c3514d57d048bc79630ed853d704641256b9b27b0b51ade54c",
+      "calibre": "fired",
+      "target_count": 2,
+      "other_rules": {
+        "1.PWL.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0024-14.PL2PR.E2-cont-enc-0.51.gds",
+      "rule": "14.PL2PR.E2",
+      "deck": "DRC",
+      "case_sha256": "615d363397db2074a14bcb8f782db5e2cc469d1304ec460bd97e4e3d93889424",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "1.PWL.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0025-14.PL2PR.E2-cont-enc-0.2.gds",
+      "rule": "14.PL2PR.E2",
+      "deck": "DRC",
+      "case_sha256": "c6352990285db1708f55d30cbceed001551d5f89c96b8e756e5e9307a66c27ae",
+      "calibre": "fired",
+      "target_count": 2,
+      "other_rules": {
+        "1.PWL.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0026-14.PL2PR.bad1-res-covers-poly2.gds",
+      "rule": "14.PL2PR.bad1",
+      "deck": "DRC",
+      "case_sha256": "a9e20319834dd3e67dc56e9d08e41a9e3db2d942c4ef9a6e4438eb856349e59d",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "1.PWL.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0027-14.PL2PR.bad1-res-edge-coincident.gds",
+      "rule": "14.PL2PR.bad1",
+      "deck": "DRC",
+      "case_sha256": "b34bfdcd9519bcdf5b1d8b910d53a417b4239567746aa2c6230b1e4b22d4ba94",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "1.PWL.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0028-14.PL2PR.bad1-poly2-0.01-outside-res.gds",
+      "rule": "14.PL2PR.bad1",
+      "deck": "DRC",
+      "case_sha256": "81c7cbf39071416621175a08073e9816c5c4d8581fb40839c4d23419ceea7190",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "1.PWL.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0029-14.PL2PR.bad1-poly2-interconnect-leaves-res.gds",
+      "rule": "14.PL2PR.bad1",
+      "deck": "DRC",
+      "case_sha256": "f2fd05b07e9e0dffca1ff11b56184a3ddbb8840eb8cfd936090ee2e9ac544c8d",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "1.PWL.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0030-14.PL2PR.bad1-hres-phri-misses-head.gds",
+      "rule": "14.PL2PR.bad1",
+      "deck": "DRC",
+      "case_sha256": "5ce88d166af38705e624853dc69752993b69696d79bf03bc4903a252ba63a2ef",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "1.PWL.bad1": 1,
+        "14.PL2PR.E1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0031-14.PL2PR.bad1-no-lvsd-not-a-resistor.gds",
+      "rule": "14.PL2PR.bad1",
+      "deck": "DRC",
+      "case_sha256": "dd84f6751d0338981869929dd4864f5c77e84e5d7c8cee219834a68690059510",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "1.PWL.bad1": 1,
+        "14.PL2PR.S2": 2
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0032-14.PL2PR.bad2-poly1-inside-res.gds",
+      "rule": "14.PL2PR.bad2",
+      "deck": "DRC",
+      "case_sha256": "3f70a6f352a6fd56de1a3cc8b0f678684c4d524f14c364627f00c63a51f040d8",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "1.PWL.bad1": 1,
+        "3.PL1.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0033-14.PL2PR.bad2-poly1-abuts-res.gds",
+      "rule": "14.PL2PR.bad2",
+      "deck": "DRC",
+      "case_sha256": "8c85ec6b8f10d31d3c3631d410aefd2654d53bc17bae2784aa39d6ae0c3ee0c9",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "1.PWL.bad1": 1,
+        "3.PL1.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0034-14.PL2PR.bad2-poly1-0.01-into-res.gds",
+      "rule": "14.PL2PR.bad2",
+      "deck": "DRC",
+      "case_sha256": "d5aef336c04fcda938fde35f02fcb7fa3d6230387aeb2c5c4f0ca0670f3b2b5e",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "1.PWL.bad1": 1,
+        "3.PL1.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0035-14.PL2PR.bad2-poly1-in-res-without-lvsd.gds",
+      "rule": "14.PL2PR.bad2",
+      "deck": "DRC",
+      "case_sha256": "6b9cca06aae7ccfb90ccc4846ace0c80551772dc327c3f3bf9bb18c8f2f47194",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "1.PWL.bad1": 1,
+        "3.PL1.bad1": 1,
+        "14.PL2PR.S2": 2
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0036-14.PL2PR.bad3-act-inside-res.gds",
+      "rule": "14.PL2PR.bad3",
+      "deck": "DRC",
+      "case_sha256": "d5d02f771393d83dcb591ce748bdcaecfce64cb1f2bd59586d05522ee1b264de",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "1.PWL.bad1": 1,
+        "2.ACT.bad1": 2,
+        "2.ACT.bad4": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0037-14.PL2PR.bad3-act-abuts-res.gds",
+      "rule": "14.PL2PR.bad3",
+      "deck": "DRC",
+      "case_sha256": "017dd193d6cdbe30d070bd8e5e2ed2ca5f3748bf18113d5aa5ddb57cbacf46b5",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "1.PWL.bad1": 1,
+        "2.ACT.bad1": 2,
+        "2.ACT.bad4": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0038-14.PL2PR.bad3-act-0.01-into-res.gds",
+      "rule": "14.PL2PR.bad3",
+      "deck": "DRC",
+      "case_sha256": "9b27f5a9a9b1550a49a9aee4dc95a647a32ff0a6923c2f17dd1b958e51526247",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "1.PWL.bad1": 1,
+        "2.ACT.bad1": 2,
+        "2.ACT.bad4": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0039-14.PL2PR.bad4-nsd-abuts-res.gds",
+      "rule": "14.PL2PR.bad4",
+      "deck": "DRC",
+      "case_sha256": "3c31ece3b0b588b2d18e02ec2a64300ff5dca2d0b4efa35809681aded366a0e7",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "1.PWL.bad1": 1,
+        "5.NSD.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0040-14.PL2PR.bad4-nsd-0.01-into-res.gds",
+      "rule": "14.PL2PR.bad4",
+      "deck": "DRC",
+      "case_sha256": "88e5eb00d3c7df6f4f911ed2e94ca1bfad77a1a22f6e5d873b795ff1cb9ec472",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "1.PWL.bad1": 1,
+        "5.NSD.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0041-14.PL2PR.bad4-psd-0.01-into-res.gds",
+      "rule": "14.PL2PR.bad4",
+      "deck": "DRC",
+      "case_sha256": "71363dc5cad14ffb81da81b75565a6f899c3fb87c84bbf891d0dd9e84faccf38",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "1.PWL.bad1": 1,
+        "6.PSD.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C1c",
+      "gds": "0042-14.PL2PR.bad4-nsd-covers-resistor.gds",
+      "rule": "14.PL2PR.bad4",
+      "deck": "DRC",
+      "case_sha256": "6ed738fa9f0a1eefac0ecc45f67808ce7498eb790be73176719d3d1737c72813",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "1.PWL.bad1": 1
+      },
+      "refused_reason": null
+    }
+  ]
+}
