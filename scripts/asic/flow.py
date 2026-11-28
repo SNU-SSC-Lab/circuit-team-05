@@ -70,13 +70,77 @@ def exit_status(checks, error=None, target='core', allowed=frozenset()):
                    for name, c in checks.items()))
 
 
-def estimated_sta(log):
-    """asic-estimated-sta from the OpenROAD log: setup and hold worst slack must both be >= 0."""
-    slacks = [float(s) for s in re.findall(r'worst slack(?: max| min)?\s+(-?[\d.]+)', log)]
-    return {'status': 'pass' if len(slacks) == 2 and min(slacks) >= 0 else 'fail',
-            'slacks_ns': slacks, 'clock': 'propagated', 'corner': 'TT 5V 25C',
-            'derates': 'none; typical trial only',
-            'rc': 'uncalibrated global-route estimate; not qualified PEX'}
+RCX = ROOT/'verification/asic/rcx'
+
+
+def stage_log(log, stage):
+    """The part of the OpenROAD log between `SSC_STAGE stage` and the next SSC_STAGE line ('' if absent)."""
+    m = re.search(r'^SSC_STAGE '+re.escape(stage)+r' \d+\n(.*?)(?=^SSC_STAGE |\Z)', log, re.M | re.S)
+    return m[1] if m else ''
+
+
+def worst_slacks(log):
+    return [float(s) for s in re.findall(r'worst slack(?: max| min)?\s+(-?[\d.]+)', log)]
+
+
+def spef_rc(path):
+    """Totals of a SPEF: D_NET count, nets whose total C is 0, total C (pF), resistor count and sum (SPEF units)."""
+    nets = zero = res = 0
+    total = rsum = 0.0
+    section = None
+    for line in Path(path).read_text(errors='replace').splitlines():
+        t = line.split()
+        if not t:
+            continue
+        if t[0] == '*D_NET':
+            nets += 1
+            total += float(t[2])
+            zero += float(t[2]) == 0
+            section = None
+        elif t[0] in ('*CONN', '*CAP', '*RES', '*END'):
+            section = t[0]
+        elif section == '*RES' and len(t) >= 4:
+            res += 1
+            rsum += float(t[3])
+    return {'d_nets': nets, 'zero_c_nets': zero, 'total_c_pf': round(total, 6), 'resistors': res,
+            'resistance_sum': round(rsum, 3)}
+
+
+def estimated_sta(log, spef=None):
+    """asic-estimated-sta from the OpenROAD log: setup and hold worst slack must both be >= 0.
+    With `spef` (estimated.spef), the estimate must also carry wire RC: total C and resistance above 0 (SPEC 0026)."""
+    slacks = worst_slacks(log)
+    check = {'status': 'pass' if len(slacks) == 2 and min(slacks) >= 0 else 'fail',
+             'slacks_ns': slacks, 'clock': 'propagated', 'corner': 'TT 5V 25C',
+             'derates': 'none; typical trial only',
+             'rc': 'global-route estimate with layer RC from the kit MIPT (verification/asic/rcx/layer_rc.tcl)'}
+    if spef is not None:
+        check['spef'] = spef_rc(spef)
+        if not (check['spef']['total_c_pf'] > 0 and check['spef']['resistance_sum'] > 0):
+            check.update(status='fail', detail='estimated.spef has no wire RC')
+    return check
+
+
+def pex_sta(log, spef, rules):
+    """asic-pex: OpenRCX extraction with the MIPT rules (SPEC 0026). Pass when every D_NET has C > 0, the SPEF has
+    resistors, and STA on that SPEF gives setup and hold worst slack >= 0. Accuracy against Calibre is recorded in
+    verification/reliability/golden/pex-openrcx-20261129 and is not a gate condition (SPEC 0019)."""
+    slacks = worst_slacks(log)
+    rc = spef_rc(spef) if Path(spef).is_file() else None
+    problems = []
+    if rc is None:
+        problems.append('extracted.spef missing')
+    elif not rc['d_nets'] or rc['zero_c_nets'] or not rc['resistors']:
+        problems.append(f"extracted.spef: {rc['zero_c_nets']} of {rc['d_nets']} nets without C, {rc['resistors']} resistors")
+    if len(slacks) != 2:
+        problems.append('worst setup/hold slack not reported')
+    elif min(slacks) < 0:
+        problems.append('negative slack')
+    check = {'status': 'fail' if problems else 'pass', 'slacks_ns': slacks, 'spef': rc, 'corner': 'typical',
+             'rules': 'verification/asic/rcx/rcx_typical.rules', 'rules_sha256': sha(rules) if Path(rules).is_file() else None}
+    if problems:
+        check['detail'] = '; '.join(problems)
+    return check
 
 
 def synth_equivalence(netlist, lib, out):
@@ -121,6 +185,7 @@ def run_core(args):
               'status': 'running', 'checks': checks, 'ready_for_submission': False}
     source_files = set(pdk.sources()) | set(HERE.glob('*.py')) | set(HERE.glob('*.tcl'))
     source_files |= set((ROOT/'verification/asic').glob('*')) | {ROOT/'scripts/pdk.py', ROOT/'scripts/run_physical.py'}
+    source_files |= set(RCX.glob('*'))
     source_files |= set((ROOT/'tests/rtl').glob('*.py'))
     source_files |= {ROOT/name for name in ['scripts/run_asic.py', 'scripts/run_rtl.py',
                      'requirements-ci.txt', 'verification/designs/ternary8.json',
@@ -205,6 +270,8 @@ def run_core(args):
         road.mkdir()
         for name in ['cells.lib', 'cells.lef', 'technology.lef']:
             shutil.copyfile(out/'technology'/name, road/name)
+        for name in ['layer_rc.tcl', 'rcx_typical.rules']:
+            shutil.copyfile(RCX/name, road/name)
         shutil.copyfile(netlist, road/'input.v')
         (road/'settings.tcl').write_text(f'set top {top}\nset dont_use {{{" ".join(restrictions["dont_use"])}}}\nset die {{0 0 {width+32} {height+72}}}\n'
                                         f'set core {{16 36 {width+16} {height+36}}}\n')
@@ -229,7 +296,8 @@ set_load 0.5 [all_outputs]
         else:
             checks['asic-route'] = {'status': 'pass', 'router_drc': 0}
         timing = (out/'asic-pnr.log').read_text()
-        checks['asic-estimated-sta'] = estimated_sta(timing)
+        checks['asic-estimated-sta'] = estimated_sta(stage_log(timing, 'asic-estimated-timing'), road/'estimated.spef')
+        checks['asic-pex'] = pex_sta(stage_log(timing, 'asic-pex'), road/'extracted.spef', road/'rcx_typical.rules')
         sink_counts = re.findall(r'Total number of Sinks:\s*(\d+)', timing)
         sinks = int(sink_counts[-1]) if sink_counts else None
         checks['asic-cts'] = {'status': 'pass' if sinks == checks['asic-synth']['flops'] else 'fail',
@@ -313,7 +381,6 @@ set_load 0.5 [all_outputs]
         print('asic-lvs', checks['asic-lvs']['status'], flush=True)
         checks['asic-gate'] = pdk.gate_level(road/'final.v', top, lib, out/'gate', 'pr')
         checks['asic-gate']['wall_seconds'] = checks['asic-gate'].get('seconds')
-        checks['asic-pex'] = {'status': 'unsupported', 'detail': 'NSPL calibrated RC rules unavailable; estimated.spef is a global-route estimate'}
         checks['asic-drc'] = {'status': 'unsupported', 'detail': 'full NSPL rule coverage not yet qualified; router DRC is separate'}
         result['artifacts'] = {str(p.relative_to(out)): sha(p) for p in out.rglob('*')
                                if p.is_file() and p.suffix in {'.gds', '.spice', '.spef', '.sdc', '.def', '.v', '.odb'}}
