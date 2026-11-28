@@ -60,9 +60,10 @@ foreach netname {VDD VSS} {
   foreach wire [$net getSWires] {
     foreach box [$wire getWires] {
       if {![$box isVia]} {
-        set layer [$box getTechLayer]
-        if {[$layer getName] == "MET3" && [$box xMax]-[$box xMin] > 20000} {
-          puts $anchors "$netname [expr {[$box xMin]*0.001}] [expr {[$box yMin]*0.001}] [expr {[$box xMax]*0.001}] [expr {[$box yMax]*0.001}]"
+        # Core ring sides for chip.py power straps: MET3 horizontal (top/bottom), MET2 vertical (left/right).
+        set layer [[$box getTechLayer] getName]
+        if {($layer == "MET3" && [$box xMax]-[$box xMin] > 20000) || ($layer == "MET2" && [$box yMax]-[$box yMin] > 20000)} {
+          puts $anchors "$netname $layer [expr {[$box xMin]*0.001}] [expr {[$box yMin]*0.001}] [expr {[$box xMax]*0.001}] [expr {[$box yMax]*0.001}]"
         }
       }
     }

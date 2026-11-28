@@ -83,7 +83,7 @@ python scripts/asic/reliability.py import-mutations --counts counts.csv --manife
 
 ### 칩 결과 (`golden/chip-<이름>-YYYYMMDD/summary.json`)
 
-실행일, 도구 버전, deck 해시와 무수정 여부, 입력 GDS·source netlist 해시, 설계별 DRC·ANT 결과 수와 LVS 판정(ports·nets·소자 수)을 적는다. 같은 GDS의 오픈소스 판정이 있으면 함께 적는다. 예시는 `golden/chip-openflow-20261128/`과 `golden/chip-v2-20261128/`이다. GDS 자체는 저장소에 넣지 않는다.
+실행일, 도구 버전, deck 해시와 무수정 여부, 입력 GDS·source netlist 해시, 설계별 DRC·ANT 결과 수와 LVS 판정(ports·nets·소자 수)을 적는다. 같은 GDS의 오픈소스 판정이 있으면 함께 적는다. 칩 LVS가 있으면 source netlist의 구성(코어 schematic·표준셀 CDL·패드 auCdl)과 각 부분의 해시, `VIRTUAL CONNECT` 사용 여부를 적는다. Calibre 보고서(`.rep`, `lvs.rep`)와 규칙별 결과 수를 `calibre/`에 넣을 수 있다. 머리말의 서버 경로·계정은 자리표시자로 바꾼 것만 넣고, 넣은 파일의 해시를 `summary.json` `meta.reports`에 적는다. 예시는 `golden/chip-openflow17-20261128/`(보고서 포함), `golden/chip-openflow-20261128/`, `golden/chip-v2-20261128/`이다. 칩 GDS가 바뀌어 다시 받으면 새 폴더를 만들고 옛 폴더는 이력으로 둔다. GDS·source netlist·로그 자체는 저장소에 넣지 않는다.
 
 ### 미구현 규칙 fixture (`golden/<이름>-YYYYMMDD/golden.json`, `meta.pending` = true)
 
@@ -120,7 +120,7 @@ Conformal LEC으로 RTL(golden) ↔ netlist(revised)를 대조한다. 키트 Lib
 - 둘러싸기 경계 fixture 24개(`0427`~`0450`): 24개 모두 정의의 기대값과 같음 → `golden/drc-fixtures-20261128b/`. 두 묶음을 합쳐 fixture 451개 중 449개 일치, 2개 제외(2026-11-28 첫 기준점 기록)
 - 키트 셀 변형본 695개(1차, `mutate.py`): 81개 Calibre 거부(자기 교차) → `golden/drc-mutations-20261128/`
 - 키트 셀 604개 + 코어 창 196개 변형본 800개(2차, `mutate_v2.py`): Calibre 거부 0 → `golden/drc-mutations-20261128b/`
-- 오픈소스 흐름 코어·SOP28 칩의 DRC·ANT·LVS → `golden/chip-openflow-20261128/`
+- 오픈소스 흐름 코어·SOP28 칩의 DRC·ANT·LVS → `golden/chip-openflow-20261128/`(28-pad 핀맵). 핀맵을 17개 사용으로 바꾼 뒤(같은 날 3차) 새 코어·칩 GDS의 DRC·ANT·코어/칩 LVS → `golden/chip-openflow17-20261128/`
 - v2 칩의 DRC·ANT·LVS → `golden/chip-v2-20261128/`
 - 2차(같은 날): 아직 KLayout에 없는 113개 규칙·전역 플래그·ANT deck 12개 검사의 fixture 857개 → `golden/drc-unported-20261128/`(ANT 102개는 KLayout 이식 뒤 `golden/ant-fixtures-20261128/`로, 금속·via·PAD 17개 규칙의 228개는 `golden/drc-fixtures-20261128c/`로, SKEW·POLY2 저항 11개 규칙의 49개는 `golden/drc-fixtures-20261128e/`로 옮김), 코어·SOP28 칩·표준셀 34종·GPIO 9종 LVS → `golden/lvs-20261128/`, OpenSTA ↔ Tempus 타이밍 → `golden/sta-20261128/`, ngspice ↔ Spectre → `golden/spice-20261128/`, Calibre xRC 기준 자료(파일은 저장소 밖) → `golden/pex-reference-20261128/`, 같은 RTL의 Genus·Yosys netlist ↔ RTL 형식 증명(Genus netlist는 저장소 밖) → `golden/synth-20261128/`
 - 3차(같은 날, 서버 묶음 K4·L1): 흐름의 새 SDC를 Tempus가 읽은 기록 → `golden/sdc-tempus-20261128/`, Conformal LEC RTL ↔ Genus·Yosys 0.33·0.68 → `golden/synth-lec-20261128/`

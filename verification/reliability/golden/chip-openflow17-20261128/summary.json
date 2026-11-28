@@ -1,0 +1,110 @@
+{
+  "meta": {
+    "run_date": "2026-11-28",
+    "calibre_version": "v2023.4_17.10",
+    "pdk_tarball_sha256": "2e49115a08f6af96c1f8433130ad4316551b5eba9001a3133905b544166af954",
+    "decks_modified": false,
+    "deck_sha256": {
+      "drc": "6c01207311236d148dc183576fa8f5156e1a21d40a19609322c810fa919c4f0f",
+      "ant": "80dc257e6778121ab9a61a444d0e82c79999dc785d8e6aa5a6a2a5318c7b94b5",
+      "lvs": "4cebfddc77ab6b4fb20e869281a895be9933a900670c98ff792ed5204c6366e0",
+      "lvs_header": "59617401426050047494e0ef64976e463ea97a809832a0d5bde8de24fdbf05f2"
+    },
+    "rulechecks": {
+      "drc": 209,
+      "ant": 12
+    },
+    "header": "키트 drc_header.cal·ant_header.cal·lvs_header.cal에서 최상위 셀 이름만 바꿈. DRC MAXIMUM RESULTS ALL. 칩 LVS에 VIRTUAL CONNECT 없음",
+    "pinmap": "verification/asic/pinmap.toml (proposed): 17개 사용(신호 13, PVDD 1·21, PVSS 3·15), NC 11개(10~14, 23~28, frame PAD80만). 3팀 후보 A와 같은 배치",
+    "flow_commit": "8b963bd",
+    "klayout_version": "0.28.16",
+    "klayout_drc": "scripts/asic/drc_audit.py 확장 profile, verified 규칙 113개, 2026-11-28 같은 GDS",
+    "replaces": "chip-openflow-20261128(28-pad 핀맵 칩·그 코어). 그 폴더는 이력으로 그대로 둔다",
+    "reports": {
+      "calibre/chip_DRC.rep": "98274df06ddb57da76216ab2e1cb099aee39c9bae590ce1e0e8a7bd6a40e6ad2",
+      "calibre/chip_ANT.rep": "9dd0a8d0702e9436db84fcc351d487788d4bae5368895998ba1b635f8a05cd36",
+      "calibre/chip_lvs.rep": "752f7399e22d7656d81c0603a4b6b24761add3c80174dbdb323dddd3e45c40e2",
+      "calibre/core_DRC.rep": "dff5f02ccf7c4d23edd357b5f01f338f818bc46ee586a9c70c1a04bb164b05b4",
+      "calibre/core_ANT.rep": "49b6479b1dc90327f1ef20d1b839df88f80196a4afc323c47513e344e8db986b",
+      "calibre/core_lvs.rep": "d87e8fc5f85d38b566b2eb12c8f77f73e8042336492d416855afc6d6a41e1345",
+      "calibre/rule_counts.csv": "1792a3691aa16c9479d8b836c6a9d25b5e607ddaa69156767a982e97516143ac",
+      "calibre/summary.csv": "070eb797bbaea31c6c1aab1547e70e96b691bcca3f226780e404d52ce8f1398c"
+    }
+  },
+  "designs": {
+    "v_ternary8_top": {
+      "role": "오픈소스 흐름(Yosys·OpenROAD·KLayout)이 17-pad 핀맵의 핀 위치로 다시 배치배선한 코어(칩 안의 코어와 같은 실행)",
+      "gds_sha256": "fde9f6f9c6d7609247f595d57c7986976f6241c8a0f10af5f447aed8ffbd40bd",
+      "lvs_source_sha256": {
+        "schematic.spice": "4f53c710addfc24dad603641e8cfdbfe0f2c55685b94c1d882ecf2d7058d7c14",
+        "cells.spice": "281efca41e93e7f88cf59e18e64159f9772111cfee1f86647cbd6ac3703e9f11"
+      },
+      "calibre": {
+        "drc": 0,
+        "ant": 0,
+        "lvs": {
+          "result": "CORRECT",
+          "ports": [15, 15],
+          "nets": [2096, 2096],
+          "instances": [3790, 3790],
+          "mn": [1895, 1895],
+          "mp": [1895, 1895],
+          "after_transformation": {"nets": [854, 854], "instances": [1357, 1357]},
+          "warnings": []
+        }
+      },
+      "open_source": {
+        "lvs": "match",
+        "lvs_tool": "KLayout 추출 + Netgen (흐름의 asic-lvs, 같은 GDS·같은 schematic.spice)",
+        "drc_routing_subset_errors": 0,
+        "klayout_drc_implemented_rules": 0,
+        "klayout_antenna": 0
+      }
+    },
+    "ternary8_sop28": {
+      "role": "오픈소스 흐름이 조립한 SOP28 칩(17-pad 제안 핀맵, NC 11개는 frame PAD80만)",
+      "gds_sha256": "181d5a48001abd5f8b6714801cd13adba307440432a55f390d7024de38fb7f28",
+      "lvs_source_sha256": {
+        "ternary8_sop28.cdl": "04830a827dad3df3200b2ade968b7a099d5a535d432e0b04419099e3316931b9"
+      },
+      "lvs_source_parts_sha256": {
+        "K1 PIC auCdl": "5aaf21559d6f80d62608cfa49c9af1f6f8340cf2f6c6cf982cdea17b10709f85",
+        "K1 POB4 auCdl": "a312d27404ef311556264804f31fcf6db2ae28ff7b69916c0fc826bf9ad600fb",
+        "K1 PVDD auCdl": "5fd4397ade28d6eee9235168e948dd8bd8fa1cca98dc90e79fe74d8528239bfb",
+        "K1 PVSS auCdl": "82ec6d658585f2c42c50a042f6c95d5c0c9c7c9b49a5a0fc9d54457e00f45ac4",
+        "cells.spice": "281efca41e93e7f88cf59e18e64159f9772111cfee1f86647cbd6ac3703e9f11",
+        "schematic.spice": "4f53c710addfc24dad603641e8cfdbfe0f2c55685b94c1d882ecf2d7058d7c14"
+      },
+      "calibre": {
+        "drc": 0,
+        "ant": 0,
+        "lvs": {
+          "result": "CORRECT",
+          "virtual_connect": false,
+          "ports": [15, 15],
+          "nets": [2129, 2129],
+          "instances": [4531, 3888],
+          "mn": [2329, 1947],
+          "mp": [2195, 1934],
+          "r": [7, 7],
+          "after_transformation": {"nets": [869, 869], "instances": [1406, 1406], "mn": [21, 21], "mp": [13, 13], "r": [7, 7]},
+          "warnings": ["Unbalanced smashed mosfets were matched."],
+          "nc_pad80_in_compared_nets": false
+        }
+      },
+      "open_source": {
+        "klayout_drc_implemented_rules": 0,
+        "klayout_antenna": 0,
+        "chip_connectivity": {
+          "status": "pass",
+          "probes": 174,
+          "opens": 0,
+          "shorts": 0,
+          "core_metal_components": 996,
+          "split_or_merged_core_components": 0
+        },
+        "chip_lvs": "없음(오픈소스 쪽 패드 내부 소자 LVS 미구현, gpio-internal-lvs)"
+      }
+    }
+  }
+}
