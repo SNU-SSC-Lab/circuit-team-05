@@ -73,7 +73,7 @@ class GateTests(unittest.TestCase):
     def test_load_allowed_reads_repository_unverified_list(self):
         # asic-pex left on 2026-11-29: the flow runs OpenRCX and judges it (SPEC 0026).
         self.assertEqual(load_allowed(UNVERIFIED), frozenset(
-            {'asic-drc', 'asic-chip-lvs', 'asic-chip-timing', 'asic-pinmap'}))
+            {'asic-drc', 'asic-chip-timing', 'asic-pinmap'}))
 
     def test_load_allowed_rejects_unknown_check_names(self):
         import tempfile

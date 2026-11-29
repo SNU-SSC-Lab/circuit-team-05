@@ -20,18 +20,20 @@ from .lvs_reduce import reduce_netlist
 from .pinplan import make_plan, tcl as pin_tcl
 from .drc_antenna import report_problems as antenna_problems
 from .synth_equiv import check as synth_equiv
+from . import chip_lvs
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 # asic-antenna / asic-chip-antenna: the kit ANT deck's 12 RULECHECKs (drc_antenna.py) on the core / chip GDS.
 # asic-synth-equiv: this run's Yosys netlist against the RTL (synth_equiv.py; SPEC 0019 table row synth).
+# asic-chip-lvs: the whole chip GDS against core schematic + kit cell CDL + GPIO pad auCdl (chip_lvs.py).
 CORE_CHECKS = {'asic-input', 'asic-synth', 'asic-synth-equiv', 'asic-pnr', 'asic-cts', 'asic-route',
                'asic-gds', 'asic-drc-subset', 'asic-antenna', 'asic-extract', 'asic-lvs', 'asic-gate',
                'asic-pex', 'asic-drc', 'asic-estimated-sta'}
 CHIP_CHECKS = {'asic-chip-gds', 'asic-chip-connectivity', 'asic-chip-antenna', 'asic-chip-lvs',
                'asic-chip-timing', 'asic-pinmap'}
 # --experimental: the fixed set of process-qualification gaps a manual trial may leave unsupported.
-UNQUALIFIED_DEFAULT = frozenset({'asic-pex', 'asic-drc', 'asic-chip-lvs', 'asic-chip-timing', 'asic-pinmap'})
+UNQUALIFIED_DEFAULT = frozenset({'asic-pex', 'asic-drc', 'asic-chip-timing', 'asic-pinmap'})
 # --gate (SPEC 0019): the merge gate reads the same kind of set from the unverified list instead.
 UNVERIFIED = ROOT/'verification/reliability/unverified.json'
 
@@ -243,6 +245,27 @@ def synth_equivalence(netlist, lib, out):
             'summary': 'synth-equiv/summary.json', 'wall_seconds': round(time.perf_counter()-start, 3)}
 
 
+def chip_level_lvs(out, top):
+    """asic-chip-lvs: chip GDS (pads + core) against the plan's pads (GPIO auCdl) + core schematic."""
+    start = time.perf_counter()
+    gds = out/'ternary8_sop28.gds'
+    if not gds.is_file():
+        return {'status': 'not_run', 'detail': 'chip GDS was not built'}
+    folder = out/'lvs-chip'
+    try:
+        folder.mkdir()
+        for name in ('schematic.spice', 'cells.spice'):
+            shutil.copyfile(out/'lvs'/name, folder/name)
+        plan = dict(json.loads((out/'chip-plan.json').read_text()), top='ternary8_sop28')
+        (folder/'source.spice').write_text(chip_lvs.build_source(plan, folder/'schematic.spice', top),
+                                           encoding='utf-8')
+        check = chip_lvs.compare(gds, 'ternary8_sop28', folder/'source.spice', folder)
+    except Exception as error:  # a broken check must fail the gate, never pass it
+        check = {'status': 'fail', 'detail': f'{type(error).__name__}: {error}'[:500]}
+    check['wall_seconds'] = round(time.perf_counter()-start, 3)
+    return check
+
+
 def tool_environment(executable):
     env = dict(os.environ, QT_QPA_PLATFORM='offscreen')
     base = Path(executable).resolve().parents[2]
@@ -267,7 +290,7 @@ def run_core(args):
     source_files = set(pdk.sources()) | set(HERE.glob('*.py')) | set(HERE.glob('*.tcl'))
     source_files |= set((ROOT/'verification/asic').glob('*')) | {ROOT/'scripts/pdk.py', ROOT/'scripts/run_physical.py'}
     source_files |= set(RCX.glob('*'))
-    source_files |= set((ROOT/'tests/rtl').glob('*.py'))
+    source_files |= set((ROOT/'tests/rtl').glob('*.py')) | set(chip_lvs.PADS.glob('*.cdl'))
     source_files |= {ROOT/name for name in ['scripts/run_asic.py', 'scripts/run_rtl.py',
                      'requirements-ci.txt', 'verification/designs/ternary8.json',
                      'verification/scenarios.json', 'verification/pdk/pdk.toml',
@@ -430,13 +453,16 @@ set_load 0.5 [all_outputs]
                 if not any(checks.get(name, {}).get('status') == 'fail' for name in CHIP_CHECKS):
                     checks['asic-chip-connectivity'] = {'status': 'fail', 'detail': str(error)}
                 write()
-            checks['asic-chip-lvs'] = {'status': 'unsupported', 'detail': 'core LVS is separate; GPIO/ESD extraction and independent GPIO reference not qualified'}
             checks['asic-chip-timing'] = {'status': 'unsupported', 'detail': 'qualified GPIO and package timing/RC unavailable'}
             checks['asic-pinmap'] = {'status': 'unsupported', 'detail': f'proposed {plan["used_pins"]} used pads, {len(plan["nc_pads"])} NC, '
                                      f'contract limit {plan["guide_used_pin_limit"]}; NC bonding answer (ETRI) and team-lead approval pending'}
         lvs = out/'lvs'
         lvs.mkdir()
         env.update(SSC_GDS=str(out/(top+'.gds')), SSC_SPICE=str(lvs/'layout.spice'))
+        # The core runs like its Calibre run: one top, no same-name net joining (a leftover shell
+        # SSC_JOIN_NETS=VDD,VSS would hide a supply open).
+        for name in ('SSC_JOIN_NETS', 'SSC_TOPS'):
+            env.pop(name, None)
         command('asic-extract', ['klayout', '-b', '-r', HERE/'extract.py'], env=env)
         code, message = pdk.yosys([f'read_liberty -lib {lib}', f'read_verilog {road/"final.v"}',
                                   f'hierarchy -check -top {top}', f'write_json {lvs/"mapped.json"}'], lvs, 'mapped')
@@ -454,14 +480,19 @@ set_load 0.5 [all_outputs]
         command('asic-netgen', [run_physical.executable('netgen'), '-batch', 'source', lvs/'run.tcl'], lvs, env)
         report = (lvs/'lvs.log').read_text()
         cells = json.loads((lvs/'lvs.json').read_text())
-        # Netgen prints and skips a failing setup command ("Error ... (ignoring)"); treat it as a failure.
+        # Netgen prints and skips a failing setup command ("Error ... (ignoring)") or only warns that the setup
+        # file stopped ("errors reading the setup file"); treat either as a failure (same check as chip LVS).
         console = (out/'asic-netgen.log').read_text(errors='replace')
         match = ((lvs/'netgen-complete.txt').is_file() and run_physical.lvs_verdict(report, cells, top)
-                 and not re.search(r'^Error\b|SSC_NETGEN_ERROR', console, re.M))
+                 and not re.search(chip_lvs.CONSOLE_ERROR, console, re.M))
         checks['asic-lvs'] = {'status': 'pass' if match else 'fail', 'report': 'lvs/lvs.log'}
         checks['asic-lvs']['devices'] = json.loads((lvs/'layout.json').read_text())['devices']
         write()
         print('asic-lvs', checks['asic-lvs']['status'], flush=True)
+        if args.target == 'chip':
+            checks['asic-chip-lvs'] = chip_level_lvs(out, top)
+            write()
+            print('asic-chip-lvs', checks['asic-chip-lvs']['status'], flush=True)
         checks['asic-gate'] = pdk.gate_level(road/'final.v', top, lib, out/'gate', 'pr')
         checks['asic-gate']['wall_seconds'] = checks['asic-gate'].get('seconds')
         checks['asic-drc'] = {'status': 'unsupported', 'detail': 'full NSPL rule coverage not yet qualified; router DRC is separate'}

@@ -25,3 +25,5 @@ verification/asic/netgen_setup.tcl @Dojaegyum
 scripts/run_physical.py @Dojaegyum
 scripts/asic/extract.py @Dojaegyum
 scripts/asic/reference.py @Dojaegyum
+scripts/asic/chip_lvs.py @Dojaegyum
+scripts/asic/qualify_cells.py @Dojaegyum
