@@ -353,7 +353,10 @@ deck 식을 유도층(`drc_geometry.py`)과 규칙 표(`drc_ports.py`)로 옮겼
 | 칩 GDS 6개, 넷을 억지로 만든 실행 | 맞닿음·`SCONNECT` 입력 오류 없음, `1.NWL.S.*`·`3.PL1.ANT` 0건. 넷 추출이 필요한 칩이 오면 칩 감사가 20~30초 늘어난다 |
 | `drc_audit.py` 시간(C13, 같은 기계에서 main과 번갈아 두 번) | 코어 main 10.6~11.3초 / 이 브랜치 10.8~11.6초, 칩 36.1~37.6초 / 36.5~37.2초. 위반 가능 미이식 10 → 2 |
 | `2.ACT.T1`·`T2` 시험 구현(저장소 밖) | fixture 26개가 팔각·32각 원 모형 모두에서 Calibre와 같음, 정사각형은 `0046` 하나 다름. C13 칩·코어 0건(60 µm를 39 µm로 줄여도 0건), 칩에서 10~13초 |
-{{UNITS}}
+| 새 clone `1ffcfa5`(main `6dad7a5` 머지 뒤): `tests/asic` | 428 OK(7 건너뜀) |
+| 같은 clone: `run_asic.py --target chip --gate` | 종료 0, 상태 incomplete. unsupported는 허용된 3개(`asic-drc`: 코어·칩 위반 가능 2개 `2.ACT.T1`·`T2`, `asic-chip-timing`, `asic-pinmap`). 칩 GDS `b0f6a841…`(C13 Calibre 칩과 같은 파일). 그 코어·칩 `drc_audit.py` 오류 마커 0(7초·26초) |
+| `baseline_guard.py --base origin/main` | 종료 1, 예상 위반 17건(규칙 8개 unported → verified, 기준 파일 추가 4·수정 4, `reliability.py` 수정) |
+| `tests/policy`, `check-docs` | 통과 |
 
 흐름 변경: 없음
 
