@@ -193,6 +193,14 @@ flowchart TD
 - 행(인스턴스 y 원점)마다 FILL이 아닌 셀이 하나도 없으면 그 행의 FILL 인스턴스를 지운다.
 - 지운 수는 `asic-pnr.log`의 `SSC_EMPTY_ROWS rows=… fillers_removed=…`에 남긴다.
 
+```diff
+  filler_placement {FILLX4 FILLX3 FILLX2 FILLX1}
++ # 논리 셀 없는 행(인스턴스 y 원점 기준)의 FILL 인스턴스를 지운다
++ foreach y [array names row_fill] { if {![info exists row_logic($y)]} { odb::dbInst_destroy ... } }
++ puts "SSC_EMPTY_ROWS rows=$empty_rows fillers_removed=$removed_fillers"
+  add_global_connection -net VDD -pin_pattern {^VDD$} -power
+```
+
 이 방법을 고른 이유:
 - 배치·CTS·논리 행은 바뀌지 않는다. 빈 행이 없는 netlist(Yosys 0.68)는 칩 GDS가 바이트까지 그대로다(sha256 `181d5a48…`, C11 Calibre 근거 GDS). 코어 GDS는 머리의 날짜만 다르고 도형은 같다.
 - FILL은 소자가 없고 `final.v`에서 이미 빠지므로 LVS·연결 검사에 영향이 없다.
