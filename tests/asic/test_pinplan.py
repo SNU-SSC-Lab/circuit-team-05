@@ -36,8 +36,8 @@ class RepositoryPinmapTests(unittest.TestCase):
     def setUp(self):
         self.plan = make_plan(PINMAP, WIDTH, HEIGHT)
 
-    def test_status_stays_proposed(self):
-        self.assertEqual(self.plan['status'], 'proposed')
+    def test_status_approved_but_budget_review_stays(self):
+        self.assertEqual(self.plan['status'], 'approved')
         self.assertTrue(self.plan['pin_budget_review_required'])
 
     def test_seventeen_used_and_eleven_nc_within_contract(self):
