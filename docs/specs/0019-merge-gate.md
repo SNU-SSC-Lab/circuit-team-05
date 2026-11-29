@@ -158,9 +158,9 @@ verification/reliability/
 
 | 행 (`id`) | 단계 | 판정 | 근거 요약 | CI가 PR마다 확인하는 것 |
 | --- | --- | --- | --- | --- |
-| `drc-fixtures` | DRC 규칙 판정 | 일치 | 구현 153개 규칙의 fixture 1,012개 중 1,009개 대상 규칙 발동 여부 일치, 3개(0169·0170·C10 0011) Calibre 입력 거부로 제외(금속·via·PAD 228개는 SPEC 0021, SKEW·POLY2 저항 49개는 SPEC 0023, active·poly·implant·contact 142개 + C10 33개는 SPEC 0021 묶음 3, 해석 확인 C10 42개, well·tap·poly antenna 56개 + C10 11개는 SPEC 0021 묶음 2) | `reliability-table`: fixture를 다시 만들어 `verified` 규칙의 KLayout 판정이 fixture golden(`drc-fixtures-*`·`ant-fixtures-*`)과 같은지(`reliability.py check`) |
+| `drc-fixtures` | DRC 규칙 판정 | 일치 | 구현 155개 규칙의 fixture 1,060개 중 1,057개 대상 규칙 발동 여부 일치, 3개(0169·0170·C10 0011) Calibre 입력 거부로 제외(금속·via·PAD 228개는 SPEC 0021, SKEW·POLY2 저항 49개는 SPEC 0023, active·poly·implant·contact 142개 + C10 33개는 SPEC 0021 묶음 3, 해석 확인 C10 42개, well·tap·poly antenna 56개 + C10 11개는 SPEC 0021 묶음 2, tap 거리 C1a 18개 + C10 8개 + C15 22개는 묶음 2 마무리) | `reliability-table`: fixture를 다시 만들어 `verified` 규칙의 KLayout 판정이 fixture golden(`drc-fixtures-*`·`ant-fixtures-*`)과 같은지(`reliability.py check`) |
 | `drc-mutations` | DRC 실제 형상 변형본 | 일치 | 1차 609개 × 145개 규칙 = 88,305 판정 불일치 0(81개 거부·빈 셀 5개 제외), 2차 키트 셀 602개 × 145개 = 87,290 판정 불일치 0(빈 셀 2개 제외), 같은 코어 GDS를 준 기준점 대조로 코어 창까지 798개 × 145개 = 115,710 판정 불일치 0 | 경로 필터에 걸린 PR과 main push에서 키트 부분을 다시 만들어 대조(`check-mutations`). 코어 창 196개는 기준점 전용 |
-| `drc-unported` | DRC 미구현 규칙 | 근거 없음 | 56개 규칙 + 전역 플래그 fixture 303개의 Calibre golden 확보(C10 23개 포함), 규칙 판정 없음(처음 755개 중 228개는 SPEC 0021, 49개는 SPEC 0023, 142개는 SPEC 0021 묶음 3, 56개는 묶음 2에서 옮김. C10 34개 중 11개도 묶음 2에서 옮김). 전역 플래그 22개는 입력 검사 시험(`GlobalFlagTests`)이 Calibre와 대조 | 판정 대조 없음. 정의와 golden이 1:1인지(`check-pending`) |
+| `drc-unported` | DRC 미구현 규칙 | 근거 없음 | 54개 규칙 + 전역 플래그 fixture 277개의 Calibre golden 확보(C10 15개 포함), 규칙 판정 없음(처음 755개 중 228개는 SPEC 0021, 49개는 SPEC 0023, 142개는 SPEC 0021 묶음 3, 56개는 묶음 2, 18개는 묶음 2 마무리에서 옮김. C10 34개 중 11개는 묶음 2, 8개는 묶음 2 마무리에서 옮김). 전역 플래그 22개는 입력 검사 시험(`GlobalFlagTests`)이 Calibre와 대조 | 판정 대조 없음. 정의와 golden이 1:1인지(`check-pending`) |
 | `drc-chip-v2` | DRC 실제 칩 (v2, 상용 흐름) | 일치 | seal ring 없음 0 ↔ 0, 있음 0 ↔ 1(`1.PWL.bad1`, KLayout 미구현. 위치 때문이 아니고 원인은 MPW seal ring 셀의 NODRC 띠로 추정, `sealring-20261128/`) | 없음. v2 GDS는 저장소 밖(11-27 결정), 기준점에서만 |
 | `drc-chip-openflow` | DRC 실제 칩 (오픈소스 흐름) | 일치 | 17-pad 핀맵의 코어·SOP28 칩 KLayout 0 ↔ Calibre 0(28-pad 판도 같음, 이력) | `asic-gate`가 PR마다 새 GDS의 구현 규칙 DRC 0건 확인. Calibre 대조는 기준점에서만 |
 | `lvs-core` | LVS 코어 | 일치 | 17-pad 핀맵 흐름의 같은 코어 GDS에서 Netgen 일치, Calibre CORRECT | `asic-gate`가 PR마다 오픈소스 LVS |
@@ -297,7 +297,7 @@ flowchart TD
 | `scripts/pdk.py` | `input_ports`·`sdc_data_inputs`: netlist의 입력 포트에서 SDC 2행을 만든다(흐름과 MyChip PDK 검사의 OpenSTA가 같이 씀) |
 | `scripts/asic/synth_equiv.py` | gate netlist ↔ RTL: 포트·클록 구조 검사, 다음 상태 형식 증명(Yosys `equiv_*`), 리셋 뒤 출발 조건(유계 SAT). 흐름 검사 `asic-synth-equiv`가 PR마다 CI의 Yosys netlist에, 기준점에서 Genus netlist에 쓴다. 키트 Verilog 셀 모델 ↔ Liberty 대조(기준점) |
 | `verification/reliability/**` | 대응표·미검증 목록·golden·기준점 절차 |
-| `verification/asic/drc-rules.json` | 구현 규칙(2026-11-29 묶음 1·2·3·4 뒤 153개)의 golden 대조 여부(`golden_compared`)와 남은 일(`remaining`) |
+| `verification/asic/drc-rules.json` | 구현 규칙(2026-11-29 묶음 1·2·3·4와 묶음 2 마무리 뒤 155개)의 golden 대조 여부(`golden_compared`)와 남은 일(`remaining`) |
 | `.github/workflows/asic.yml` | 워크플로 `ASIC gate`, job `asic-gate`(경로 필터, OpenROAD 실행 라이브러리 apt 설치와 `ldd` 확인)와 `reliability-table` |
 | `.github/workflows/baseline.yml` | 워크플로 `Baseline guard`, job `baseline-guard`(pull_request_target, 워크플로 커밋의 guard 사본이 base·head를 데이터로만 비교)와 `baseline-label` |
 | `.github/CODEOWNERS` | 기준 파일·`drc-rules.json`·guard·워크플로·CODEOWNERS·흐름 판정 코드·LVS 판정 코드 변경에 도재겸 리뷰 요청(필수 승인 아님, 1절 기준점 PR 흐름) |
