@@ -165,5 +165,31 @@ class IndependentReferenceTests(unittest.TestCase):
             convert(value, self.cdl, 'core')
 
 
+class ToolLockAndEmptyRowTests(unittest.TestCase):
+    """SPEC 0017 5-1: CI and local runs use one pinned Yosys, and no core row is left with FILL cells only."""
+    ROOT = Path(__file__).resolve().parents[2]
+
+    def test_yosys_is_pinned_next_to_openroad(self):
+        lock = json.loads((self.ROOT/'verification/asic/tools.json').read_text(encoding='utf-8'))
+        self.assertTrue(lock['yosys_version'].startswith('Yosys 0.33 '))
+        names = [package['name'] for package in lock['packages']]
+        for name in ('yosys_0.33-5build2_amd64.deb', 'yosys-abc_0.33-5build2_amd64.deb'):
+            self.assertIn(name, names)
+        for package in lock['packages']:
+            self.assertRegex(package['sha256'], '^[0-9a-f]{64}$')
+        setup = (self.ROOT/'scripts/asic/setup_tools.py').read_text(encoding='utf-8')
+        self.assertIn("'yosys', 'yosys-abc'", setup)
+        self.assertIn("lock['yosys_version']", setup)
+        self.assertIn("lock['yosys_version']", (self.ROOT/'scripts/asic/flow.py').read_text(encoding='utf-8'))
+
+    def test_filler_only_rows_are_emptied_before_power_and_routing(self):
+        flow = (self.ROOT/'scripts/asic/core_flow.tcl').read_text(encoding='utf-8')
+        filler, empty = flow.index('filler_placement'), flow.index('SSC_EMPTY_ROWS')
+        self.assertLess(filler, empty)
+        self.assertLess(empty, flow.index('pdngen'))
+        self.assertLess(empty, flow.index('detailed_route'))
+        self.assertIn('odb::dbInst_destroy', flow[filler:empty])
+
+
 if __name__ == '__main__':
     unittest.main()

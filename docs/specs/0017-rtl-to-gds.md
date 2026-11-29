@@ -176,6 +176,58 @@ flowchart TD
 + # 공정 RC·전체 DRC·GPIO 검증·핀맵 미확인: incomplete, 종료 코드 1
 ```
 
+### 5-1. 빈 코어 행과 Yosys 고정 (2026-11-29)
+
+**문제.** PR #22의 GitHub 실행에서 코어·칩 확장 DRC 감사가 `5.NSD.bad1`·`6.PSD.bad1`을 3건씩 냈다(묶음 3에서 옮긴 규칙).
+- CI 코어의 맨 위 세 행(y 862.6·898.6·934.6 µm)에 논리 셀이 하나도 없었다. `filler_placement`가 그 행을 FILLX4 71개씩으로 채웠다.
+- FILL 셀은 NSD·PSD·NWELL만 있고 ACT가 없다. 그래서 행 전체 폭으로 병합된 implant 줄이 어떤 ACT와도 닿지 않는다.
+- deck은 이것을 위반으로 본다. Calibre도 키트 FILL 셀 하나만 있는 GDS에 두 규칙을 낸다(`golden/drc-mutations-20261128`의 `0099-FILLX4-v0`, `golden/drc-mutations-20261128b`의 `0144-FILLX4-v0`).
+- 그러니 KLayout 오탐이 아니라 흐름이 만든 위반이다. 같은 행의 FILL이 논리 셀 옆에 있으면 implant가 그 셀의 ACT와 이어지므로 위반이 아니다.
+
+**왜 로컬은 0건이었나.** 로컬은 Yosys 0.68, CI는 Ubuntu 패키지 Yosys 0.33으로 합성했다.
+- netlist가 다르다(452셀 / 437셀). 그래서 같은 OpenROAD(1스레드)도 배치가 달랐다.
+- 이용률 약 29%에 `global_placement -density 0.40`이면 셀이 모든 행에 퍼지지 않는다. 어느 netlist에서 빈 행이 생길지는 정해져 있지 않다.
+- 고정 OpenROAD에 Yosys 0.33을 쓴 로컬 실행은 CI의 `pnr/input.v`·`pnr/placed.def`와 바이트까지 같았다.
+
+**고친 방법: filler만 남는 행에서 FILL을 지운다**(`core_flow.tcl`, `filler_placement` 바로 뒤, 전원망·배선 전).
+- 행(인스턴스 y 원점)마다 FILL이 아닌 셀이 하나도 없으면 그 행의 FILL 인스턴스를 지운다.
+- 지운 수는 `asic-pnr.log`의 `SSC_EMPTY_ROWS rows=… fillers_removed=…`에 남긴다.
+
+```diff
+  filler_placement {FILLX4 FILLX3 FILLX2 FILLX1}
++ # 논리 셀 없는 행(인스턴스 y 원점 기준)의 FILL 인스턴스를 지운다
++ foreach y [array names row_fill] { if {![info exists row_logic($y)]} { odb::dbInst_destroy ... } }
++ puts "SSC_EMPTY_ROWS rows=$empty_rows fillers_removed=$removed_fillers"
+  add_global_connection -net VDD -pin_pattern {^VDD$} -power
+```
+
+이 방법을 고른 이유:
+- 배치·CTS·논리 행은 바뀌지 않는다. 빈 행이 없는 netlist(Yosys 0.68)는 칩 GDS가 바이트까지 그대로다(sha256 `181d5a48…`, C11 Calibre 근거 GDS). 코어 GDS는 머리의 날짜만 다르고 도형은 같다.
+- FILL은 소자가 없고 `final.v`에서 이미 빠지므로 LVS·연결 검사에 영향이 없다.
+- 빈 행은 셀 없는 코어 여백과 같다.
+  - 이웃 행의 NWELL은 행 경계에서 끝난다. 다른 줄의 NWELL까지는 한 행 높이 이상 떨어진다.
+  - followpins MET1 레일은 행이 남아 있으므로 그대로 생긴다.
+- 고친 흐름의 두 netlist 결과(모두 0건):
+  - KLayout 감사: main 규칙과 묶음 3 규칙(PR #22 코드, 145개)
+  - 흐름 검사: `asic-drc-subset`, LVS, 연결 검사, antenna, STA, `asic-synth-equiv`
+
+고르지 않은 방법:
+- TIE 셀 등 ACT 있는 셀을 빈 행마다 넣기: schematic에 없는 소자가 생겨 LVS 기준 netlist를 바꿔야 한다.
+- 배치를 모든 행에 펴기(density를 이용률 가까이 낮추기, 행 수·코어 높이 줄이기): 모든 행에 셀이 놓인다는 보장이 없다. 코어 박스는 패드 링이 정한다. 빈 행이 없던 배치까지 모두 바뀌어 C11 Calibre 근거와 멀어진다.
+
+**재현성: Yosys도 OpenROAD처럼 고정한다(`setup_tools.py`, `verification/asic/tools.json`).**
+- `setup_tools.py`가 CI 실행기가 apt로 받던 바로 그 패키지(Ubuntu 24.04 `yosys`·`yosys-abc` 0.33-5build2, sha256 고정)를 같은 폴더에 풀고 `bin/yosys`를 만든다.
+- 흐름은 `yosys -V`가 `tools.json`의 `yosys_version`과 다르면 시작 전에 실패한다.
+- CI는 이미 `setup_tools.py`의 `bin`을 PATH 앞에 둔다. 로컬은 `export PATH="$HOME/ssc-asic-tools/bin:$PATH"`를 쓴다.
+- 비용: deb 두 개(약 9 MB)와 PATH 한 줄. 버전 기록·경고만 하는 방법도 있다. 그러나 그러면 로컬 게이트가 CI를 대표하지 못하는 채로 남는다. 그래서 같은 바이너리를 쓰게 했다.
+- 위험: 로컬에서 직접 빌드한 Yosys 0.68을 쓰던 실행은 PATH를 고치기 전까지 실패한다.
+- `asic-synth-equiv`와 Conformal LEC는 두 버전 모두 통과한 기록이 있다(SPEC 0019).
+
+**Calibre 근거.** 흐름의 표준 출력은 이제 Yosys 0.33 netlist다. 칩 `b0f6a841…`의 코어(`5d464abf…`)에는 FILL 없는 빈 행이 3개 있다.
+- 2026-11-29 서버 묶음 C13에서 이 칩과 코어 모두 Calibre DRC 0(RULECHECK 209개, `5.NSD.bad1`·`6.PSD.bad1` 포함), ANT 0(12개)이었다. 코어·칩 LVS는 CORRECT(`VIRTUAL CONNECT` 없음)였다.
+- 같은 칩의 오픈소스 칩 LVS(`asic-chip-lvs`, SPEC 0024)도 일치했다. 근거: `verification/reliability/golden/chip-openflow17b-20261129/`.
+- Yosys 0.68 netlist의 이전 GDS(`181d5a48…`, C11)는 `golden/chip-openflow17-20261128/`에 이력으로 남는다.
+
 ### 6. 구현 파일과 역할
 
 전체 칩은 원본 `MPW_PAD_28pin.gds`·GPIO GDS와 새 코어 GDS를 조립하는 실험 경로를 추가한다. 공통 13개 신호의 핀맵을 **검토 전 제안**으로 기록하고(배치는 아래 문단), 코어 핀을 GPIO 단자와 같은 높이·가로 위치에 배치해 단순한 경계 배선으로 잇는다. 원본 pad 위치·seal ring·GPIO 소자·필수 전원 레일을 보존한다. 코어의 모든 금속 연결 성분이 조립 후 서로 합쳐지지 않았는지 검사하고, pad·GPIO·코어·전원 탐침점을 대조한다. 이 검사를 GPIO 트랜지스터 전체 LVS라고 부르지 않는다.

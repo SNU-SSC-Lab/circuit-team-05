@@ -487,6 +487,40 @@ class ChipSummaryTests(unittest.TestCase):
             self.assertIn('golden/chip-openflow17-20261128/summary.json', rows[key]['evidence'])
             self.assertNotIn('Calibre 근거가 없다', rows[key]['note'])
 
+    def test_openflow17b_summary(self):
+        # C13 (SPEC 0017 5-1): filler-only core rows emptied, Yosys 0.33 pinned; current evidence of the chip rows.
+        summary, readme = self.load('chip-openflow17b-20261129')
+        self.assertEqual(summary['meta']['calibre_version'], 'v2023.4_17.10')
+        self.assertEqual(summary['meta']['deck_sha256']['drc'], drc_catalog.SOURCE_SHA)
+        self.assertFalse(summary['meta']['decks_modified'])
+        core, chip = summary['designs']['v_ternary8_top'], summary['designs']['ternary8_sop28']
+        self.assertEqual(core['gds_sha256'], '5d464abf394a310da942ff8309d7f0fd1b09371be9e0c2e98290e6f8bb198876')
+        self.assertEqual(chip['gds_sha256'], 'b0f6a841fb49a41675345c374c58a312b75e3f3108690d2b6fbfcd412abb02d0')
+        for design in (core, chip):
+            self.assertEqual((design['calibre']['drc'], design['calibre']['ant'], design['calibre']['lvs']['result']),
+                             (0, 0, 'CORRECT'))
+            self.assertEqual((design['calibre']['drc_5_NSD_bad1'], design['calibre']['drc_6_PSD_bad1']), (0, 0))
+        self.assertFalse(chip['calibre']['lvs']['virtual_connect'])
+        self.assertEqual(chip['open_source']['chip_lvs']['result'], 'match')
+        for gds in (core['gds_sha256'], chip['gds_sha256'], drc_catalog.SOURCE_SHA):
+            self.assertIn(gds, readme)
+        folder = RELIABILITY/'golden'/'chip-openflow17b-20261129'
+        for name, digest in summary['meta']['reports'].items():
+            with self.subTest(report=name):
+                data = (folder/name).read_bytes().replace(b'\r\n', b'\n')  # LF digest on any checkout
+                self.assertEqual(hashlib.sha256(data).hexdigest(), digest)
+                text = data.decode('utf-8')
+                self.assertIsNone(SERVER_TRACE.search(text))
+                self.assertIsNone(LOCAL_PATH.search(text))
+        counts = (folder/'calibre/rule_counts.csv').read_text(encoding='utf-8').splitlines()[1:]
+        self.assertEqual(len(counts), 2*(209+12))
+        self.assertTrue(all(line.rsplit(',', 1)[1] == '0' for line in counts))
+        rows = {r['id']: r for r in json.loads((RELIABILITY/'table.json').read_text(encoding='utf-8'))['rows']}
+        for key in ('drc-chip-openflow', 'lvs-core', 'lvs-chip', 'antenna'):
+            self.assertEqual(rows[key]['evidence'][0], 'golden/chip-openflow17b-20261129/summary.json')
+            self.assertIn('golden/chip-openflow17b-20261129', rows[key]['note'])
+            self.assertNotIn('Calibre 근거가 없', rows[key]['note'])
+
     def test_v2_summary(self):
         summary, readme = self.load('chip-v2-20261128')
         self.assertEqual(summary['meta']['calibre_version'], 'v2023.4_17.10')

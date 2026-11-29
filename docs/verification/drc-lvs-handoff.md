@@ -34,6 +34,7 @@ python3 -m venv "$HOME/.venvs/team05-asic"
 . "$HOME/.venvs/team05-asic/bin/activate"
 python -m pip install --index-url https://pypi.org/simple -r requirements-ci.txt
 python scripts/asic/setup_tools.py --out "$HOME/ssc-asic-tools"
+export PATH="$HOME/ssc-asic-tools/bin:$PATH"  # 고정 Yosys 0.33(CI와 같음); 다르면 흐름이 시작 전에 실패
 python scripts/asic/fetch_pdk.py --out "$HOME/ssc-asic-pdk"
 export TEAM05_PDK="$HOME/ssc-asic-pdk/NSPL_05CMOS_PDK_260820"
 export TEAM05_TOOLS="$HOME/ssc-asic-tools/bin"
