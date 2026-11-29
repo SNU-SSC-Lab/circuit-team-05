@@ -304,11 +304,12 @@ class UnverifiedListTests(unittest.TestCase):
         self.items = json.loads((RELIABILITY/'unverified.json').read_text(encoding='utf-8'))['items']
 
     def test_initial_items(self):
-        # lvs-vs-calibre left on 2026-11-28: core and SOP28 chip both have an open-source ↔ Calibre comparison;
-        # the remaining gap (pad-internal devices on the open-source side) is gpio-internal-lvs.
+        # lvs-vs-calibre left on 2026-11-28: core and SOP28 chip both have an open-source ↔ Calibre comparison.
+        # gpio-internal-lvs left on 2026-11-29: the K1 pad auCdl matches the kit GPIO GDS 9/9 on the open-source
+        # side too, and the open-source chip LVS (asic-chip-lvs) matches on the GDS Calibre called CORRECT.
         # synth-vs-genus left on 2026-11-28: RTL ↔ Genus and RTL ↔ Yosys formally proven (golden/synth-20261128).
         self.assertEqual([i['id'] for i in self.items], [
-            'drc-unported-rules', 'drc-global-flags', 'gpio-internal-lvs',
+            'drc-unported-rules', 'drc-global-flags',
             'pnr-sta-vs-innovus-tempus', 'pex', 'wire-rc-zero', 'pinmap-25'])
         for item in self.items:
             self.assertEqual(set(item), {'id', 'what', 'why', 'exit_evidence', 'allows_checks', 'docs'}, item['id'])
@@ -319,13 +320,12 @@ class UnverifiedListTests(unittest.TestCase):
 
     def test_allowed_checks_are_the_unqualified_flow_checks(self):
         allowed = set().union(*(i['allows_checks'] for i in self.items))
-        self.assertEqual(allowed, {'asic-drc', 'asic-pex', 'asic-chip-lvs', 'asic-chip-timing', 'asic-pinmap'})
+        self.assertEqual(allowed, {'asic-drc', 'asic-pex', 'asic-chip-timing', 'asic-pinmap'})
 
-    def test_gpio_lvs_states_what_is_left(self):
-        item = next(i for i in self.items if i['id'] == 'gpio-internal-lvs')
-        self.assertIn('9/9 CORRECT', item['why'])
-        self.assertIn('오픈소스 쪽 패드 내부 소자 LVS는 아직 없다', item['why'])
-        self.assertEqual(item['allows_checks'], ['asic-chip-lvs'])
+    def test_gpio_lvs_is_closed(self):
+        # Closed 2026-11-29: pad LVS 9/9 with the same K1 auCdl and chip LVS on the Calibre-checked GDS.
+        self.assertNotIn('gpio-internal-lvs', {i['id'] for i in self.items})
+        self.assertNotIn('asic-chip-lvs', set().union(*(i['allows_checks'] for i in self.items)))
 
     def test_new_items_state_the_2026_11_28_facts(self):
         items = {i['id']: i for i in self.items}
@@ -380,8 +380,10 @@ class TableTests(unittest.TestCase):
             'spice': 'match', 'synth': 'match', 'pnr-sta': 'match', 'pex': 'no_evidence',
             'antenna': 'match'})
         self.assertEqual(rows['lvs-core']['scope'], '오픈소스 흐름 코어 1건')
-        self.assertIn('오픈소스 쪽 패드 내부 소자 LVS는 아직 없음', rows['lvs-chip']['scope'])
-        self.assertIn('gpio-internal-lvs', rows['lvs-chip']['unverified'])
+        self.assertIn('패드 내부 소자 포함', rows['lvs-chip']['scope'])
+        self.assertEqual(rows['lvs-chip']['unverified'], [])
+        self.assertIn('asic-chip-lvs', rows['lvs-chip']['pr_check'])
+        self.assertIn('golden/gpio-lvs-20261128/summary.json', rows['lvs-chip']['evidence'])
         self.assertIn('estimated.spef는 RC 0', rows['pnr-sta']['scope'])
         self.assertIn('hold 최대 0.353 ns', rows['pnr-sta']['scope'])
         self.assertTrue(rows['pnr-sta']['scope'].startswith('STA 계산만:'))
