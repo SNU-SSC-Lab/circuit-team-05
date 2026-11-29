@@ -359,8 +359,9 @@ GENERATORS = ('scripts/asic/mutate.py', 'scripts/asic/mutate_v2.py')
 MUTATION_GOLDENS = 'drc-mutations-*/golden.json'
 EMPTY_REASON = 'empty top cell: the mutation removed every shape, and KLayout DRC refuses an empty top'
 # Calibre fires 1.PWL.bad1 on a layout with no polygon on a layer it reads: its EXTENT is then the 1 x 1 um box at
-# the origin, an untapped substrate (fixture 0168-OFFGRID_FVTN-source-does-not-check-layer-16; mutations
-# 0348/0350-CONT of drc-mutations-20261128b). KLayout gives no verdict on an empty top (the gate fails), so that
+# the origin, an untapped substrate (fixture 0168-OFFGRID_FVTN-source-does-not-check-layer-16). It covers all 7
+# empty mutations, each firing 1.PWL.bad1 only: 0250-CONT-v5 and 0564/0565/0566/0568-VIA2 of drc-mutations-20261128,
+# 0348/0350-CONT of drc-mutations-20261128b. KLayout gives no verdict on an empty top (the gate fails), so that
 # Calibre verdict alone does not make an empty top a disagreement. Any other verified rule still does.
 EMPTY_LAYOUT_FIRES = frozenset({'1.PWL.bad1'})
 MUTATION_KO = {'match': '일치', 'mismatch': '불일치', 'excluded': '제외', 'not_regenerated': '이번에 만들지 않음(기준점 전용)',
