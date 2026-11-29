@@ -60,11 +60,11 @@
       "commercial": "Calibre v2023.4_17.10, 키트 DRC deck 무수정(sha256 6c012073…c4f0f)",
       "verdict": "match",
       "scope": "오픈소스 흐름 코어·SOP28 칩 2건(17-pad 제안 핀맵), 구현 규칙 범위",
-      "note": "17-pad 핀맵(3팀 후보 A 배치, NC 11개는 frame PAD80만)의 같은 GDS: 코어 v_ternary8_top(sha256 fde9f6f9…) KLayout 구현 규칙 124개 0 ↔ Calibre 0(RULECHECK 209개), SOP28 칩 ternary8_sop28(sha256 181d5a48…) KLayout 124개 0 ↔ Calibre 0. 두 GDS 모두 전역 입력 플래그(NONSIMPLE·ACUTE·OFFGRID) 없음. 처음 113개로 확인했고, SKEW·POLY2 저항 11개 규칙(SPEC 0023)을 더한 124개로 다시 실행해도 둘 다 0. 이력: 28-pad 칩(967bcad6…)과 그 코어(fa6ab910…)도 KLayout 0 ↔ Calibre 0(golden/chip-openflow-20261128), 113개·124개로 다시 실행해도 KLayout 0",
+      "note": "흐름 변경(SPEC 0017 5-1: 빈 코어 행의 FILL 제거, Yosys 0.33 고정) 뒤 17-pad 핀맵의 같은 GDS: 코어 v_ternary8_top(sha256 5d464abf…, 맨 위 빈 행 3개) KLayout 구현 규칙 0(main 124개, DRC 묶음 3의 145개) ↔ Calibre 0(RULECHECK 209개, 5.NSD.bad1·6.PSD.bad1 포함), SOP28 칩 ternary8_sop28(sha256 b0f6a841…) KLayout 0 ↔ Calibre 0(2026-11-29, golden/chip-openflow17b-20261129). 고치기 전 CI 코어(FILL만 있는 행 3개)는 KLayout 묶음 3 규칙 5.NSD.bad1·6.PSD.bad1 3+3건이었다(Calibre도 키트 FILL 셀 하나에 두 규칙을 냄). 이력(C11, golden/chip-openflow17-20261128): 같은 핀맵의 Yosys 0.68 netlist GDS(코어 fde9f6f9…, 칩 181d5a48…, 빈 행 없음)도 Calibre DRC 0·ANT 0·코어/칩 LVS CORRECT. 같은 흐름이 그 netlist에서는 지금도 같은 칩 GDS를 만든다. 그 GDS의 기록: 17-pad 핀맵(3팀 후보 A 배치, NC 11개는 frame PAD80만)의 같은 GDS: 코어 v_ternary8_top(sha256 fde9f6f9…) KLayout 구현 규칙 124개 0 ↔ Calibre 0(RULECHECK 209개), SOP28 칩 ternary8_sop28(sha256 181d5a48…) KLayout 124개 0 ↔ Calibre 0. 두 GDS 모두 전역 입력 플래그(NONSIMPLE·ACUTE·OFFGRID) 없음. 처음 113개로 확인했고, SKEW·POLY2 저항 11개 규칙(SPEC 0023)을 더한 124개로 다시 실행해도 둘 다 0. 이력: 28-pad 칩(967bcad6…)과 그 코어(fa6ab910…)도 KLayout 0 ↔ Calibre 0(golden/chip-openflow-20261128), 113개·124개로 다시 실행해도 KLayout 0",
       "pr_check": "구현 규칙 DRC 0건은 asic-gate가 PR마다 새 GDS로 확인(drc_audit.py, 코어·칩). Calibre 대조는 기준점에서만",
-      "evidence": ["golden/chip-openflow17-20261128/summary.json", "golden/chip-openflow-20261128/summary.json"],
+      "evidence": ["golden/chip-openflow17b-20261129/summary.json", "golden/chip-openflow17-20261128/summary.json", "golden/chip-openflow-20261128/summary.json"],
       "unverified": ["drc-unported-rules"],
-      "updated": "2026-11-28"
+      "updated": "2026-11-29"
     },
     {
       "id": "lvs-core",
@@ -73,11 +73,11 @@
       "commercial": "Calibre LVS v2023.4_17.10, 키트 LVS deck 무수정",
       "verdict": "match",
       "scope": "오픈소스 흐름 코어 1건",
-      "note": "17-pad 핀맵 흐름의 같은 코어 GDS(v_ternary8_top, sha256 fde9f6f9…)·같은 schematic.spice(4f53c710…)에서 Netgen 일치, Calibre CORRECT(ports 15/15, nets 2096/2096, MN 1895/1895, MP 1895/1895, 경고 없음). 이력: 28-pad 핀맵 때 코어(fa6ab910…)도 둘 다 일치(golden/chip-openflow-20261128)",
+      "note": "흐름 변경(SPEC 0017 5-1) 뒤 코어 GDS(v_ternary8_top, sha256 5d464abf…)와 schematic.spice(95d8ef7d…, Yosys 0.33 netlist)에서 Netgen 일치, Calibre CORRECT(ports 15/15, nets 2185/2185, MN 1946/1946, MP 1946/1946, 경고 없음; 2026-11-29, golden/chip-openflow17b-20261129). 이력(C11, golden/chip-openflow17-20261128): 같은 핀맵의 Yosys 0.68 netlist GDS(코어 fde9f6f9…, 칩 181d5a48…, 빈 행 없음)도 Calibre DRC 0·ANT 0·코어/칩 LVS CORRECT. 같은 흐름이 그 netlist에서는 지금도 같은 칩 GDS를 만든다. 그 GDS의 기록: 17-pad 핀맵 흐름의 같은 코어 GDS(v_ternary8_top, sha256 fde9f6f9…)·같은 schematic.spice(4f53c710…)에서 Netgen 일치, Calibre CORRECT(ports 15/15, nets 2096/2096, MN 1895/1895, MP 1895/1895, 경고 없음). 이력: 28-pad 핀맵 때 코어(fa6ab910…)도 둘 다 일치(golden/chip-openflow-20261128)",
       "pr_check": "코어 LVS 일치는 ASIC gate가 PR마다 오픈소스로 확인. Calibre 대조는 기준점에서만",
-      "evidence": ["golden/chip-openflow17-20261128/summary.json", "golden/chip-openflow-20261128/summary.json", "golden/lvs-20261128/summary.json"],
+      "evidence": ["golden/chip-openflow17b-20261129/summary.json", "golden/chip-openflow17-20261128/summary.json", "golden/chip-openflow-20261128/summary.json", "golden/lvs-20261128/summary.json"],
       "unverified": [],
-      "updated": "2026-11-28"
+      "updated": "2026-11-29"
     },
     {
       "id": "lvs-cells",
@@ -99,9 +99,9 @@
       "commercial": "Calibre LVS v2023.4_17.10, 키트 LVS deck 무수정",
       "verdict": "match",
       "scope": "오픈소스 흐름 SOP28 칩 1건(17-pad 제안 핀맵, 패드 내부 소자 포함)과 키트 GPIO 9종(셀마다 따로). source는 같은 K1 패드 auCdl",
-      "note": "17-pad 칩의 같은 GDS(ternary8_sop28, sha256 181d5a48…)에서 Calibre 칩 LVS CORRECT(VIRTUAL CONNECT 없음; ports 15/15, nets 2129/2129, R 7/7; source = 코어 schematic + 표준셀 CDL + K1 패드 auCdl, 패드 17개) ↔ 오픈소스 칩 LVS 일치(asic-chip-lvs, ports 15, MOS 3876·P2RES 7을 줄이기 뒤 같은 수로 대조, 2026-11-29). 같은 GDS에서 Calibre 추출 경고의 SCONNECT 거부 net 6개를 오픈소스 추출도 6개로 따로 둠. GPIO 9종: 같은 K1 auCdl ↔ 키트 GDS가 Calibre 9/9 CORRECT, 오픈소스 9/9 일치(golden/gpio-lvs-20261128). 일부러 틀린 패드 CDL 15개(저항 W·L·끝, 다이오드 크기·방향, ESD MOS finger·W, 연결)와 칩 source 4개(패드↔코어 교차, 패드 저항, ESD finger, PVSS 하나 뺌), 칩 GDS 2개(코어 VDD·VSS 공급선 끊음)는 모두 불일치(tests/asic/test_gpio_lvs.py). 이력: 28-pad 칩(967bcad6…)도 Calibre CORRECT ↔ 오픈소스 칩 LVS 일치(같은 GDS, 2026-11-29)",
+      "note": "흐름 변경(SPEC 0017 5-1) 뒤 17-pad 칩의 같은 GDS(ternary8_sop28, sha256 b0f6a841…)에서 Calibre 칩 LVS CORRECT(VIRTUAL CONNECT 없음; ports 15/15, nets 2218/2218, R 7/7; 축약 후 nets 908/908; 경고 Unbalanced smashed mosfets 하나) ↔ 오픈소스 칩 LVS 일치(asic-chip-lvs, ports 15, NMOS 1993·PMOS 1985·P2RES 7) + 연결 검사(탐침 174개 단선·합선 0)(2026-11-29, golden/chip-openflow17b-20261129). 이력(C11, golden/chip-openflow17-20261128): 같은 핀맵의 Yosys 0.68 netlist GDS(코어 fde9f6f9…, 칩 181d5a48…, 빈 행 없음)도 Calibre DRC 0·ANT 0·코어/칩 LVS CORRECT. 같은 흐름이 그 netlist에서는 지금도 같은 칩 GDS를 만든다. 그 GDS의 기록: 17-pad 칩의 같은 GDS(ternary8_sop28, sha256 181d5a48…)에서 Calibre 칩 LVS CORRECT(VIRTUAL CONNECT 없음; ports 15/15, nets 2129/2129, R 7/7; source = 코어 schematic + 표준셀 CDL + K1 패드 auCdl, 패드 17개) ↔ 오픈소스 칩 LVS 일치(asic-chip-lvs, ports 15, MOS 3876·P2RES 7을 줄이기 뒤 같은 수로 대조, 2026-11-29). 같은 GDS에서 Calibre 추출 경고의 SCONNECT 거부 net 6개를 오픈소스 추출도 6개로 따로 둠. GPIO 9종: 같은 K1 auCdl ↔ 키트 GDS가 Calibre 9/9 CORRECT, 오픈소스 9/9 일치(golden/gpio-lvs-20261128). 일부러 틀린 패드 CDL 15개(저항 W·L·끝, 다이오드 크기·방향, ESD MOS finger·W, 연결)와 칩 source 4개(패드↔코어 교차, 패드 저항, ESD finger, PVSS 하나 뺌), 칩 GDS 2개(코어 VDD·VSS 공급선 끊음)는 모두 불일치(tests/asic/test_gpio_lvs.py). 이력: 28-pad 칩(967bcad6…)도 Calibre CORRECT ↔ 오픈소스 칩 LVS 일치(같은 GDS, 2026-11-29)",
       "pr_check": "칩 LVS(asic-chip-lvs)와 연결 검사는 ASIC gate가 PR마다 오픈소스로. GPIO 9종 단독 대조는 verification/asic/gpio-qualification.json으로 따로 갱신. Calibre 재실행은 기준점에서",
-      "evidence": ["golden/chip-openflow17-20261128/summary.json", "golden/gpio-lvs-20261128/summary.json", "golden/lvs-20261128/summary.json", "golden/chip-v2-20261128/summary.json"],
+      "evidence": ["golden/chip-openflow17b-20261129/summary.json", "golden/chip-openflow17-20261128/summary.json", "golden/gpio-lvs-20261128/summary.json", "golden/lvs-20261128/summary.json", "golden/chip-v2-20261128/summary.json"],
       "unverified": [],
       "updated": "2026-11-29"
     },
@@ -164,11 +164,11 @@
       "commercial": "Calibre v2023.4_17.10, 키트 ANT deck 무수정(sha256 80dc257e…94b5)",
       "verdict": "match",
       "scope": "키트 ANT deck 12개 검사, fixture 102개 + 칩 3건(오픈소스 흐름 코어·SOP28 칩, v2 칩)",
-      "note": "fixture 102개 모두 대상 검사 발동 여부 일치(Calibre 위반 45·위반 없음 57, 제외 0). ANT_06 등호 경계 2개(Calibre 위반)도 deck 식을 같은 순서의 배정밀도로 계산해 일치. 칩: 17-pad 핀맵의 코어 v_ternary8_top(fde9f6f9…)·SOP28 ternary8_sop28(181d5a48…)·v2 칩(seal ring 없는 판·있는 판) 모두 KLayout 0 ↔ Calibre ANT 0(같은 GDS sha256). 이력: 28-pad 칩·그 코어도 KLayout 0 ↔ Calibre ANT 0",
+      "note": "fixture 102개 모두 대상 검사 발동 여부 일치(Calibre 위반 45·위반 없음 57, 제외 0). ANT_06 등호 경계 2개(Calibre 위반)도 deck 식을 같은 순서의 배정밀도로 계산해 일치. 칩: 17-pad 핀맵의 코어 v_ternary8_top(fde9f6f9…)·SOP28 ternary8_sop28(181d5a48…)·v2 칩(seal ring 없는 판·있는 판) 모두 KLayout 0 ↔ Calibre ANT 0(같은 GDS sha256). 이력: 28-pad 칩·그 코어도 KLayout 0 ↔ Calibre ANT 0. 흐름 변경(SPEC 0017 5-1) 뒤 17-pad 코어(5d464abf…)·SOP28 칩(b0f6a841…) KLayout 0 ↔ Calibre ANT 0(2026-11-29, golden/chip-openflow17b-20261129). 이력(C11, golden/chip-openflow17-20261128): 같은 핀맵의 Yosys 0.68 netlist GDS(코어 fde9f6f9…, 칩 181d5a48…, 빈 행 없음)도 Calibre DRC 0·ANT 0·코어/칩 LVS CORRECT. 같은 흐름이 그 netlist에서는 지금도 같은 칩 GDS를 만든다",
       "pr_check": "reliability-table이 PR마다 ANT fixture 102개를 KLayout으로 다시 판정해 golden과 비교(reliability.py check). asic-gate가 흐름의 코어·칩 GDS에서 antenna 0건을 확인(asic-antenna·asic-chip-antenna, 미확인 허용 없음)",
-      "evidence": ["golden/ant-fixtures-20261128/golden.json", "golden/ant-fixtures-20261128/README.md", "golden/chip-openflow17-20261128/summary.json", "golden/chip-openflow-20261128/summary.json", "golden/chip-v2-20261128/summary.json"],
+      "evidence": ["golden/chip-openflow17b-20261129/summary.json", "golden/ant-fixtures-20261128/golden.json", "golden/ant-fixtures-20261128/README.md", "golden/chip-openflow17-20261128/summary.json", "golden/chip-openflow-20261128/summary.json", "golden/chip-v2-20261128/summary.json"],
       "unverified": [],
-      "updated": "2026-11-28"
+      "updated": "2026-11-29"
     }
   ]
 }

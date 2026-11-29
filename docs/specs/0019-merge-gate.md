@@ -135,7 +135,8 @@ verification/reliability/
     drc-unported-20261128/   pending golden: 미구현 113개 규칙·전역 플래그·ANT deck 12개 검사의 fixture 857개 Calibre 판정(ANT 102개·금속·via·PAD 228개·SKEW·POLY2 저항 49개는 옮겨짐, 파일은 그대로)
     ant-fixtures-20261128/   키트 ANT deck 12개 검사 fixture 102개의 Calibre 판정(위 pending golden에서 항목 그대로 옮김, SPEC 0020)
     chip-openflow-20261128/  오픈소스 흐름 코어·SOP28 칩(28-pad 핀맵, 이력)의 Calibre DRC·ANT·LVS 요약과 같은 GDS의 KLayout 판정
-    chip-openflow17-20261128/ 17-pad 핀맵 흐름의 코어·SOP28 칩 Calibre DRC·ANT·코어/칩 LVS 요약·보고서와 같은 GDS의 KLayout 판정(현재 칩 행 근거)
+    chip-openflow17-20261128/ 17-pad 핀맵 흐름(Yosys 0.68 netlist)의 코어·SOP28 칩 Calibre DRC·ANT·코어/칩 LVS 요약·보고서와 같은 GDS의 KLayout 판정(이력)
+    chip-openflow17b-20261129/ 빈 코어 행 FILL 제거·Yosys 0.33 고정(SPEC 0017 5-1) 뒤 같은 핀맵 코어·칩의 Calibre DRC·ANT·LVS와 오픈소스 판정(현재 칩 행 근거)
     chip-v2-20261128/        v2 칩 GDS 해시, Calibre DRC/ANT/LVS 요약, Genus/Innovus/Tempus 요약
     lvs-20261128/            코어·SOP28 칩(28-pad)·표준셀 34종·GPIO 9종 Calibre LVS
     sta-20261128/            같은 입력의 OpenSTA ↔ Tempus slack 비교

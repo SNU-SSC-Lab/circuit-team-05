@@ -125,6 +125,7 @@ Conformal LEC으로 RTL(golden) ↔ netlist(revised)를 대조한다. 키트 Lib
 - 키트 셀 변형본 695개(1차, `mutate.py`): 81개 Calibre 거부(자기 교차) → `golden/drc-mutations-20261128/`
 - 키트 셀 604개 + 코어 창 196개 변형본 800개(2차, `mutate_v2.py`): Calibre 거부 0 → `golden/drc-mutations-20261128b/`
 - 오픈소스 흐름 코어·SOP28 칩의 DRC·ANT·LVS → `golden/chip-openflow-20261128/`(28-pad 핀맵). 핀맵을 17개 사용으로 바꾼 뒤(같은 날 3차) 새 코어·칩 GDS의 DRC·ANT·코어/칩 LVS → `golden/chip-openflow17-20261128/`
+- 2026-11-29(C13): 흐름 변경(SPEC 0017 5-1, 빈 코어 행의 FILL 제거·Yosys 0.33 고정) 뒤 17-pad 코어·칩 GDS의 DRC·ANT·코어/칩 LVS → `golden/chip-openflow17b-20261129/`(DRC 0·ANT 0·LVS CORRECT, 지금 칩 행 근거. C11 폴더는 이력)
 - 1차 K1·C4c(같은 날): 키트 GPIO 9종 Virtuoso auCdl과 그 Calibre 패드 LVS 9/9 CORRECT → `golden/gpio-lvs-20261128/`(2026-11-29 저장소에 넣음, SPEC 0024)
 - v2 칩의 DRC·ANT·LVS → `golden/chip-v2-20261128/`
 - 2차(같은 날): 아직 KLayout에 없는 113개 규칙·전역 플래그·ANT deck 12개 검사의 fixture 857개 → `golden/drc-unported-20261128/`(ANT 102개는 KLayout 이식 뒤 `golden/ant-fixtures-20261128/`로, 금속·via·PAD 17개 규칙의 228개는 `golden/drc-fixtures-20261128c/`로, SKEW·POLY2 저항 11개 규칙의 49개는 `golden/drc-fixtures-20261128e/`로 옮김), 코어·SOP28 칩·표준셀 34종·GPIO 9종 LVS → `golden/lvs-20261128/`, OpenSTA ↔ Tempus 타이밍 → `golden/sta-20261128/`, ngspice ↔ Spectre → `golden/spice-20261128/`, Calibre xRC 기준 자료(파일은 저장소 밖) → `golden/pex-reference-20261128/`, 같은 RTL의 Genus·Yosys netlist ↔ RTL 형식 증명(Genus netlist는 저장소 밖) → `golden/synth-20261128/`
