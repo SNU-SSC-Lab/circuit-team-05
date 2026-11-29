@@ -4,7 +4,8 @@ The Netgen cases run the real comparison (lvs_reduce + verification/asic/netgen_
 and skip where Netgen is not installed. Each accepted rewrite has a wrong-circuit twin
 that must still fail. CounterexampleTests are the 2026-11-28 review's cases C1-C9.
 KitMutationTests extract real kit cells with KLayout and change the kit CDL; they run
-only with SSC_TEST_NSPL_KIT set to the unpacked kit folder (as in test_mutate_v2.py).
+only with SSC_TEST_NSPL_KIT set to the unpacked kit folder, or on GitHub Actions with the kit
+asic.yml fetches before the unit tests.
 """
 from decimal import Decimal
 import json
@@ -24,6 +25,20 @@ import lvs_reduce
 import run_physical
 
 SETUP = ROOT/'verification/asic/netgen_setup.tcl'
+
+
+def kit_folder():
+    """SSC_TEST_NSPL_KIT, or on GitHub Actions the kit asic.yml already fetched (fetch_pdk.py marker = pinned sha)."""
+    named = os.environ.get('SSC_TEST_NSPL_KIT')
+    if named:
+        return named
+    temp = os.environ.get('RUNNER_TEMP')
+    if os.environ.get('GITHUB_ACTIONS') == 'true' and temp:
+        marker, kit = Path(temp)/'nspl/.nspl-archive.sha256', Path(temp)/'nspl/NSPL_05CMOS_PDK_260820'
+        pinned = '2e49115a08f6af96c1f8433130ad4316551b5eba9001a3133905b544166af954'
+        if marker.is_file() and marker.read_text().strip() == pinned and kit.is_dir():
+            return str(kit)
+    return None
 
 # Shapes of the kit cells our Netgen path used to reject (layout side as KLayout writes it).
 INV_FINGERS = """.SUBCKT INVX2 A VDD Y VSS
@@ -152,7 +167,8 @@ class ReduceTests(unittest.TestCase):
             'bulk': NOR_CDL.replace('MM2 Y B VSS VSS', 'MM2 Y B VSS net05'),
             'third device': NOR_CDL.replace('MM2 Y B VSS', 'MM2 net05 B VSS'),
             'subcircuit pin': NOR_CDL.replace('.ENDS NOR2X1', 'X1 net05 Y BUF\n.ENDS NOR2X1'),
-            'other device': NOR_CDL.replace('.ENDS NOR2X1', 'C1 net05 VSS 1f\n.ENDS NOR2X1'),
+            # Other element letters (C, Q ...) now stop with an error (SPEC 0024); a diode still pins the net.
+            'other device': NOR_CDL.replace('.ENDS NOR2X1', 'D1 net05 VSS ndiode W=1u L=1u\n.ENDS NOR2X1'),
             'mixed model': NOR_CDL.replace('MM0 Y B net05 VDD pmos4', 'MM0 Y B net05 VDD nmos4'),
             'mixed bulk': NOR_CDL.replace('MM0 Y B net05 VDD pmos4', 'MM0 Y B net05 VSS pmos4'),
             'repeated gate': NOR_CDL.replace('MM0 Y B net05', 'MM0 Y A net05'),
@@ -179,7 +195,8 @@ class ReduceTests(unittest.TestCase):
         text = ('.SUBCKT N3 A B C Y VDD VSS\nM1 Y A n1 VSS nmos4 W=6u L=0.5u\n'
                 'M2 n1 B n2 VSS nmos4 W=6u L=0.5u\nM3 n2 C VSS VSS nmos4 W=6u L=0.5u\n.ENDS\n')
         reduced, summary = reduce_text(text)
-        self.assertEqual(summary['N3'], {'mos_in': 3, 'mos_after_parallel': 3, 'chains': 1, 'chain_groups': 1})
+        self.assertEqual(summary['N3'], {'mos_in': 3, 'mos_after_parallel': 3, 'chains': 1, 'chain_groups': 1,
+                                         'passive_in': 0, 'passive_after_parallel': 0})
         self.assertEqual(len([line for line in device_lines(reduced) if 'chain_gate' in line]), 3)
 
     def test_split_gates_merge_only_identical_chains(self):
@@ -510,12 +527,12 @@ KIT_MUTATIONS = [
 ]
 
 
-@unittest.skipUnless(netgen() and shutil.which('klayout') and os.environ.get('SSC_TEST_NSPL_KIT'),
+@unittest.skipUnless(netgen() and shutil.which('klayout') and kit_folder(),
                      'needs Netgen, KLayout and SSC_TEST_NSPL_KIT (unpacked kit folder)')
 class KitMutationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        kit = Path(os.environ['SSC_TEST_NSPL_KIT'])/KIT_PNR
+        kit = Path(kit_folder())/KIT_PNR
         cls.cdl = (kit/'CDL'/(KIT_STD+'.cdl')).read_text(encoding='utf-8')
         cls.tmp = tempfile.TemporaryDirectory()
         cells = sorted({cell for _case, cell, _edits, _want in KIT_MUTATIONS})

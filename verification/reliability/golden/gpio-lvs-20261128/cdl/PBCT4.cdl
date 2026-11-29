@@ -1,0 +1,106 @@
+************************************************************************
+* auCdl Netlist:
+* 
+* Library Name:  ETRI_NSPL_GPIO_250610
+* Top Cell Name: PBCT4
+* View Name:     schematic
+* Netlisted on:  Nov 28 02:04:14 2026
+************************************************************************
+
+*.BIPOLAR
+*.RESI = 2000 
+*.RESVAL
+*.CAPVAL
+*.DIOPERI
+*.DIOAREA
+*.EQUATION
+*.SCALE METER
+*.MEGA
+.PARAM
+
+
+
+************************************************************************
+* Library Name: ETRI_NSPL_GPIO_250610
+* Cell Name:    NOR2
+* View Name:    schematic
+************************************************************************
+
+.SUBCKT NOR2 A B VDD VSS Z
+*.PININFO A:I B:I Z:O VDD:B VSS:B
+MNM1 Z B VSS VSS nmos4 W=6.2u L=500n m=1
+MNM0 Z A VSS VSS nmos4 W=6.2u L=500n m=1
+MPM1 Z B net013 VDD pmos4 W=6.2u L=500n m=3
+MPM0 net013 A VDD VDD pmos4 W=6.2u L=500n m=3
+.ENDS
+
+************************************************************************
+* Library Name: ETRI_NSPL_GPIO_250610
+* Cell Name:    NAND2
+* View Name:    schematic
+************************************************************************
+
+.SUBCKT NAND2 A B VDD VSS Z
+*.PININFO A:I B:I Z:O VDD:B VSS:B
+MNM1 net16 A VSS VSS nmos4 W=6.2u L=500n m=1
+MNM0 Z B net16 VSS nmos4 W=6.2u L=500n m=1
+MPM1 Z A VDD VDD pmos4 W=6.2u L=500n m=2
+MPM0 Z B VDD VDD pmos4 W=6.2u L=500n m=2
+.ENDS
+
+************************************************************************
+* Library Name: ETRI_NSPL_GPIO_250610
+* Cell Name:    INV
+* View Name:    schematic
+************************************************************************
+
+.SUBCKT INV IN OUT VDD VSS
+*.PININFO IN:I OUT:O VDD:B VSS:B
+MNM0 OUT IN VSS VSS nmos4 W=6.2u L=500n m=1
+MPM0 OUT IN VDD VDD pmos4 W=6.2u L=500n m=2
+.ENDS
+
+************************************************************************
+* Library Name: ETRI_NSPL_GPIO_250610
+* Cell Name:    LTSLOGIC
+* View Name:    schematic
+************************************************************************
+
+.SUBCKT LTSLOGIC A ND OE PD VDD VSS
+*.PININFO A:I OE:I ND:O PD:O VDD:B VSS:B
+XI1 A OE VDD VSS ND / NOR2
+XI2 A net11 VDD VSS PD / NAND2
+XI3 OE net11 VDD VSS / INV
+.ENDS
+
+************************************************************************
+* Library Name: ETRI_NSPL_GPIO_250610
+* Cell Name:    INV2
+* View Name:    schematic
+************************************************************************
+
+.SUBCKT INV2 IN OUT VDD VSS
+*.PININFO IN:I OUT:O VDD:B VSS:B
+MNM0 OUT IN VSS VSS nmos4 W=6.2u L=500n m=3
+MPM0 OUT IN VDD VDD pmos4 W=6.2u L=500n m=6
+.ENDS
+
+************************************************************************
+* Library Name: ETRI_NSPL_GPIO_250610
+* Cell Name:    PBCT4
+* View Name:    schematic
+************************************************************************
+
+.SUBCKT PBCT4 A OE PAD VDD VSS Y
+*.PININFO A:I OE:I Y:O PAD:B VDD:B VSS:B
+XI0 A net7 OE net3 VDD VSS / LTSLOGIC
+XI1 net019 net017 VDD VSS / INV
+RR1 PAD net019 $[p2res] m=1 w=4u l=24u
+MM0 net019 VSS VSS VSS nmos4 W=5u L=0.5u m=4
+MNM1 PAD VSS VSS VSS nmos4 W=60u L=700n m=15
+MNM0 PAD net7 VSS VSS nmos4 W=60u L=700n m=1
+MPM1 PAD VDD VDD VDD pmos4 W=60u L=700n m=14
+MPM0 PAD net3 VDD VDD pmos4 W=60u L=700n m=2
+XI2 net017 Y VDD VSS / INV2
+.ENDS
+

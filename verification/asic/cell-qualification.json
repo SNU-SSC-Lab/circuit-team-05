@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-28",
+  "date": "2026-11-29",
   "scope": "current KLayout extraction + lvs_reduce.py + Netgen comparison; not a manufacturing verdict",
   "tools": {
     "klayout": "0.28.16",
@@ -8,9 +8,9 @@
   "comparison": "both netlists reduced by scripts/asic/lvs_reduce.py (kit Calibre LVS deck: LVS REDUCE PARALLEL MOS YES, LVS RECOGNIZE GATES ALL, LVS REDUCE SPLIT GATES YES), then Netgen with verification/asic/netgen_setup.tcl (W/L tolerance 0 as TRACE PROPERTY ... 0)",
   "source_gds_sha256": "e42dc1fb4c9a31aaa669e8e4c3b93a4b0d6eea40a463f5eaef5dbd17b432618e",
   "source_cdl_sha256": "281efca41e93e7f88cf59e18e64159f9772111cfee1f86647cbd6ac3703e9f11",
-  "extractor_sha256": "33947c62439496a6218354b7aab6bd8b706fea9068b6c621951be5454c123867",
-  "reducer_sha256": "6e63af186e3e6daf2be2fd198a4195e2fcf36988e3e39b8f786a325ca2fdc99c",
-  "netgen_setup_sha256": "c6b5d333ab3ccd4459d9f7d6e4760f9f1017979eced1f9f7e8a397c5945e1823",
+  "extractor_sha256": "218534a61119712c352102f42b14fc9c0a9fa5d16015bb031d0ffb06e7905f0d",
+  "reducer_sha256": "d7523d5bbd6544fc52e8fb706fe451b262c214bc9ad1791645104c8d82d2e784",
+  "netgen_setup_sha256": "b2588835ea55471bfa1d112c005374373f68fb35d9991072b78f8dc65d06b32b",
   "matched": "34/34",
   "previous": {
     "date": "2026-11-24",

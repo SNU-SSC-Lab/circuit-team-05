@@ -72,7 +72,7 @@ class GateTests(unittest.TestCase):
 
     def test_load_allowed_reads_repository_unverified_list(self):
         self.assertEqual(load_allowed(UNVERIFIED), frozenset(
-            {'asic-pex', 'asic-drc', 'asic-chip-lvs', 'asic-chip-timing', 'asic-pinmap'}))
+            {'asic-pex', 'asic-drc', 'asic-chip-timing', 'asic-pinmap'}))
 
     def test_load_allowed_rejects_unknown_check_names(self):
         import tempfile
