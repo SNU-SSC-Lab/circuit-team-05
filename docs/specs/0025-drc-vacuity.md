@@ -173,9 +173,9 @@ python scripts/asic/drc_vacuity.py gds --gds 칩.gds --top ternary8_sop28
 | 명령 | 결과 |
 | --- | --- |
 | `drc_vacuity.py analyze` | 209개 규칙. fail closed 1(`SKEW`), conservative 2(`3.PL1.ANT`, `19.IO.W1`). 미이식 중 늘 위반 가능은 `1.PWL.bad1` 하나 |
-| `drc_vacuity.py corpus` | 변형본 1,495개 모두 `geometry_sha256`이 golden과 같음, 칩 6개 파일 sha256이 golden과 같음 |
+| `drc_vacuity.py corpus` | 변형본 1,495개 모두 `geometry_sha256`이 golden과 같음, 칩 8개(C13 포함) 파일 sha256이 golden과 같음 |
 | `drc_vacuity.py cross-check` | 3,071 실행(fixture·pending 1,649, 변형본 1,414, 칩 8), 발동 9,034쌍, 209개 규칙 모두 발동, 어긋남 0, 묶이지 않은 항목 0 |
-| C10 fixture(저장소 밖) | Calibre 실행 106개(거부 3 제외), 발동 306쌍, 어긋남 0 |
+| C10 fixture | 처음엔 저장소 밖에서 대조(실행 106개, 발동 306쌍, 어긋남 0). #22로 golden `drc-fixtures-20261128f`가 들어와 위 cross-check에 포함 |
 | `python -m unittest discover -s tests/asic`(키트 있음) | 389개 통과(건너뜀 2: #26의 칩 실행 폴더가 필요한 시험) |
 | `drc_selftest.py` → `reliability.py check`, `check-pending` | 통과(verified 157 = DRC 145 + ANT 12, 불일치 0), 통과(857 = 336 정의 + 521 moved, 제외 2) |
 | `run_asic.py --target chip --gate`(tools.json의 Yosys 0.33·OpenROAD를 PATH 앞에) | 종료 코드 0, 상태 incomplete. `asic-drc` unsupported(코어 위반 불가 54·표시층 없음 0·위반 가능 10, 칩 38·16·10), 감사 두 번 44초. 칩 GDS sha256 b0f6a841…(C13 Calibre 칩과 같은 파일) |
