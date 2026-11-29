@@ -6,9 +6,11 @@ v2 칩 `v_ternary8_chip_top`(seal ring 있음)은 Calibre DRC에서 `1.PWL.bad1`
 
 ## 결론
 
-- **`1.PWL.bad1`은 위치가 아니라 MPW 정적 seal ring 셀의 NODRC 띠 때문이다.** 같은 셀을 다이 끝 30 µm로 옮긴 `SEAL_A30`도 1건이다. v2 칩에서 seal ring만 30 µm로 옮긴 판도 1건이다.
+- **`1.PWL.bad1`은 seal ring 위치 때문이 아니다(확인).** 같은 셀을 다이 끝 30 µm로 옮긴 `SEAL_A30`도 1건이다. v2 칩에서 seal ring만 30 µm로 옮긴 판도 1건이다.
+- **원인은 MPW 정적 seal ring 셀의 NODRC 띠로 추정한다(deck 식과 마커 모양으로 본 원인).**
   - deck은 `PWELL = (PWELLi OR PSUB) NOT NODRC`이다. 닫힌 NODRC 고리가 기판을 안쪽과 바깥쪽 띠로 나눈다. 바깥 띠에는 tap이 없다.
-  - 칩의 마커는 deck 층 EXTENT + 0.01 µm와 seal ring 바깥 가장자리 사이의 **폭 0.01 µm 고리** 하나다(37.49–1862.51 µm와 37.5–1862.5 µm 사이).
+  - 칩의 마커는 deck 층 EXTENT + 0.01 µm와 seal ring 바깥 가장자리 사이의 **폭 0.01 µm 고리** 하나다(37.49–1862.51 µm와 37.5–1862.5 µm 사이). deck 식과 맞는 강한 정황이다.
+  - 다만 MPW 셀에서 NODRC만 뺀 대조는 없고, A·B 셀은 PSD overhang 등 다른 점도 다르다.
 - **키트 pcell(`sealring_unit`·`sealring_corner`)은 `1.PWL.bad1`이 0건이다.** 대신 `7.CONT.W` 15, `9.VIA1.W` 2, `11.VIA2.W` 3이 걸린다(seal ring의 긴 CONT·VIA 띠). deck은 이 세 규칙에 `DRC Error Waive : Sealing Region` 주석을 단다(2023-09 추가).
 - **"30 µm"를 어느 쪽 기준으로 읽는지에 따라 해석이 갈린다.**
   - 다이 끝 기준이면 지금 배치(37.5 µm)는 7.5 µm 안쪽이다. 키트 pcell은 `SIZE` 1780, 모서리 (60, 60)으로 정확히 30 µm에 놓인다.

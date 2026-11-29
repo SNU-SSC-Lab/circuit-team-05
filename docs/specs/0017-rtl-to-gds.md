@@ -184,7 +184,8 @@ flowchart TD
 
 **seal ring (2026-11-29 기록, 흐름 변경 없음).** 공식 `MPW_PAD_28pin` 프레임에는 seal ring 인스턴스가 없다. 그래서 오픈소스 흐름 칩에도 seal ring이 없다. 4·5·6팀 v2 칩은 프레임 라이브러리의 정적 셀(`SEALRING_*_CDNS`)을 다이 끝 37.5 µm에 직접 넣었고, Calibre DRC에서 `1.PWL.bad1` 1건이 나온다. 2026-11-28 C12 묶음(Virtuoso 시험 셀 + Calibre, `verification/reliability/golden/sealring-20261128/`)으로 원인을 가렸다.
 
-- `1.PWL.bad1`은 위치가 아니라 MPW 정적 seal ring 셀의 NODRC 띠 때문이다. 같은 셀을 30 µm로 옮겨도(A30) 1건이다. 닫힌 NODRC 고리가 기판을 나눠, 바깥쪽 폭 0.01 µm 띠(EXTENT + 0.01)에 tap이 없다.
+- `1.PWL.bad1`은 seal ring 위치 때문이 아니다(확인). 같은 셀을 30 µm로 옮겨도(A30) 1건이다.
+- 원인은 MPW 정적 셀의 NODRC 띠로 추정한다. 닫힌 NODRC 고리가 기판을 나눠, 바깥쪽 폭 0.01 µm 띠(EXTENT + 0.01)에 tap이 없다는 것이 deck 식·마커 모양과 맞는다. MPW 셀에서 NODRC만 뺀 대조는 없고, A·B 셀은 PSD overhang 등 다른 점도 다르다.
 - 키트 pcell(`sealring_unit`·`sealring_corner`)은 `1.PWL.bad1` 0건이다. 대신 `7.CONT.W`·`9.VIA1.W`·`11.VIA2.W`가 걸린다. deck은 이 세 규칙에 "DRC Error Waive : Sealing Region" 주석을 단다. pcell 길이는 `SIZE` µm이고 0.01 µm 격자에 맞추지 않으므로 격자는 쓰는 쪽이 맞춘다(`SIZE` 1780, 모서리 (60, 60)이면 다이 끝에서 정확히 30 µm).
 - "Die to Seal ring 30 µm"를 다이 끝 기준으로 읽으면 37.5 µm 배치는 7.5 µm 안쪽이다. 회로(패드 금속)와 seal ring 사이로 읽으면 지금 배치가 맞다(패드 금속 97.5 µm → seal ring 안쪽 67.5 µm, 30.0 µm).
 

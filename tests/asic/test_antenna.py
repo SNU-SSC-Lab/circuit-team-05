@@ -322,6 +322,8 @@ class KLayoutTests(unittest.TestCase):
 GATE = [[11, [-1.5, 0, 2, 2]], [14, [-2, -.5, 2.5, 2.5]], [12, [0, -.6, .5, 4]], [12, [-.3, 3.6, .8, 4.7]],
         [31, [-.05, 3.85, .55, 4.45]], [32, [-.5, 3.5, 1000, 5.5]]]
 DIODE = [[11, [20, 20, 24, 24]], [14, [19.5, 19.5, 24.5, 24.5]], [31, [21.7, 21.7, 22.3, 22.3]]]
+STUB = GATE[:-1]+[[32, [-.5, 3.5, 10, 5.5]]]  # the gate's MET1 ends at x = 10
+KISS = [[32, [50, 50, 51, 51]], [32, [51, 51, 52, 52]]]
 BIG_GATE = [[11, [100, 0, 600, 200]], [14, [99, -1, 601, 201]], [12, [300, -1, 301, 210]],
             [31, [300.2, 205, 300.8, 205.6]]]
 
@@ -353,6 +355,21 @@ class TouchTests(unittest.TestCase):
             # a VIA1 meets the wire's end corner only: no Calibre result decides that join
             case('via-corner', GATE+on_wire+[[33, [1000, 5.5, 1000.8, 6.3]]], ['ANT_05_1']),
             case('thin-overlap', GATE+DIODE+[[32, [21, 5, 23, 21.701]]]),           # 1 dbu over the CONT
+            # review I-1: BY pairs other than CONT-MET1 have no Calibre result for a touch (gate -> MET1 -> VIA1 -> MET2)
+            case('by-overlap', STUB+[[34, [9, 3.5, 1000, 5.5]], [33, [9.1, 4, 9.9, 4.8]]], ['ANT_02_2']),
+            case('by-via1-touches-met2', STUB+[[34, [10, 3.5, 1000, 5.5]], [33, [9.2, 4, 10, 4.8]]], ['ANT_02_2']),
+            case('by-via1-touches-met1', STUB+[[34, [9, 3.5, 1000, 5.5]], [33, [10, 4, 10.8, 4.8]]], ['ANT_02_2']),
+            # the VIA1 overlaps the gate's M1 and shares an edge with another M1 that meets it at a corner
+            case('by-via1-touches-a-second-met1', STUB+[[32, [10, 5.5, 12, 7.5]], [34, [9, 4, 1000, 5.6]],
+                                                        [33, [9.2, 4.8, 10, 5.6]]], ['ANT_02_2']),
+            case('by-cont-touches-poly', [s for s in STUB if s[0] != 31]+[[31, [.8, 3.85, 1.4, 4.45]],
+                                         [34, [9, 3.5, 1000, 5.5]], [33, [9.1, 4, 9.9, 4.8]]], ['ANT_02_2']),
+            # review I-2: a MET1 neck of 1/2/3 dbu between the gate stub and the VIA1 pad, and MET1 polygons
+            # elsewhere that meet at a corner (so MET1 is joined through its core)
+            *[case(f'neck-{width}{"-kiss" if kiss else ""}',
+                   STUB[:-1]+[[32, [-.5, 3.5, 5, 5.5]], [32, [5, 4.5, 6, 4.5+width/1000]], [32, [6, 3.5, 10, 5.5]],
+                              [34, [6.5, 3.5, 1000, 5.5]], [33, [7, 4, 7.8, 4.8]]] + (KISS if kiss else []),
+                   ['ANT_02_2']) for width, kiss in ((1, False), (1, True), (2, True), (3, True))],
             case('wire-on-datatype-1', GATE[:-1]+[[32, [-.5, 3.5, 1000, 5.5], 1]], ['ANT_02_1']),
             # a pin label on 32/1 is text, not a shape the deck measures: still judged (review R1-M1)
             case('label-on-datatype-1', GATE+[[32, 'VDD', 1]], ['ANT_02_1'])])
@@ -380,6 +397,19 @@ class TouchTests(unittest.TestCase):
         self.assertIn('narrower than two dbu', self.result['thin-overlap'].get('error', ''), self.result['thin-overlap'])
         self.assertIn('every datatype', self.result['wire-on-datatype-1'].get('error', ''))
         self.assertEqual(self.result['label-on-datatype-1']['ANT_02_1'], self.result['alone']['ANT_02_1'])
+
+    def test_by_touch_without_calibre_result_fails_closed(self):
+        self.assertEqual(self.result['by-overlap']['ANT_02_2'][0], 1, self.result['by-overlap'])
+        for name in ('by-via1-touches-met2', 'by-via1-touches-met1', 'by-via1-touches-a-second-met1',
+                     'by-cont-touches-poly'):
+            self.assertIn('without overlapping', self.result[name].get('error', ''), (name, self.result[name]))
+
+    def test_thin_neck_on_a_layer_joined_through_its_core_fails_closed(self):
+        self.assertEqual(self.result['neck-1']['ANT_02_2'][0], 1, self.result['neck-1'])
+        self.assertEqual(self.result['neck-3-kiss']['ANT_02_2'][0], 1, self.result['neck-3-kiss'])
+        for name in ('neck-1-kiss', 'neck-2-kiss'):
+            self.assertIn('narrower than two dbu', self.result[name].get('error', ''), (name, self.result[name]))
+
 
 if __name__ == '__main__':
     unittest.main()

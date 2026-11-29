@@ -100,6 +100,7 @@ KLayout 구현이 없는 규칙의 fixture golden이다. 항목 형식은 DRC fi
 - 미구현 규칙과 전역 플래그의 fixture는 새 pending golden(`golden/drc-unported-20261128b/`)으로 넣고 `drc_cases_pending.records()`의 새 그룹(`C10`)으로 정의를 묶는다.
 - 다른 작업자가 맡은 묶음(묶음 3)의 fixture는 그 묶음의 PR이 가져간다(`drc_cases_pending.BATCH3_RULES`로 `C10` 그룹에서 뺌).
 처음 대조에서 KLayout이 Calibre와 다르면(놓침 2개, 더 잡음 1개, 맞닿음 입력 오류 4개) KLayout 쪽을 고친 뒤 golden과 함께 넣는다. 정의를 고쳐 맞추지 않는다.
+- 해석 결과는 fixture가 물은 범위까지만 일반화한다. C10의 `BY` 맞닿음 근거는 CONT–MET1뿐이므로 다른 `BY` 쌍의 맞닿음은 antenna 입력 오류로 남긴다(2026-11-29 리뷰 I-1). 다음 Calibre 묶음 후보: VIA1이 MET1·MET2에, VIA2가 MET2·MET3에, CONT가 POLY·ALL_SD·CONT_ANTENNA에 변·꼭짓점만 닿은 경우를 쌍마다 하나씩(나머지 연결은 겹침).
 
 ### 합성 대조 (`golden/synth-YYYYMMDD/summary.json`)
 

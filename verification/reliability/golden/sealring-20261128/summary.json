@@ -51,7 +51,7 @@
      "calibre": {"1.PWL.bad1": 0}, "calibre_other_rules": {"7.CONT.W": 15, "9.VIA1.W": 2, "11.VIA2.W": 3}}
   ],
   "conclusions": {
-    "pwl_bad1_cause": "seal ring 위치가 아니라 MPW 정적 seal ring 셀의 NODRC 띠다. 30 µm로 옮긴 A30도 1건이다",
+    "pwl_bad1_cause": "seal ring 위치 때문이 아니다(확인: 30 µm로 옮긴 A30도 1건). 원인은 MPW 정적 seal ring 셀의 NODRC 띠로 추정한다(deck 식과 마커 모양). MPW 셀에서 NODRC만 뺀 대조는 없고, A·B 셀은 PSD overhang 등 다른 점도 다르다",
     "marker": "칩에서는 deck 층 EXTENT + 0.01과 seal ring 바깥 가장자리 사이의 폭 0.01 µm 고리 하나",
     "kit_pcell": "1.PWL.bad1은 0건이지만 7.CONT.W·9.VIA1.W·11.VIA2.W가 걸린다. deck은 이 세 규칙에 'DRC Error Waive : Sealing Region' 주석을 단다",
     "thirty_um": "SIZE 1780, 모서리 (60, 60)으로 다이 끝에서 정확히 30 µm가 된다. 다만 '30 µm'를 다이 끝 기준으로 읽을지 회로(패드 금속)와 seal ring 사이로 읽을지에 따라 지금 배치(37.5 µm, 패드 금속까지 30.0 µm)가 맞는지가 갈린다",
