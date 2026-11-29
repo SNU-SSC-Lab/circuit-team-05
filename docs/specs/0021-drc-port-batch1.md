@@ -479,6 +479,7 @@ KLayout(`tap_reach`)은 이 다각형(`BEVEL_QUADRANT`, 0.2 µm 단계는 비례
 | 새 clone `f35a906`: `tests/asic` | 434 중 1 실패(`test_working_tree_snapshot`: C15 golden 22개만큼 수가 늘어남). 시험의 수를 고친 뒤 `test_baseline_guard` 93 OK |
 | 같은 clone: `drc_selftest` → `check`, `check-pending` | 위와 같음(1,185개, 167개 match / 277 + 614) |
 | 같은 clone: `run_asic.py --target chip --gate` | 종료 0, 상태 incomplete. unsupported는 허용된 3개(`asic-drc`: 코어 미이식 54 = 위반 불가 54, 칩 = 위반 불가 38 + 표시층 없음 16, 위반 가능 0 / `asic-chip-timing` / `asic-pinmap`). 칩 GDS `b0f6a841…`. 그 코어 `drc_audit.py` `pass`(7.9초), 칩 `incomplete`(27.1초) |
+| GitHub Actions PR #33, head `01fa4ae` (2026-11-29) | [실행 46274345671](https://github.com/SNU-SSC-Lab/circuit-team-05/actions/runs/46274345671): ASIC gate·fixture 1,185개(1,181 일치·4 제외), pending 277 + moved 614 통과. 변형본은 155개 규칙으로 두 golden 끝까지 통과: 1차 609개(94,395 판정), 2차 키트 602개(93,310 판정), 한쪽만 위반 0. 코어 창 196개는 재생성 안 함. 판정 코드·기존 golden·빈 셀 제외 예외 변경 없음 |
 | `baseline_guard.py --base origin/main` | 종료 1, 예상 위반 25건(묶음 2의 17건 + `2.ACT.T1`·`T2` unported → verified + 새 golden 폴더 셋의 README·golden.json) |
 | `tests/policy`(Windows), `check-docs`, `check-pr`(PR 본문 초안) | 통과(50 OK) |
 
