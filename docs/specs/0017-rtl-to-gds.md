@@ -223,10 +223,10 @@ flowchart TD
 - 위험: 로컬에서 직접 빌드한 Yosys 0.68을 쓰던 실행은 PATH를 고치기 전까지 실패한다.
 - `asic-synth-equiv`와 Conformal LEC는 두 버전 모두 통과한 기록이 있다(SPEC 0019).
 
-**Calibre 근거.** 흐름의 표준 출력은 이제 Yosys 0.33 netlist다. 칩 `b0f6a841…`의 코어에는 FILL 없는 빈 행이 3개 있다.
-- 이 GDS의 Calibre DRC·ANT·LVS는 아직 없다.
-- 대응표의 17-pad 칩 행은 Yosys 0.68 netlist GDS(`181d5a48…`)의 근거로 남는다. 같은 흐름이 그 netlist에서는 지금도 같은 GDS를 만든다.
-- 다음 서버 묶음(C13)에 새 GDS를 넣는다.
+**Calibre 근거.** 흐름의 표준 출력은 이제 Yosys 0.33 netlist다. 칩 `b0f6a841…`의 코어(`5d464abf…`)에는 FILL 없는 빈 행이 3개 있다.
+- 2026-11-29 서버 묶음 C13에서 이 칩과 코어 모두 Calibre DRC 0(RULECHECK 209개, `5.NSD.bad1`·`6.PSD.bad1` 포함), ANT 0(12개)이었다. 코어·칩 LVS는 CORRECT(`VIRTUAL CONNECT` 없음)였다.
+- 같은 칩의 오픈소스 칩 LVS(`asic-chip-lvs`, SPEC 0024)도 일치했다. 근거: `verification/reliability/golden/chip-openflow17b-20261129/`.
+- Yosys 0.68 netlist의 이전 GDS(`181d5a48…`, C11)는 `golden/chip-openflow17-20261128/`에 이력으로 남는다.
 
 ### 6. 구현 파일과 역할
 
