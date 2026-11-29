@@ -1,0 +1,182 @@
+{
+  "meta": {
+    "run_date": "2026-11-29",
+    "calibre_version": "v2023.4_17.10",
+    "pdk_tarball_sha256": "2e49115a08f6af96c1f8433130ad4316551b5eba9001a3133905b544166af954",
+    "decks_modified": false,
+    "deck_sha256": {
+      "drc": "6c01207311236d148dc183576fa8f5156e1a21d40a19609322c810fa919c4f0f",
+      "ant": "80dc257e6778121ab9a61a444d0e82c79999dc785d8e6aa5a6a2a5318c7b94b5",
+      "lvs": "4cebfddc77ab6b4fb20e869281a895be9933a900670c98ff792ed5204c6366e0",
+      "lvs_header": "59617401426050047494e0ef64976e463ea97a809832a0d5bde8de24fdbf05f2"
+    },
+    "rulechecks": {
+      "drc": 209,
+      "ant": 12
+    },
+    "header": "키트 drc_header.cal·ant_header.cal·lvs_header.cal에서 최상위 셀 이름만 바꿈. DRC MAXIMUM RESULTS ALL. 칩 LVS에 VIRTUAL CONNECT 없음",
+    "pinmap": "verification/asic/pinmap.toml (proposed): chip-openflow17-20261128과 같은 17-pad 핀맵",
+    "flow_branch": "fix/filler-empty-rows",
+    "flow_commit": "baaba42",
+    "flow_change": "SPEC 0017 5-1: 논리 셀 없는 코어 행의 FILL 제거, Yosys 0.33(CI와 같은 Ubuntu 패키지) 고정",
+    "yosys_version": "Yosys 0.33 (git sha1 2584903a060)",
+    "klayout_version": "0.28.16",
+    "klayout_drc": "scripts/asic/drc_audit.py 확장 profile: main의 verified 규칙 124개와 PR #22(DRC 묶음 3)의 145개, 2026-11-29 같은 GDS",
+    "replaces": "chip-openflow17-20261128(같은 핀맵, Yosys 0.68 netlist, 빈 행 없음). 그 폴더는 이력으로 그대로 둔다",
+    "reports": {
+      "calibre/chip_DRC.rep": "c0bd37b61cb16073305d6d84d23a0b6e50c4e28199664ae1071e67434321e5d4",
+      "calibre/chip_ANT.rep": "54ea1af1a94ea0b199dfd55ea52c3bd7608071c8e9c382b8b54aab3cce13b719",
+      "calibre/chip_lvs.rep": "6d70460ac418b6f35372e0f141a1de356ef1d6518e715d20641138e9733ae319",
+      "calibre/core_DRC.rep": "5553d4bd781e84ed0829a68ce9a33e52d2127d2b04f427a39accd9a891938bfc",
+      "calibre/core_ANT.rep": "a615ddef3b9dc0177698a8c5dd930dc9eeeba65391bf018c5dbc902fcee52aec",
+      "calibre/core_lvs.rep": "15bc43100f2c06daf512d25d76475e486622aa38821c0c6f9fbaa2d4d61d931a",
+      "calibre/rule_counts.csv": "1792a3691aa16c9479d8b836c6a9d25b5e607ddaa69156767a982e97516143ac",
+      "calibre/summary.csv": "d8868bc4474162731309b05e34be922b620589d5fb0327817aea7230d5d34206"
+    }
+  },
+  "designs": {
+    "v_ternary8_top": {
+      "role": "오픈소스 흐름(Yosys 0.33·OpenROAD·KLayout)이 17-pad 핀맵으로 배치배선한 코어(칩 안의 코어와 같은 실행). 맨 위 3행은 셀이 없다(FILL도 지움)",
+      "gds_sha256": "5d464abf394a310da942ff8309d7f0fd1b09371be9e0c2e98290e6f8bb198876",
+      "lvs_source_sha256": {
+        "schematic.spice": "95d8ef7d9f3aae47f3975be6e44cb1bc43adfc44863710842d086c9fd3c351bb",
+        "cells.spice": "281efca41e93e7f88cf59e18e64159f9772111cfee1f86647cbd6ac3703e9f11"
+      },
+      "calibre": {
+        "drc": 0,
+        "ant": 0,
+        "drc_5_NSD_bad1": 0,
+        "drc_6_PSD_bad1": 0,
+        "lvs": {
+          "result": "CORRECT",
+          "ports": [
+            15,
+            15
+          ],
+          "nets": [
+            2185,
+            2185
+          ],
+          "instances": [
+            3892,
+            3892
+          ],
+          "mn": [
+            1946,
+            1946
+          ],
+          "mp": [
+            1946,
+            1946
+          ],
+          "after_transformation": {
+            "nets": [
+              893,
+              893
+            ],
+            "instances": [
+              1510,
+              1510
+            ]
+          },
+          "warnings": []
+        }
+      },
+      "open_source": {
+        "lvs": "match",
+        "lvs_tool": "KLayout 추출 + Netgen (흐름의 asic-lvs, 같은 GDS·같은 schematic.spice)",
+        "klayout_drc_implemented_rules": 0,
+        "klayout_antenna": 0
+      }
+    },
+    "ternary8_sop28": {
+      "role": "오픈소스 흐름이 조립한 SOP28 칩(17-pad 제안 핀맵, NC 11개는 frame PAD80만)",
+      "gds_sha256": "b0f6a841fb49a41675345c374c58a312b75e3f3108690d2b6fbfcd412abb02d0",
+      "lvs_source_sha256": {
+        "ternary8_sop28.cdl": "ffe70fe7f49358f0d30a8f7f527c2e48997c9fb6b1b236384ded7eb7789b49d1"
+      },
+      "calibre": {
+        "drc": 0,
+        "ant": 0,
+        "drc_5_NSD_bad1": 0,
+        "drc_6_PSD_bad1": 0,
+        "lvs": {
+          "result": "CORRECT",
+          "virtual_connect": false,
+          "ports": [
+            15,
+            15
+          ],
+          "nets": [
+            2218,
+            2218
+          ],
+          "instances": [
+            4633,
+            3990
+          ],
+          "mn": [
+            2380,
+            1998
+          ],
+          "mp": [
+            2246,
+            1985
+          ],
+          "r": [
+            7,
+            7
+          ],
+          "after_transformation": {
+            "nets": [
+              908,
+              908
+            ],
+            "instances": [
+              1559,
+              1559
+            ],
+            "mn": [
+              21,
+              21
+            ],
+            "mp": [
+              13,
+              13
+            ],
+            "r": [
+              7,
+              7
+            ]
+          },
+          "warnings": [
+            "Unbalanced smashed mosfets were matched."
+          ],
+          "nc_pad80_in_compared_nets": false
+        }
+      },
+      "open_source": {
+        "klayout_drc_implemented_rules": 0,
+        "klayout_antenna": 0,
+        "chip_connectivity": {
+          "status": "pass",
+          "probes": 174,
+          "opens": 0,
+          "shorts": 0,
+          "core_metal_components": 1028,
+          "split_or_merged_core_components": 0
+        },
+        "chip_lvs": {
+          "result": "match",
+          "tool": "asic-chip-lvs (KLayout 추출 + Netgen, SPEC 0024)",
+          "ports": 15,
+          "devices": {
+            "nmos4": 1993,
+            "pmos4": 1985,
+            "p2res": 7
+          }
+        }
+      }
+    }
+  }
+}

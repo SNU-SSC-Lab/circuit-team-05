@@ -30,6 +30,7 @@
 
 - [0021 DRC 미이식 규칙 묶음 1](0021-drc-port-batch1.md): 금속·via·PAD 17개 규칙을 KLayout으로 옮겨 fixture 228개·변형본 두 golden에서 Calibre와 일치, verified DRC 113개. 묶음 3(active·poly·implant·contact 21개, fixture 142개)을 더해 verified DRC 134개
 
+- [0024 GPIO 패드 내부 LVS와 칩 LVS](0024-gpio-chip-lvs.md): KLayout 추출이 패드의 ESD MOS·POLY2 저항·다이오드를 키트 deck대로 뽑아 GPIO 9종이 원회로 CDL과 9/9 일치, 칩 GDS 전체 LVS(`asic-chip-lvs`)가 Calibre CORRECT인 17-pad 칩에서 일치. 미검증 `gpio-internal-lvs` 닫음
 - [0023 DRC 미이식 규칙 묶음 4](0023-drc-port-batch4.md): SKEW와 POLY2 저항 10개 규칙을 KLayout으로 옮겨 fixture 49개·변형본 두 golden에서 Calibre와 일치(verified DRC 124개), deck 전역 플래그 NONSIMPLE·ACUTE·OFFGRID는 입력 오류
 
 index.json은 검사 대상 파일과 확인한 규약의 버전을 기록한다. SHA256은 파일 내용으로 계산한 식별값이다. 사람이 읽는 설명은 각 SPEC의 RFC 확인 항목에 둔다.

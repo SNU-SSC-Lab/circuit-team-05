@@ -1,0 +1,439 @@
+
+
+
+                  ##################################################
+                  ##                                              ##
+                  ##         C A L I B R E    S Y S T E M         ##
+                  ##                                              ##
+                  ##             L V S   R E P O R T              ##
+                  ##                                              ##
+                  ##################################################
+
+
+
+REPORT FILE NAME:         lvs.rep
+LAYOUT NAME:              layout.spi ('ternary8_sop28')
+SOURCE NAME:              ternary8_sop28.cdl ('ternary8_sop28')
+RULE FILE:                header.cal
+RULE FILE TITLE:          0.5um Analog CMOS 2P3M 5V NSPL PROCESS
+CREATION TIME:            Sun Nov 29 10:08:50 2026
+CURRENT DIRECTORY:        <work>/run/chip_LVS
+USER NAME:                <user>
+CALIBRE VERSION:          v2023.4_17.10    Mon Oct 2 13:59:05 PDT 2023
+
+
+
+                               OVERALL COMPARISON RESULTS
+
+
+
+                         #       ###################       _   _   
+                        #        #                 #       *   *   
+                   #   #         #     CORRECT     #         |     
+                    # #          #                 #       \___/  
+                     #           ###################               
+
+
+  Warning:  Unbalanced smashed mosfets were matched.
+
+
+**************************************************************************************************************
+                                      CELL  SUMMARY
+**************************************************************************************************************
+
+  Result         Layout                        Source
+  -----------    -----------                   --------------
+  CORRECT        ternary8_sop28                ternary8_sop28
+
+
+
+**************************************************************************************************************
+                                      LVS PARAMETERS
+**************************************************************************************************************
+
+
+o LVS Setup:
+
+   // LVS COMPONENT TYPE PROPERTY
+   // LVS COMPONENT SUBTYPE PROPERTY
+   // LVS PIN NAME PROPERTY
+   LVS POWER NAME                         "VDD"
+   LVS GROUND NAME                        "VSS"
+   LVS CELL SUPPLY                        NO
+   LVS RECOGNIZE GATES                    ALL
+   // LVS HCELL REPORT
+   LVS IGNORE PORTS                       NO
+   LVS CHECK PORT NAMES                   YES
+   LVS IGNORE TRIVIAL NAMED PORTS         NO
+   LVS BUILTIN DEVICE PIN SWAP            YES
+   LVS ALL CAPACITOR PINS SWAPPABLE       YES
+   LVS DISCARD PINS BY DEVICE             NO
+   LVS SOFT SUBSTRATE PINS                NO
+   LVS INJECT LOGIC                       YES
+   LVS EXPAND UNBALANCED CELLS            YES
+   LVS FLATTEN INSIDE CELL                NO
+   LVS EXPAND SEED PROMOTIONS             NO
+   LVS PRESERVE PARAMETERIZED CELLS       NO
+   LVS GLOBALS ARE PORTS                  YES
+   LVS RELAX INITIAL CPOINTS              NONE
+   LVS REVERSE WL                         NO
+   // LVS NETLIST FILTER DEVICES          NO
+   // LVS PRESERVE BOX PORTS              NO
+   LVS SPICE PREFER PINS                  YES
+   LVS SPICE SLASH IS SPACE               YES
+   LVS SPICE ALLOW FLOATING PINS          YES
+   // LVS SPICE ALLOW INLINE PARAMETERS     
+   LVS SPICE ALLOW UNQUOTED STRINGS       NO
+   LVS SPICE CONDITIONAL LDD              NO
+   LVS SPICE CULL PRIMITIVE SUBCIRCUITS   NO
+   // LVS SPICE EXCLUDE CELL SOURCE
+   // LVS SPICE EXCLUDE CELL LAYOUT
+   LVS SPICE IMPLIED MOS AREA             NO
+   // LVS SPICE MULTIPLIER NAME
+   LVS SPICE OVERRIDE GLOBALS             NO
+   LVS SPICE REDEFINE PARAM               NO
+   LVS SPICE REPLICATE DEVICES            NO
+   LVS SPICE SCALE X PARAMETERS           NO
+   LVS SPICE STRICT WL                    NO
+   // LVS SPICE OPTION
+   LVS STRICT SUBTYPES                    NO
+   LVS EXACT SUBTYPES                     NO
+   LAYOUT CASE                            NO
+   SOURCE CASE                            NO
+   LVS COMPARE CASE                       NO
+   LVS COMPARE CASE STRICT                NO
+   LVS DOWNCASE DEVICE                    NO
+   LVS REPORT MAXIMUM                     1000
+   LVS PROPERTY RESOLUTION MAXIMUM        65536
+   // LVS SIGNATURE MAXIMUM
+   LVS FILTER UNUSED OPTION               AB RC RE RG
+   LVS REPORT OPTION                      A B C D S V
+   LVS REPORT UNITS                       YES
+   LVS SWAPPABLE HCELL PINS               GENERAL
+   // LVS NON USER NAME PORT
+   // LVS NON USER NAME NET
+   // LVS NON USER NAME INSTANCE
+   // LVS IGNORE DEVICE PIN
+   // LVS PREFER NETS FILTER SOURCE
+   // LVS PREFER NETS FILTER LAYOUT
+   LVS PREFER PORT NETS                   NO
+   LVS EXPAND ON ERROR                    NO
+   LVS EXPAND AMBIGUOUSLY HIGH SHORTED HCELLS NO
+
+   // Reduction
+
+   LVS REDUCE SERIES MOS                  YES
+   LVS REDUCE PARALLEL MOS                YES
+   LVS REDUCE SEMI SERIES MOS             NO
+   LVS REDUCE SPLIT GATES                 YES
+   LVS REDUCE PARALLEL BIPOLAR            YES
+   LVS REDUCE SERIES CAPACITORS           NO
+   LVS REDUCE PARALLEL CAPACITORS         NO
+   LVS REDUCE SERIES RESISTORS            YES
+   LVS REDUCE PARALLEL RESISTORS          YES
+   LVS REDUCE PARALLEL DIODES             NO
+   LVS REDUCTION PRIORITY                 PARALLEL
+   
+   LVS SHORT EQUIVALENT NODES             NO
+
+   // Trace Property
+
+   TRACE PROPERTY  mn(nmos4)  l l 0
+   TRACE PROPERTY  mn(nmos4)  w w 0
+   TRACE PROPERTY  mp(pmos4)  l l 0
+   TRACE PROPERTY  mp(pmos4)  w w 0
+   TRACE PROPERTY  r(p2res)  l l 0
+   TRACE PROPERTY  r(p2res)  w w 0
+   TRACE PROPERTY  r(p2hres)  l l 0
+   TRACE PROPERTY  r(p2hres)  w w 0
+   TRACE PROPERTY  c(pipcap)  l l 0
+   TRACE PROPERTY  c(pipcap)  w w 0
+   TRACE PROPERTY  q(pnpbjt)  a a 0
+   TRACE PROPERTY  q(npnbjt)  a a 0
+   TRACE PROPERTY  d(pdiode)  w w 0
+   TRACE PROPERTY  d(pdiode)  l l 0
+   TRACE PROPERTY  d(ndiode)  w w 0
+   TRACE PROPERTY  d(ndiode)  l l 0
+
+
+
+                   CELL COMPARISON RESULTS ( TOP LEVEL )
+
+
+
+                         #       ###################       _   _   
+                        #        #                 #       *   *   
+                   #   #         #     CORRECT     #         |     
+                    # #          #                 #       \___/  
+                     #           ###################               
+
+
+  Warning:  Unbalanced smashed mosfets were matched.
+
+LAYOUT CELL NAME:         ternary8_sop28
+SOURCE CELL NAME:         ternary8_sop28
+
+--------------------------------------------------------------------------------------------------------------
+
+INITIAL NUMBERS OF OBJECTS
+--------------------------
+
+                Layout    Source         Component Type
+                ------    ------         --------------
+ Ports:             15        15
+
+ Nets:            2218      2218
+
+ Instances:       2380      1998    *    MN (4 pins)
+                  2246      1985    *    MP (4 pins)
+                     7         7         R (2 pins)
+                ------    ------
+ Total Inst:      4633      3990
+
+
+NUMBERS OF OBJECTS AFTER TRANSFORMATION
+---------------------------------------
+
+                Layout    Source         Component Type
+                ------    ------         --------------
+ Ports:             15        15
+
+ Nets:             908       908
+
+ Instances:         21        21         MN (4 pins)
+                    13        13         MP (4 pins)
+                     7         7         R (2 pins)
+                    10        10         SPUP_2_2 (5 pins)
+                   442       442         _invv (4 pins)
+                     1         1         _invx10v (4 pins)
+                     8         8         _invx2v (4 pins)
+                     4         4         _invx3v (4 pins)
+                     8         8         _invx8v (4 pins)
+                   132       132         _nand2v (5 pins)
+                    16        16         _nand3v (6 pins)
+                    29        29         _nor2v (5 pins)
+                    12        12         _nor3v (6 pins)
+                   424       424         _sdw2v (4 pins)
+                   404       404         _smp2v (4 pins)
+                    19        19         _xnor2v (5 pins)
+                     3         3         _xor2v (5 pins)
+                     6         6         _xori2v (5 pins)
+                ------    ------
+ Total Inst:      1559      1559
+
+
+       * = Number of objects in layout different from number in source.
+
+
+
+**************************************************************************************************************
+                               INFORMATION AND WARNINGS
+**************************************************************************************************************
+
+
+                  Matched    Matched    Unmatched    Unmatched    Component
+                   Layout     Source       Layout       Source    Type
+                  -------    -------    ---------    ---------    ---------
+   Ports:              15         15            0            0
+
+   Nets:              908        908            0            0
+
+   Instances:          21         21            0            0    MN(NMOS4)
+                       13         13            0            0    MP(PMOS4)
+                        7          7            0            0    R(P2RES)
+                       10         10            0            0    SPUP_2_2
+                      442        442            0            0    _invv
+                        1          1            0            0    _invx10v
+                        8          8            0            0    _invx2v
+                        4          4            0            0    _invx3v
+                        8          8            0            0    _invx8v
+                      132        132            0            0    _nand2v
+                       16         16            0            0    _nand3v
+                       29         29            0            0    _nor2v
+                       12         12            0            0    _nor3v
+                      424        424            0            0    _sdw2v
+                      404        404            0            0    _smp2v
+                       19         19            0            0    _xnor2v
+                        3          3            0            0    _xor2v
+                        6          6            0            0    _xori2v
+                  -------    -------    ---------    ---------
+   Total Inst:       1559       1559            0            0
+
+
+o Statistics:
+
+   721 layout mos transistors were reduced to 73.
+     648 mos transistors were deleted by parallel reduction.
+   6 source mos transistors were reduced to 1.
+     5 mos transistors were deleted by parallel reduction.
+
+
+o Initial Correspondence Points:
+
+   Ports:        VDD VSS IN_READY OUT[0] OUT[1] OUT[2] OUT[3] OUT_VALID IN[1] IN[0] IN_VALID
+                 RST_N CLK IN[2] IN[3]
+
+
+o Matched Mosfets Which Have Been Unequally Reduced:
+
+       X81/X3/X5/M1(1546.000,580.800)                            XPAD21/MNM0
+       X72/X0/X0/M0(198.000,1404.100)                            XPAD01/MM0
+       X72/X0/X0/M1(198.000,1394.800)                            XPAD01/MNM0
+       X72/X0/X1/M0(198.000,1391.500)                            XPAD03/MM0
+       X72/X0/X1/M1(198.000,1382.200)                            XPAD15/MM0
+       X72/X0/X2/M0(198.000,1378.900)                            XPAD21/MM0
+       X72/X0/X2/M1(198.000,1369.600)                            ** missing smashed mosfet **
+       X72/X0/X3/M0(198.000,1366.300)                            ** missing smashed mosfet **
+       X72/X0/X3/M1(198.000,1357.000)                            ** missing smashed mosfet **
+       X72/X0/X4/M0(198.000,1353.700)                            ** missing smashed mosfet **
+       X72/X0/X4/M1(198.000,1344.400)                            ** missing smashed mosfet **
+       X72/X0/X5/M0(198.000,1341.100)                            ** missing smashed mosfet **
+       X72/X0/X5/M1(198.000,1331.800)                            ** missing smashed mosfet **
+       X72/X0/X6/M0(198.000,1328.500)                            ** missing smashed mosfet **
+       X72/X0/X6/M1(198.000,1319.200)                            ** missing smashed mosfet **
+       X72/X0/X7/M0(198.000,1315.900)                            ** missing smashed mosfet **
+       X72/X0/X7/M1(198.000,1306.600)                            ** missing smashed mosfet **
+       X72/X2/X0/M0(276.000,1391.500)                            ** missing smashed mosfet **
+       X72/X2/X0/M1(276.000,1382.200)                            ** missing smashed mosfet **
+       X72/X2/X1/M0(276.000,1378.900)                            ** missing smashed mosfet **
+       X72/X2/X1/M1(276.000,1369.600)                            ** missing smashed mosfet **
+       X72/X2/X2/M0(276.000,1366.300)                            ** missing smashed mosfet **
+       X72/X2/X2/M1(276.000,1357.000)                            ** missing smashed mosfet **
+       X72/X2/X3/M0(276.000,1353.700)                            ** missing smashed mosfet **
+       X72/X2/X3/M1(276.000,1344.400)                            ** missing smashed mosfet **
+       X72/X2/X4/M0(276.000,1341.100)                            ** missing smashed mosfet **
+       X72/X2/X4/M1(276.000,1331.800)                            ** missing smashed mosfet **
+       X72/X2/X5/M0(276.000,1328.500)                            ** missing smashed mosfet **
+       X72/X2/X5/M1(276.000,1319.200)                            ** missing smashed mosfet **
+       X72/X3/X0/M0(354.000,1391.500)                            ** missing smashed mosfet **
+       X72/X3/X0/M1(354.000,1382.200)                            ** missing smashed mosfet **
+       X72/X3/X1/M0(354.000,1378.900)                            ** missing smashed mosfet **
+       X72/X3/X1/M1(354.000,1369.600)                            ** missing smashed mosfet **
+       X72/X3/X2/M0(354.000,1366.300)                            ** missing smashed mosfet **
+       X72/X3/X2/M1(354.000,1357.000)                            ** missing smashed mosfet **
+       X72/X3/X3/M0(354.000,1353.700)                            ** missing smashed mosfet **
+       X72/X3/X3/M1(354.000,1344.400)                            ** missing smashed mosfet **
+       X72/X3/X4/M0(354.000,1341.100)                            ** missing smashed mosfet **
+       X72/X3/X4/M1(354.000,1331.800)                            ** missing smashed mosfet **
+       X72/X3/X5/M0(354.000,1328.500)                            ** missing smashed mosfet **
+       X72/X3/X5/M1(354.000,1319.200)                            ** missing smashed mosfet **
+       X73/X0/X0/M0(1702.000,1305.900)                           ** missing smashed mosfet **
+       X73/X0/X0/M1(1702.000,1315.200)                           ** missing smashed mosfet **
+       X73/X0/X1/M0(1702.000,1318.500)                           ** missing smashed mosfet **
+       X73/X0/X1/M1(1702.000,1327.800)                           ** missing smashed mosfet **
+       X73/X0/X2/M0(1702.000,1331.100)                           ** missing smashed mosfet **
+       X73/X0/X2/M1(1702.000,1340.400)                           ** missing smashed mosfet **
+       X73/X0/X3/M0(1702.000,1343.700)                           ** missing smashed mosfet **
+       X73/X0/X3/M1(1702.000,1353.000)                           ** missing smashed mosfet **
+       X73/X0/X4/M0(1702.000,1356.300)                           ** missing smashed mosfet **
+       X73/X0/X4/M1(1702.000,1365.600)                           ** missing smashed mosfet **
+       X73/X0/X5/M0(1702.000,1368.900)                           ** missing smashed mosfet **
+       X73/X0/X5/M1(1702.000,1378.200)                           ** missing smashed mosfet **
+       X73/X0/X6/M0(1702.000,1381.500)                           ** missing smashed mosfet **
+       X73/X0/X6/M1(1702.000,1390.800)                           ** missing smashed mosfet **
+       X73/X0/X7/M0(1702.000,1394.100)                           ** missing smashed mosfet **
+       X73/X0/X7/M1(1702.000,1403.400)                           ** missing smashed mosfet **
+       X73/X2/X0/M0(1624.000,1318.500)                           ** missing smashed mosfet **
+       X73/X2/X0/M1(1624.000,1327.800)                           ** missing smashed mosfet **
+       X73/X2/X1/M0(1624.000,1331.100)                           ** missing smashed mosfet **
+       X73/X2/X1/M1(1624.000,1340.400)                           ** missing smashed mosfet **
+       X73/X2/X2/M0(1624.000,1343.700)                           ** missing smashed mosfet **
+       X73/X2/X2/M1(1624.000,1353.000)                           ** missing smashed mosfet **
+       X73/X2/X3/M0(1624.000,1356.300)                           ** missing smashed mosfet **
+       X73/X2/X3/M1(1624.000,1365.600)                           ** missing smashed mosfet **
+       X73/X2/X4/M0(1624.000,1368.900)                           ** missing smashed mosfet **
+       X73/X2/X4/M1(1624.000,1378.200)                           ** missing smashed mosfet **
+       X73/X2/X5/M0(1624.000,1381.500)                           ** missing smashed mosfet **
+       X73/X2/X5/M1(1624.000,1390.800)                           ** missing smashed mosfet **
+       X73/X3/X0/M0(1546.000,1318.500)                           ** missing smashed mosfet **
+       X73/X3/X0/M1(1546.000,1327.800)                           ** missing smashed mosfet **
+       X73/X3/X1/M0(1546.000,1331.100)                           ** missing smashed mosfet **
+       X73/X3/X1/M1(1546.000,1340.400)                           ** missing smashed mosfet **
+       X73/X3/X2/M0(1546.000,1343.700)                           ** missing smashed mosfet **
+       X73/X3/X2/M1(1546.000,1353.000)                           ** missing smashed mosfet **
+       X73/X3/X3/M0(1546.000,1356.300)                           ** missing smashed mosfet **
+       X73/X3/X3/M1(1546.000,1365.600)                           ** missing smashed mosfet **
+       X73/X3/X4/M0(1546.000,1368.900)                           ** missing smashed mosfet **
+       X73/X3/X4/M1(1546.000,1378.200)                           ** missing smashed mosfet **
+       X73/X3/X5/M0(1546.000,1381.500)                           ** missing smashed mosfet **
+       X73/X3/X5/M1(1546.000,1390.800)                           ** missing smashed mosfet **
+       X80/X1/X0/M0(198.000,1121.500)                            ** missing smashed mosfet **
+       X80/X1/X0/M1(198.000,1112.200)                            ** missing smashed mosfet **
+       X80/X1/X1/M0(198.000,1108.900)                            ** missing smashed mosfet **
+       X80/X1/X1/M1(198.000,1099.600)                            ** missing smashed mosfet **
+       X80/X1/X2/M0(198.000,1096.300)                            ** missing smashed mosfet **
+       X80/X1/X2/M1(198.000,1087.000)                            ** missing smashed mosfet **
+       X80/X1/X3/M0(198.000,1083.700)                            ** missing smashed mosfet **
+       X80/X1/X3/M1(198.000,1074.400)                            ** missing smashed mosfet **
+       X80/X1/X4/M0(198.000,1071.100)                            ** missing smashed mosfet **
+       X80/X1/X4/M1(198.000,1061.800)                            ** missing smashed mosfet **
+       X80/X1/X5/M0(198.000,1058.500)                            ** missing smashed mosfet **
+       X80/X1/X5/M1(198.000,1049.200)                            ** missing smashed mosfet **
+       X80/X2/X0/M0(276.000,1121.500)                            ** missing smashed mosfet **
+       X80/X2/X0/M1(276.000,1112.200)                            ** missing smashed mosfet **
+       X80/X2/X1/M0(276.000,1108.900)                            ** missing smashed mosfet **
+       X80/X2/X1/M1(276.000,1099.600)                            ** missing smashed mosfet **
+       X80/X2/X2/M0(276.000,1096.300)                            ** missing smashed mosfet **
+       X80/X2/X2/M1(276.000,1087.000)                            ** missing smashed mosfet **
+       X80/X2/X3/M0(276.000,1083.700)                            ** missing smashed mosfet **
+       X80/X2/X3/M1(276.000,1074.400)                            ** missing smashed mosfet **
+       X80/X2/X4/M0(276.000,1071.100)                            ** missing smashed mosfet **
+       X80/X2/X4/M1(276.000,1061.800)                            ** missing smashed mosfet **
+       X80/X2/X5/M0(276.000,1058.500)                            ** missing smashed mosfet **
+       X80/X2/X5/M1(276.000,1049.200)                            ** missing smashed mosfet **
+       X80/X3/X0/M0(354.000,1121.500)                            ** missing smashed mosfet **
+       X80/X3/X0/M1(354.000,1112.200)                            ** missing smashed mosfet **
+       X80/X3/X1/M0(354.000,1108.900)                            ** missing smashed mosfet **
+       X80/X3/X1/M1(354.000,1099.600)                            ** missing smashed mosfet **
+       X80/X3/X2/M0(354.000,1096.300)                            ** missing smashed mosfet **
+       X80/X3/X2/M1(354.000,1087.000)                            ** missing smashed mosfet **
+       X80/X3/X3/M0(354.000,1083.700)                            ** missing smashed mosfet **
+       X80/X3/X3/M1(354.000,1074.400)                            ** missing smashed mosfet **
+       X80/X3/X4/M0(354.000,1071.100)                            ** missing smashed mosfet **
+       X80/X3/X4/M1(354.000,1061.800)                            ** missing smashed mosfet **
+       X80/X3/X5/M0(354.000,1058.500)                            ** missing smashed mosfet **
+       X80/X3/X5/M1(354.000,1049.200)                            ** missing smashed mosfet **
+       X81/X1/X0/M0(1702.000,508.500)                            ** missing smashed mosfet **
+       X81/X1/X0/M1(1702.000,517.800)                            ** missing smashed mosfet **
+       X81/X1/X1/M0(1702.000,521.100)                            ** missing smashed mosfet **
+       X81/X1/X1/M1(1702.000,530.400)                            ** missing smashed mosfet **
+       X81/X1/X2/M0(1702.000,533.700)                            ** missing smashed mosfet **
+       X81/X1/X2/M1(1702.000,543.000)                            ** missing smashed mosfet **
+       X81/X1/X3/M0(1702.000,546.300)                            ** missing smashed mosfet **
+       X81/X1/X3/M1(1702.000,555.600)                            ** missing smashed mosfet **
+       X81/X1/X4/M0(1702.000,558.900)                            ** missing smashed mosfet **
+       X81/X1/X4/M1(1702.000,568.200)                            ** missing smashed mosfet **
+       X81/X1/X5/M0(1702.000,571.500)                            ** missing smashed mosfet **
+       X81/X1/X5/M1(1702.000,580.800)                            ** missing smashed mosfet **
+       X81/X2/X0/M0(1624.000,508.500)                            ** missing smashed mosfet **
+       X81/X2/X0/M1(1624.000,517.800)                            ** missing smashed mosfet **
+       X81/X2/X1/M0(1624.000,521.100)                            ** missing smashed mosfet **
+       X81/X2/X1/M1(1624.000,530.400)                            ** missing smashed mosfet **
+       X81/X2/X2/M0(1624.000,533.700)                            ** missing smashed mosfet **
+       X81/X2/X2/M1(1624.000,543.000)                            ** missing smashed mosfet **
+       X81/X2/X3/M0(1624.000,546.300)                            ** missing smashed mosfet **
+       X81/X2/X3/M1(1624.000,555.600)                            ** missing smashed mosfet **
+       X81/X2/X4/M0(1624.000,558.900)                            ** missing smashed mosfet **
+       X81/X2/X4/M1(1624.000,568.200)                            ** missing smashed mosfet **
+       X81/X2/X5/M0(1624.000,571.500)                            ** missing smashed mosfet **
+       X81/X2/X5/M1(1624.000,580.800)                            ** missing smashed mosfet **
+       X81/X3/X0/M0(1546.000,508.500)                            ** missing smashed mosfet **
+       X81/X3/X0/M1(1546.000,517.800)                            ** missing smashed mosfet **
+       X81/X3/X1/M0(1546.000,521.100)                            ** missing smashed mosfet **
+       X81/X3/X1/M1(1546.000,530.400)                            ** missing smashed mosfet **
+       X81/X3/X2/M0(1546.000,533.700)                            ** missing smashed mosfet **
+       X81/X3/X2/M1(1546.000,543.000)                            ** missing smashed mosfet **
+       X81/X3/X3/M0(1546.000,546.300)                            ** missing smashed mosfet **
+       X81/X3/X3/M1(1546.000,555.600)                            ** missing smashed mosfet **
+       X81/X3/X4/M0(1546.000,558.900)                            ** missing smashed mosfet **
+       X81/X3/X4/M1(1546.000,568.200)                            ** missing smashed mosfet **
+       X81/X3/X5/M0(1546.000,571.500)                            ** missing smashed mosfet **
+
+
+
+**************************************************************************************************************
+                                         SUMMARY
+**************************************************************************************************************
+
+Total CPU Time:      0 sec
+Total Elapsed Time:  0 sec

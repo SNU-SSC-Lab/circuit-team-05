@@ -305,11 +305,12 @@ class UnverifiedListTests(unittest.TestCase):
         self.items = json.loads((RELIABILITY/'unverified.json').read_text(encoding='utf-8'))['items']
 
     def test_initial_items(self):
-        # lvs-vs-calibre left on 2026-11-28: core and SOP28 chip both have an open-source ↔ Calibre comparison;
-        # the remaining gap (pad-internal devices on the open-source side) is gpio-internal-lvs.
+        # lvs-vs-calibre left on 2026-11-28: core and SOP28 chip both have an open-source ↔ Calibre comparison.
+        # gpio-internal-lvs left on 2026-11-29: the K1 pad auCdl matches the kit GPIO GDS 9/9 on the open-source
+        # side too, and the open-source chip LVS (asic-chip-lvs) matches on the GDS Calibre called CORRECT.
         # synth-vs-genus left on 2026-11-28: RTL ↔ Genus and RTL ↔ Yosys formally proven (golden/synth-20261128).
         self.assertEqual([i['id'] for i in self.items], [
-            'drc-unported-rules', 'drc-global-flags', 'gpio-internal-lvs',
+            'drc-unported-rules', 'drc-global-flags',
             'pnr-sta-vs-innovus-tempus', 'pex', 'wire-rc-zero', 'pinmap-25'])
         for item in self.items:
             self.assertEqual(set(item), {'id', 'what', 'why', 'exit_evidence', 'allows_checks', 'docs'}, item['id'])
@@ -320,13 +321,12 @@ class UnverifiedListTests(unittest.TestCase):
 
     def test_allowed_checks_are_the_unqualified_flow_checks(self):
         allowed = set().union(*(i['allows_checks'] for i in self.items))
-        self.assertEqual(allowed, {'asic-drc', 'asic-pex', 'asic-chip-lvs', 'asic-chip-timing', 'asic-pinmap'})
+        self.assertEqual(allowed, {'asic-drc', 'asic-pex', 'asic-chip-timing', 'asic-pinmap'})
 
-    def test_gpio_lvs_states_what_is_left(self):
-        item = next(i for i in self.items if i['id'] == 'gpio-internal-lvs')
-        self.assertIn('9/9 CORRECT', item['why'])
-        self.assertIn('오픈소스 쪽 패드 내부 소자 LVS는 아직 없다', item['why'])
-        self.assertEqual(item['allows_checks'], ['asic-chip-lvs'])
+    def test_gpio_lvs_is_closed(self):
+        # Closed 2026-11-29: pad LVS 9/9 with the same K1 auCdl and chip LVS on the Calibre-checked GDS.
+        self.assertNotIn('gpio-internal-lvs', {i['id'] for i in self.items})
+        self.assertNotIn('asic-chip-lvs', set().union(*(i['allows_checks'] for i in self.items)))
 
     def test_new_items_state_the_2026_11_28_facts(self):
         items = {i['id']: i for i in self.items}
@@ -381,8 +381,10 @@ class TableTests(unittest.TestCase):
             'spice': 'match', 'synth': 'match', 'pnr-sta': 'match', 'pex': 'no_evidence',
             'antenna': 'match'})
         self.assertEqual(rows['lvs-core']['scope'], '오픈소스 흐름 코어 1건')
-        self.assertIn('오픈소스 쪽 패드 내부 소자 LVS는 아직 없음', rows['lvs-chip']['scope'])
-        self.assertIn('gpio-internal-lvs', rows['lvs-chip']['unverified'])
+        self.assertIn('패드 내부 소자 포함', rows['lvs-chip']['scope'])
+        self.assertEqual(rows['lvs-chip']['unverified'], [])
+        self.assertIn('asic-chip-lvs', rows['lvs-chip']['pr_check'])
+        self.assertIn('golden/gpio-lvs-20261128/summary.json', rows['lvs-chip']['evidence'])
         self.assertIn('estimated.spef는 RC 0', rows['pnr-sta']['scope'])
         self.assertIn('hold 최대 0.353 ns', rows['pnr-sta']['scope'])
         self.assertTrue(rows['pnr-sta']['scope'].startswith('STA 계산만:'))
@@ -476,6 +478,40 @@ class ChipSummaryTests(unittest.TestCase):
         for key in ('drc-chip-openflow', 'lvs-core', 'lvs-chip', 'antenna'):
             self.assertIn('golden/chip-openflow17-20261128/summary.json', rows[key]['evidence'])
             self.assertNotIn('Calibre 근거가 없다', rows[key]['note'])
+
+    def test_openflow17b_summary(self):
+        # C13 (SPEC 0017 5-1): filler-only core rows emptied, Yosys 0.33 pinned; current evidence of the chip rows.
+        summary, readme = self.load('chip-openflow17b-20261129')
+        self.assertEqual(summary['meta']['calibre_version'], 'v2023.4_17.10')
+        self.assertEqual(summary['meta']['deck_sha256']['drc'], drc_catalog.SOURCE_SHA)
+        self.assertFalse(summary['meta']['decks_modified'])
+        core, chip = summary['designs']['v_ternary8_top'], summary['designs']['ternary8_sop28']
+        self.assertEqual(core['gds_sha256'], '5d464abf394a310da942ff8309d7f0fd1b09371be9e0c2e98290e6f8bb198876')
+        self.assertEqual(chip['gds_sha256'], 'b0f6a841fb49a41675345c374c58a312b75e3f3108690d2b6fbfcd412abb02d0')
+        for design in (core, chip):
+            self.assertEqual((design['calibre']['drc'], design['calibre']['ant'], design['calibre']['lvs']['result']),
+                             (0, 0, 'CORRECT'))
+            self.assertEqual((design['calibre']['drc_5_NSD_bad1'], design['calibre']['drc_6_PSD_bad1']), (0, 0))
+        self.assertFalse(chip['calibre']['lvs']['virtual_connect'])
+        self.assertEqual(chip['open_source']['chip_lvs']['result'], 'match')
+        for gds in (core['gds_sha256'], chip['gds_sha256'], drc_catalog.SOURCE_SHA):
+            self.assertIn(gds, readme)
+        folder = RELIABILITY/'golden'/'chip-openflow17b-20261129'
+        for name, digest in summary['meta']['reports'].items():
+            with self.subTest(report=name):
+                data = (folder/name).read_bytes().replace(b'\r\n', b'\n')  # LF digest on any checkout
+                self.assertEqual(hashlib.sha256(data).hexdigest(), digest)
+                text = data.decode('utf-8')
+                self.assertIsNone(SERVER_TRACE.search(text))
+                self.assertIsNone(LOCAL_PATH.search(text))
+        counts = (folder/'calibre/rule_counts.csv').read_text(encoding='utf-8').splitlines()[1:]
+        self.assertEqual(len(counts), 2*(209+12))
+        self.assertTrue(all(line.rsplit(',', 1)[1] == '0' for line in counts))
+        rows = {r['id']: r for r in json.loads((RELIABILITY/'table.json').read_text(encoding='utf-8'))['rows']}
+        for key in ('drc-chip-openflow', 'lvs-core', 'lvs-chip', 'antenna'):
+            self.assertEqual(rows[key]['evidence'][0], 'golden/chip-openflow17b-20261129/summary.json')
+            self.assertIn('golden/chip-openflow17b-20261129', rows[key]['note'])
+            self.assertNotIn('Calibre 근거가 없', rows[key]['note'])
 
     def test_v2_summary(self):
         summary, readme = self.load('chip-v2-20261128')

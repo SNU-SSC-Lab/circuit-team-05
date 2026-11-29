@@ -7,7 +7,7 @@
 | 구분 | 확인한 범위 | 남은 일 |
 | --- | --- | --- |
 | DRC | 원본 활성 209개 대조, 구현한 기하 검사 145개에서 코어·패드 포함 GDS 오류 0건. DRC 도형 시험 903개 통과, 145개 규칙의 판정이 Calibre golden과 일치(2026-11-28, `verification/reliability/`, 금속·via·PAD 17개와 active·poly·implant·contact 21개는 SPEC 0021, SKEW·POLY2 저항 11개는 SPEC 0023). 전역 입력 플래그(자기 교차·예각·grid 밖 꼭짓점)는 입력 오류(SPEC 0023). 키트 ANT deck 12개 검사도 옮겨 fixture 102개가 Calibre와 일치, 코어·칩 0건(SPEC 0020) | 64개 규칙 이식, 규칙 없는 층의 전역 OFFGRID Calibre 대조 |
-| LVS | 내적 코어의 실제 GDS 추출 회로와 독립 기준 CDL 일치 | GPIO·ESD를 포함한 전체 칩 LVS |
+| LVS | 내적 코어, 그리고 GPIO·ESD를 포함한 전체 칩의 GDS 추출 회로와 독립 기준 CDL 일치(칩은 SPEC 0024, 2026-11-29) | 키트 deck의 PIPCAP·BJT·P2HRES 추출(칩에 없음) |
 | 기능 | 최종 netlist의 6개 시험·42,907작업 회귀 통과 | 실제 제작 칩·보드 시험 |
 | RC·PEX | 추정 배선 RC와 탐색용 SPEF 생성 | 공정에 맞춘 RC 모델·정밀 추출·정확도 대조 |
 
@@ -34,6 +34,7 @@ python3 -m venv "$HOME/.venvs/team05-asic"
 . "$HOME/.venvs/team05-asic/bin/activate"
 python -m pip install --index-url https://pypi.org/simple -r requirements-ci.txt
 python scripts/asic/setup_tools.py --out "$HOME/ssc-asic-tools"
+export PATH="$HOME/ssc-asic-tools/bin:$PATH"  # 고정 Yosys 0.33(CI와 같음); 다르면 흐름이 시작 전에 실패
 python scripts/asic/fetch_pdk.py --out "$HOME/ssc-asic-pdk"
 export TEAM05_PDK="$HOME/ssc-asic-pdk/NSPL_05CMOS_PDK_260820"
 export TEAM05_TOOLS="$HOME/ssc-asic-tools/bin"
@@ -83,7 +84,7 @@ python -m json.tool "$TEAM05_OUT/drc-expanded/result.json"
 
 `geometry.json`에 규칙별 마커 수와 처음 30개 오류 좌표가 있다. `rules.md`에는 미구현 항목이 있다. 오류 0건이어도 `incomplete`, `qualified_process_drc: false`다. 이 명령의 종료 코드 0은 구현된 기하 검사에 오류가 없다는 뜻이다.
 
-전체 제안 조립본도 보려면 4절 명령에서 `--target chip`과 **다른 출력 폴더**를 사용한다. 확장 DRC 입력은 그 폴더의 `ternary8_sop28.gds`, top은 `ternary8_sop28`로 바꾼다. 전체 GPIO/ESD LVS·최종 핀맵 승인은 여전히 미완료다.
+전체 제안 조립본도 보려면 4절 명령에서 `--target chip`과 **다른 출력 폴더**를 사용한다. 확장 DRC 입력은 그 폴더의 `ternary8_sop28.gds`, top은 `ternary8_sop28`로 바꾼다. 전체 칩 LVS(`asic-chip-lvs`, GPIO/ESD 포함)는 같은 실행에서 돈다(SPEC 0024). 최종 핀맵 승인은 여전히 미완료다.
 
 ## 6. Netgen 비교만 따로 다시 실행
 
@@ -153,7 +154,7 @@ python scripts/run_physical.py report --result "$HOME/ssc-team05-runs/magic-prac
 | 구분 | 확인한 사실 | 의미 |
 | --- | --- | --- |
 | 로컬 구현·검사 | Ubuntu 호환 실행 256.202초. 코어 3,892 MOS LVS 일치, 최종 netlist 6개 시험·42,907작업 통과 | 실제 코어 생성과 검사 경로는 동작했다. 전체 칩 제출 검증의 증거는 아님 |
-| 전체 공정 판정 | PEX·전체 DRC·GPIO LVS/타이밍·핀맵 미확인 | 기본 strict 실행은 산출물을 만들어도 실패로 종료한다. `incomplete`는 의도한 판정 |
+| 전체 공정 판정 | PEX·전체 DRC·GPIO 타이밍·핀맵 미확인 | 기본 strict 실행은 산출물을 만들어도 실패로 종료한다. `incomplete`는 의도한 판정 |
 | GitHub 실행 | 문서 작성 전 확인한 11월 24일 실행은 실행기 이름이 비어 있고 실행된 step이 0개 | 원격 도구 실행·시간·메모리·성공 여부를 판단할 수 없음 |
 
 11월 27일 문서 작성 전에 조회한 [11월 24일 ASIC 실행](https://github.com/SNU-SSC-Lab/circuit-team-05/actions/runs/45407370057)은 `1c18d7d` 기준이며, GitHub의 안내는 계정 결제 실패 또는 사용 한도 상향 필요였다. 이 메시지만으로 두 원인 중 어느 쪽인지 확정할 수 없다. 해당 명령을 수동 재실행하지 않고 기록을 조회했다. 이 실행에서는 ASIC 로그나 리포트도 생성되지 않았다.
@@ -194,9 +195,9 @@ python scripts/run_physical.py report --result "$HOME/ssc-team05-runs/magic-prac
 
 ### GPIO·ESD를 포함한 전체 칩 LVS와 타이밍
 
-공개 키트에 GPIO GDS와 OA(OpenAccess) 원회로가 있다. 조사한 아카이브에서는 사용할 GPIO의 텍스트 SPICE/CDL과 타이밍 Liberty를 찾지 못했다. 따라서 원회로가 없다고 단정할 수는 없고, 호환 환경에서 내보내거나 별도 제공받는 경로가 필요하다.
+공개 키트에 GPIO GDS와 OA(OpenAccess) 원회로가 있다. 2026-11-28 학교 서버의 Virtuoso로 OA 원회로를 CDL(auCdl)로 내보냈고, 그 CDL ↔ 키트 GDS가 Calibre LVS 9/9 CORRECT였다. CDL은 `verification/reliability/golden/gpio-lvs-20261128/cdl/`에 있다.
 
-PIC·POB4·PVDD·PVSS 중 작은 셀 하나부터 독립 기준 SPICE/CDL과 GDS 추출을 비교해야 한다. 현재 코어용 추출기에서 다루지 않은 저항·ESD 등 소자와 핀·모델 대응도 확인해야 한다. 지금 통과한 pad→코어 금속 연결 검사는 이 트랜지스터·소자 수준 LVS를 대신하지 않는다. GPIO 지연·부하·공정 조건을 확인하지 못해 전체 칩 타이밍도 미확인이다.
+2026-11-29 KLayout 추출이 패드의 ESD MOS·POLY2 저항·다이오드를 키트 deck대로 뽑게 했다(SPEC 0024). GPIO 9종이 같은 CDL과 9/9 일치하고, 흐름 검사 `asic-chip-lvs`가 칩 GDS 전체를 PR마다 대조한다. Calibre가 CORRECT로 본 17-pad 칩 GDS에서도 일치다. GPIO 지연·부하·공정 조건을 확인하지 못해 전체 칩 타이밍은 아직 미확인이다(타이밍 Liberty 없음).
 
 ### 핀맵·제출 기준
 

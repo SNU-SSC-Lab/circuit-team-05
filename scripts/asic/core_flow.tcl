@@ -41,6 +41,33 @@ report_cts
 write_def cts.def
 stage asic-power
 filler_placement {FILLX4 FILLX3 FILLX2 FILLX1}
+# A row with no logic cell would hold only FILL cells: their merged NSD/PSD strips touch no ACT, which the
+# deck's 5.NSD.bad1/6.PSD.bad1 flag (Calibre fires both on a lone kit FILL cell). Such rows stay empty.
+# Placement and every logic row are unchanged (SPEC 0017).
+set fillers {FILLX4 FILLX3 FILLX2 FILLX1}
+set block [ord::get_db_block]
+array set row_fill {}
+array set row_logic {}
+foreach inst [$block getInsts] {
+  set y [lindex [$inst getLocation] 1]
+  if {[lsearch -exact $fillers [[$inst getMaster] getName]] >= 0} {
+    lappend row_fill($y) $inst
+  } else {
+    set row_logic($y) 1
+  }
+}
+set empty_rows 0
+set removed_fillers 0
+foreach y [lsort -integer [array names row_fill]] {
+  if {![info exists row_logic($y)]} {
+    incr empty_rows
+    foreach inst $row_fill($y) {
+      odb::dbInst_destroy $inst
+      incr removed_fillers
+    }
+  }
+}
+puts "SSC_EMPTY_ROWS rows=$empty_rows fillers_removed=$removed_fillers"
 add_global_connection -net VDD -pin_pattern {^VDD$} -power
 add_global_connection -net VSS -pin_pattern {^VSS$} -ground
 global_connect

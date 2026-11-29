@@ -1,4 +1,7 @@
-"""Install pinned OpenROAD in an owned directory; no global package changes."""
+"""Install pinned OpenROAD and Yosys in an owned directory; no global package changes.
+
+Yosys is the Ubuntu 24.04 package the CI runner used to get from apt, pinned by sha256 so that CI and a
+local run synthesize the same netlist (a different Yosys gave a different placement, SPEC 0017)."""
 import argparse
 import hashlib
 import json
@@ -45,7 +48,7 @@ def main():
     bindir = out/'bin'
     bindir.mkdir(exist_ok=True)
     libraries = str(root/'usr/lib/x86_64-linux-gnu')+':'+str(root/'opt/or-tools/lib')
-    for tool in ['openroad', 'sta']:
+    for tool in ['openroad', 'sta', 'yosys', 'yosys-abc']:
         wrapper = bindir/tool
         wrapper.write_text('#!/bin/sh\nexport LD_LIBRARY_PATH='+shlex.quote(libraries)
                            +'${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\nexec '
@@ -54,6 +57,9 @@ def main():
     version = subprocess.check_output([str(bindir/'openroad'), '-version'], text=True).strip()
     if version != lock['openroad_version']:
         raise ValueError('unexpected OpenROAD version: '+version)
+    version = subprocess.check_output([str(bindir/'yosys'), '-V'], text=True).strip()
+    if version != lock['yosys_version']:
+        raise ValueError('unexpected Yosys version: '+version)
     print(bindir)
 
 

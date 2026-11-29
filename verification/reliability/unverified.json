@@ -19,14 +19,6 @@
       "docs": ["docs/specs/0023-drc-port-batch4.md", "docs/verification/nspl-drc-rule-audit.md", "verification/asic/drc-rules.json", "verification/reliability/golden/drc-unported-20261128/README.md"]
     },
     {
-      "id": "gpio-internal-lvs",
-      "what": "GPIO·ESD pad 셀 내부의 트랜지스터·저항·ESD 소자 LVS",
-      "why": "오픈소스 흐름은 pad 내부 소자를 추출·대조하지 않고 연결성 검사만 한다. ETRI 검증 셀로 처리한다는 근거는 QnA #1125·#952. 상용 쪽은 확인됐다: 키트 GPIO 9종의 Virtuoso auCdl 원회로 CDL ↔ 키트 GDS Calibre LVS 9/9 CORRECT(header에 VIRTUAL CONNECT NAME \"VDD\" \"VSS\" 한 줄, deck 무수정), 오픈소스 흐름 SOP28 칩 Calibre LVS CORRECT(패드 내부 포함, golden/lvs-20261128). 오픈소스 쪽 패드 내부 소자 LVS는 아직 없다.",
-      "exit_evidence": "같은 GPIO CDL(K1)로 오픈소스(KLayout 추출 + Netgen) 패드 셀 LVS 9/9 일치와, 그것을 넣은 오픈소스 칩 LVS가 같은 칩 GDS의 Calibre 칩 LVS와 같은 판정인 기록, 또는 pad 내부 LVS를 요구하지 않는다는 담당 기관의 서면 답",
-      "allows_checks": ["asic-chip-lvs"],
-      "docs": ["docs/specs/0017-rtl-to-gds.md", "docs/specs/0019-merge-gate.md", "verification/reliability/golden/lvs-20261128/README.md"]
-    },
-    {
       "id": "pnr-sta-vs-innovus-tempus",
       "what": "GPIO·패키지 지연을 넣은 칩 단위 타이밍",
       "why": "흐름의 타이밍은 코어 경계에서 끝난다. GPIO 패드·본딩·패키지 지연을 넣은 칩 단위 타이밍과 그 근거가 되는 검증된 GPIO·패키지 타이밍 모델이 없다. 2026-11-28 도재겸 승인으로 범위를 이것으로 줄였다. OpenROAD와 Innovus는 같은 입력에서도 원래 다른 배치를 만들므로 두 배치를 맞추는 것은 판정의 신뢰성 근거가 아니다. 우리 배치 자체는 상용 도구로 검사했다: 같은 GDS의 Calibre DRC·LVS(golden/chip-openflow-20261128, golden/lvs-20261128), 같은 netlist·Liberty·Calibre SPEF·제약의 OpenSTA ↔ Tempus 끝점 72개 대조(golden/sta-20261128).",
