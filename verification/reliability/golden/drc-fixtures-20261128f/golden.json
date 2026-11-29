@@ -1,0 +1,563 @@
+{
+  "meta": {
+    "calibre_version": "v2023.4_17.10",
+    "deck_sha256": "6c01207311236d148dc183576fa8f5156e1a21d40a19609322c810fa919c4f0f",
+    "fixture_tarball_sha256": "c10-fixtures.tar.gz 245189d6e12a77ea2414c6e105dd7e16638c7eba09906b3ddd68d9c831cecc67",
+    "generator_commit": "none: 저장소 밖 C10 생성기(cases_c10.py, 입력 묶음 안)의 출력을 drc_cases.py에 그대로 적음",
+    "run_date": "2026-11-28",
+    "header": "키트 drc_header.cal에서 TOPCELL만 fixture로 바꿈. DRC MAXIMUM RESULTS ALL. fixture GDS 하나마다 한 번 실행",
+    "case_sha256_from": "drc_cases",
+    "definitions_sha256": "c455f7546e3f420f3f3480c1eac586440914277d549e56c4a889d0f6436948d1",
+    "scope": "C10 DRC fixture 109개 중 묶음 3 규칙 21개의 것 33개. 나머지는 다른 묶음이 다룸"
+  },
+  "fixtures": [
+    {
+      "group": "C10",
+      "gds": "0050-2.ACT.E1-b3-1-gate-edge-half-on-act-edge-sd-0.84.gds",
+      "rule": "2.ACT.E1",
+      "deck": "DRC",
+      "case_sha256": "24829fc1d02ac8cb7573948376c3ceeff009f3f6a03097884f746f1a332f2980",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "2.ACT.bad4": 1,
+        "3.PL1.O": 1,
+        "3.PL1.W2": 1,
+        "3.PL1.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0051-2.ACT.E1-b3-1-gate-edge-half-on-act-edge-sd-0.85.gds",
+      "rule": "2.ACT.E1",
+      "deck": "DRC",
+      "case_sha256": "a20790c597cbdceef8d3a1e709b2897d62b684344a3a998cc8618f38f0db0d2b",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "2.ACT.bad4": 1,
+        "3.PL1.O": 1,
+        "3.PL1.W2": 1,
+        "3.PL1.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0052-3.PL1.O-b3-2-45-degree-gate-across-act-corner.gds",
+      "rule": "3.PL1.O",
+      "deck": "DRC",
+      "case_sha256": "2debef88c4cf3a57e3e2e1f66644b316e367f8b549ba0f2b127375801fc4f82b",
+      "calibre": "fired",
+      "target_count": 2,
+      "other_rules": {
+        "2.ACT.bad4": 1,
+        "3.PL1.S3": 2,
+        "3.PL1.S4": 2,
+        "3.PL1.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0053-5.NSD.E-b3-3-act-in-concave-corner-diag-0.30.gds",
+      "rule": "5.NSD.E",
+      "deck": "DRC",
+      "case_sha256": "accbf47a7b78f531a06d484fc59d957627036304b855a2ad83e58bedf3789add",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "1.PWL.bad2": 1,
+        "2.ACT.bad4": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0054-5.NSD.E-b3-3-act-in-concave-corner-diag-0.45.gds",
+      "rule": "5.NSD.E",
+      "deck": "DRC",
+      "case_sha256": "fdd412a08b7881ced42404b05d2805304f7f16f63e3c646cab1aaccbec80130d",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "1.PWL.bad2": 1,
+        "2.ACT.bad4": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0055-6.PSD.E-b3-3-act-in-concave-corner-diag-0.30.gds",
+      "rule": "6.PSD.E",
+      "deck": "DRC",
+      "case_sha256": "6f8f9a470e16f4a7cd99e67a6fa0496e29510e20c8c3949bf486a23ec1c88af3",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "1.PWL.bad1": 1,
+        "1.PWL.bad2": 1,
+        "2.ACT.W3": 1,
+        "2.ACT.bad4": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0056-3.PL1.O-b3-4-u-poly-arm-abuts-act-from-outside.gds",
+      "rule": "3.PL1.O",
+      "deck": "DRC",
+      "case_sha256": "c2dc7d9174732d56bb821e0a56fbf506de85dc3dcb7f0eda33ff14e43d39c555",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "2.ACT.bad4": 1,
+        "3.PL1.S3": 1,
+        "3.PL1.S4": 1,
+        "3.PL1.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0057-3.PL1.O-b3-4-u-poly-arm-0.01-from-act.gds",
+      "rule": "3.PL1.O",
+      "deck": "DRC",
+      "case_sha256": "5f7b5a572b5cec973ce63b096213300383663cc7eb0445f1fc10a4997baf89a2",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "2.ACT.bad4": 1,
+        "3.PL1.S3": 1,
+        "3.PL1.S4": 1,
+        "3.PL1.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0058-3.PL1.W2-b3-5-L-gate-arms-60.gds",
+      "rule": "3.PL1.W2",
+      "deck": "DRC",
+      "case_sha256": "e29df60e28d521aac238a7595c2ebdb47b11513fccf9f0cbaada526494571b02",
+      "run_case_sha256": "8ed7235de1e80bef408eefe7fae328183b6803f106e0fa3a242311f0226299c5",
+      "correction": "가설 fail=True, Calibre 0건: fail을 Calibre 판정으로 고침",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "2.ACT.T2": 1,
+        "2.ACT.W2": 8,
+        "2.ACT.bad4": 1,
+        "3.PL1.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0059-3.PL1.W2-b3-5-45-gate-length-99.9990.gds",
+      "rule": "3.PL1.W2",
+      "deck": "DRC",
+      "case_sha256": "9c449537eb08e4bbf13f5aacec0e2288873ef3dd390dcbf109708152c41c55b7",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "2.ACT.T2": 1,
+        "2.ACT.W2": 6,
+        "2.ACT.bad4": 1,
+        "3.PL1.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0060-3.PL1.W2-b3-5-45-gate-length-100.0132.gds",
+      "rule": "3.PL1.W2",
+      "deck": "DRC",
+      "case_sha256": "1ce274b5368b8066a683b91b737a8ba192352723847ef2755f506610d4c6d21d",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "2.ACT.T2": 1,
+        "2.ACT.W2": 8,
+        "2.ACT.bad4": 1,
+        "3.PL1.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0061-2.ACT.W2-b3-5-45-drain-edge-99.9990.gds",
+      "rule": "2.ACT.W2",
+      "deck": "DRC",
+      "case_sha256": "97052687fe92d10e3aca8922df51b19ce9a6df0c568a95906e37ddc53d0ab120",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "2.ACT.T2": 1,
+        "2.ACT.bad4": 1,
+        "3.PL1.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0062-2.ACT.W2-b3-5-45-drain-edge-100.0132.gds",
+      "rule": "2.ACT.W2",
+      "deck": "DRC",
+      "case_sha256": "ed68ce79eec40097138e88548703dd3b7edb106b1d7ecf2b1709c69f5bc89c41",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "2.ACT.T2": 1,
+        "2.ACT.bad4": 1,
+        "3.PL1.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0063-3.PL1.S3-b3-6-poly-ends-inside-act-0.1-act-0.3-away.gds",
+      "rule": "3.PL1.S3",
+      "deck": "DRC",
+      "case_sha256": "8556cf6b6a0453ec72f2c20095769d92fd32ec21aa9069cb082c11bf162df8df",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "1.PWL.bad2": 1,
+        "2.ACT.E1": 1,
+        "2.ACT.S": 1,
+        "2.ACT.bad4": 2,
+        "3.PL1.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0064-7.CONT.S4-b3-6-field-poly-ends-inside-contact-0.5-from-contact.gds",
+      "rule": "7.CONT.S4",
+      "deck": "DRC",
+      "case_sha256": "080c28626b53113098d19b6bd0cf4c207ee0cf4cc48befaa23d69ece146715f2",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "2.ACT.bad1": 2,
+        "3.PL1.O": 1,
+        "3.PL1.W1": 1,
+        "7.CONT.E2": 1,
+        "7.CONT.S1": 1,
+        "7.CONT.bad1": 4
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0065-3.PL1.S1-b3-7-space-region-act-vertex-touch.gds",
+      "rule": "3.PL1.S1",
+      "deck": "DRC",
+      "case_sha256": "2eea0b1cbaf096f7374fa7385d2836ea0b91e0b1038af6df4ec80c9b1121d7ec",
+      "run_case_sha256": "e36c1da1040e392945f96b0f9020f1ec0b5ea6fbe3a9a6e5e81d514db489a25b",
+      "correction": "가설 fail=False, Calibre 1건: fail을 Calibre 판정으로 고침",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "2.ACT.bad1": 2,
+        "2.ACT.bad4": 1,
+        "3.PL1.S3": 2,
+        "3.PL1.bad1": 2
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0066-5.NSD.bad1-b3-7-nsd-act-vertex-touch.gds",
+      "rule": "5.NSD.bad1",
+      "deck": "DRC",
+      "case_sha256": "be291789385db9c5f7ac630ce1b5e806505ab25691079ef4694905caa6e75a0b",
+      "run_case_sha256": "f2c4ada01d3b4c73620845e197343947d2c39942d56f24a71aac77f1333afdb9",
+      "correction": "가설 fail=False, Calibre 1건: fail을 Calibre 판정으로 고침",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "2.ACT.bad1": 2,
+        "2.ACT.bad4": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0067-7.CONT.S8-b3-7-poly2-poly1-vertex-touch.gds",
+      "rule": "7.CONT.S8",
+      "deck": "DRC",
+      "case_sha256": "dab5ca065f1031a021001f31e8b3856f6c926147bb1c6b6c46fa1ff975d4a8eb",
+      "run_case_sha256": "e8039a0f9f55cd348c528f9da41326882d7fc2aeffe9e4852810f51f68143fc4",
+      "correction": "가설 fail=False, Calibre 1건: fail을 Calibre 판정으로 고침",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "3.PL1.bad1": 1,
+        "4.PL2.S2": 2,
+        "7.CONT.E4": 2,
+        "7.CONT.bad1": 2
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0068-3.PL1.S1-b3-7-space-region-act-gap-0.01.gds",
+      "rule": "3.PL1.S1",
+      "deck": "DRC",
+      "case_sha256": "3870fc71fd04607a68d0bb0849e4c15ef330c64d00e62ae99ecfcce250c68820",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "2.ACT.bad1": 2,
+        "2.ACT.bad4": 1,
+        "3.PL1.S3": 1,
+        "3.PL1.bad1": 2
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0069-5.NSD.bad1-b3-7-nsd-act-gap-0.01.gds",
+      "rule": "5.NSD.bad1",
+      "deck": "DRC",
+      "case_sha256": "d471b88c77b6de831e400f09aaf5c88a77c519210d683e1b87148c65dc9cb9ec",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "2.ACT.bad1": 2,
+        "2.ACT.bad4": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0070-7.CONT.S8-b3-7-poly2-poly1-gap-0.01.gds",
+      "rule": "7.CONT.S8",
+      "deck": "DRC",
+      "case_sha256": "707e843184d162237e7a1d926931c0e6bb088e9e1b8315a346b50b9559827c8d",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "3.PL1.bad1": 1,
+        "4.PL2.S2": 1,
+        "7.CONT.E4": 2,
+        "7.CONT.bad1": 2
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0087-3.PL1.S1-r3-i1-field-poly-vertex-touch-singular.gds",
+      "rule": "3.PL1.S1",
+      "deck": "DRC",
+      "case_sha256": "6516cd8220939c925ddd2de5ca9b0bfeee6bb56f032879b4cbfd09f14ae56fae",
+      "calibre": "fired",
+      "target_count": 2,
+      "other_rules": {
+        "3.PL1.W3": 2,
+        "3.PL1.bad1": 2
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0088-7.CONT.S3-r3-m1-contact-on-pgate-0.3-from-abutting-ngate.gds",
+      "rule": "7.CONT.S3",
+      "deck": "DRC",
+      "case_sha256": "55ff4be7e4dc871a06568628d509d47481e2ba47b17c5e5e89d769d4c815492b",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "1.NWL.bad1": 1,
+        "2.ACT.E2": 1,
+        "2.ACT.E4": 1,
+        "2.ACT.T1": 1,
+        "5.NSD.E": 1,
+        "6.PSD.E": 1,
+        "7.CONT.E2": 2,
+        "7.CONT.bad3": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0089-2.ACT.E1-r3-m2-L-act-upper-source-3.00-lower-flush.gds",
+      "rule": "2.ACT.E1",
+      "deck": "DRC",
+      "case_sha256": "40ed1db2aef3f05e15be05d96c2a86df05af33b481040abe12d5b76e6d530b9d",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "2.ACT.bad4": 1,
+        "3.PL1.O": 1,
+        "3.PL1.W2": 1,
+        "3.PL1.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0090-2.ACT.E1-r3-m2-L-act-upper-source-0.84-lower-flush.gds",
+      "rule": "2.ACT.E1",
+      "deck": "DRC",
+      "case_sha256": "c9d6b28ea5bdf5714147a51c7c855fed9e16efb4c0247df5c8b5086fc4c70987",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "2.ACT.bad4": 1,
+        "3.PL1.O": 1,
+        "3.PL1.W2": 1,
+        "3.PL1.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0091-2.ACT.E1-r3-m2-L-act-upper-source-0.50-lower-flush.gds",
+      "rule": "2.ACT.E1",
+      "deck": "DRC",
+      "case_sha256": "753c346a866d64b2f9874de686432575a283ac48a651881d0a7540b77b872bc9",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "2.ACT.bad4": 1,
+        "3.PL1.O": 1,
+        "3.PL1.W2": 1,
+        "3.PL1.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0092-3.PL1.W2-r3-m3-45-degree-band-gate-0.6.gds",
+      "rule": "3.PL1.W2",
+      "deck": "DRC",
+      "case_sha256": "8f927c404c11acfb8a122f04214b1cca8d5f280a186049b80a4535199dfcd486",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "2.ACT.bad4": 1,
+        "3.PL1.O": 4,
+        "3.PL1.S3": 2,
+        "3.PL1.S4": 2,
+        "3.PL1.W1": 2,
+        "3.PL1.bad1": 1
+      },
+      "refused_reason": null,
+      "runtime_warnings": [
+        "ACUTE angle on layer POLY1i at location (2,-1) in cell fixture.",
+        "ACUTE angle on layer POLY1i at location (8.85,5) in cell fixture."
+      ]
+    },
+    {
+      "group": "C10",
+      "gds": "0093-3.PL1.O-r3-m3-45-degree-band-gate-0.6.gds",
+      "rule": "3.PL1.O",
+      "deck": "DRC",
+      "case_sha256": "a6cb4c250e3397ed761168ff893f7d050b84d5fe30fdeefacefb9d1e913048d1",
+      "calibre": "fired",
+      "target_count": 4,
+      "other_rules": {
+        "2.ACT.bad4": 1,
+        "3.PL1.S3": 2,
+        "3.PL1.S4": 2,
+        "3.PL1.W1": 2,
+        "3.PL1.bad1": 1
+      },
+      "refused_reason": null,
+      "runtime_warnings": [
+        "ACUTE angle on layer POLY1i at location (2,-1) in cell fixture.",
+        "ACUTE angle on layer POLY1i at location (8.85,5) in cell fixture."
+      ]
+    },
+    {
+      "group": "C10",
+      "gds": "0094-2.ACT.E1-r3-m3-45-degree-band-gate-0.6.gds",
+      "rule": "2.ACT.E1",
+      "deck": "DRC",
+      "case_sha256": "a3ec53834a0d26de1bccc47be38a9f2eb64dfcb6c8bf574748c07b4d9230e904",
+      "run_case_sha256": "0245bf521ac3f65aa15be2df3ed6d42a34f6f69d0ab18b88d4a608b5798127c3",
+      "correction": "가설 fail=True, Calibre 0건: fail을 Calibre 판정으로 고침",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "2.ACT.bad4": 1,
+        "3.PL1.O": 4,
+        "3.PL1.S3": 2,
+        "3.PL1.S4": 2,
+        "3.PL1.W1": 2,
+        "3.PL1.bad1": 1
+      },
+      "refused_reason": null,
+      "runtime_warnings": [
+        "ACUTE angle on layer POLY1i at location (2,-1) in cell fixture.",
+        "ACUTE angle on layer POLY1i at location (8.85,5) in cell fixture."
+      ]
+    },
+    {
+      "group": "C10",
+      "gds": "0095-3.PL1.W2-r3-m3-bent-gate-arms-0.6.gds",
+      "rule": "3.PL1.W2",
+      "deck": "DRC",
+      "case_sha256": "08d578ad4c781b2a062b72f0b8ecb98eab3ace9a2df9aac7a4a77c12d77de100",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "2.ACT.bad4": 1,
+        "3.PL1.bad1": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0096-7.CONT.E4-r3-m4-contact-poly1-poly2-overlap-vertex-touch.gds",
+      "rule": "7.CONT.E4",
+      "deck": "DRC",
+      "case_sha256": "2ed6102ee98107624025a53e66d6edf8e093db893d5f253755fb15d158cda01e",
+      "run_case_sha256": "e1f3380c4399b7d6d3cd34c8bf4f811a226e6a030c74faa14c273dc2c5f92df5",
+      "correction": "가설 fail=False, Calibre 1건: fail을 Calibre 판정으로 고침",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "3.PL1.bad3": 1,
+        "4.PL2.bad2": 1,
+        "7.CONT.bad1": 2
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0097-7.CONT.E4-r3-m4-contact-poly1-poly2-overlap-gap-0.01.gds",
+      "rule": "7.CONT.E4",
+      "deck": "DRC",
+      "case_sha256": "8280c08f83116e4fad4074f386b882a02c4a8c0ab8a2da736ee2475ae657f802",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "3.PL1.bad3": 1,
+        "4.PL2.bad2": 1,
+        "7.CONT.bad1": 2
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0098-6.PSD.bad1-r3-m4-psd-act-vertex-touch.gds",
+      "rule": "6.PSD.bad1",
+      "deck": "DRC",
+      "case_sha256": "01121ff0b4331bda1be9a979fe94985b0010468068d02338fbc28610db544860",
+      "run_case_sha256": "6e2e5c2b7d196730896a4eff9824a9de7ffc8193e4a1ad19f4108c04a7facbdb",
+      "correction": "가설 fail=False, Calibre 1건: fail을 Calibre 판정으로 고침",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "2.ACT.bad1": 2,
+        "2.ACT.bad4": 1
+      },
+      "refused_reason": null
+    }
+  ]
+}

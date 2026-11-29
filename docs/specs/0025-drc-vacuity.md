@@ -1,6 +1,6 @@
 # SPEC 0025 DRC 미이식 규칙의 층 부재 판정
 
-- 상태: 구현·로컬 검증. `main`(1d312b2) 위의 `feat/drc-vacuity`.
+- 상태: 구현·로컬 검증. `main`(b7cc6a3) 위의 `feat/drc-vacuity`.
 - 작성일: 2026-11-29.
 - 관련 규약: RFC 0001 HW01~HW06, RFC 0002 DOC01~DOC04·PR01·AUTO01.
 - 번호: 묶음 3(active·poly·implant·contact)이 0022를, GPIO 패드·칩 LVS(#26)가 0024를 써서 0025다.
@@ -20,9 +20,9 @@
 | --- | --- |
 | 분석한 규칙 | 활성 209개 전부(옮긴 규칙 포함) |
 | 판단할 수 없어 fail closed | 1개(`SKEW`, `DRAWN SKEW`) |
-| 17-pad SOP28 칩(흐름 출력)에서 미이식 85개 | 위반 불가(소자 없음) 38개 · 표시층 없음(ESD, 열린 항목) 16개 · 위반 가능 31개 |
-| 코어(흐름 출력)에서 미이식 85개 | 위반 불가 58개 · 표시층 없음 0개 · 위반 가능 27개 |
-| Calibre golden 대조 | 2,896개 실행, 규칙 발동 8,765쌍, 어긋남 0(간접 대조. 한계는 아래) |
+| 17-pad SOP28 칩(흐름 출력 b0f6a841…)에서 미이식 64개(main b7cc6a3, 옮긴 규칙 145) | 위반 불가(소자 없음) 38개 · 표시층 없음(ESD, 열린 항목) 16개 · 위반 가능 10개 |
+| 코어(흐름 출력 5d464abf…)에서 미이식 64개 | 위반 불가 54개 · 표시층 없음 0개 · 위반 가능 10개 |
+| Calibre golden 대조 | 3,071개 실행, 규칙 발동 9,034쌍, 어긋남 0(간접 대조. 한계는 아래) |
 | 직접 증거 요청(wave6 C14, 서버 미전송) | 위반이 났던 fixture에서 층 하나만 지운 변형본 177개 |
 
 ## Why
@@ -93,7 +93,7 @@ deck의 `LAYER` 줄, 유도층(`NAME = ...`), `DMACRO`, 규칙 본문을 층 식
 
 ```mermaid
 flowchart TD
-    GDS["코어·칩 GDS"] --> AUD["drc_audit.py: 구현 124개"]
+    GDS["코어·칩 GDS"] --> AUD["drc_audit.py: 구현 145개"]
     AUD --> ST["status incomplete (늘)"]
     FLOW["flow.py"] --> DRC["asic-drc = unsupported (고정)"]
 ```
@@ -103,7 +103,7 @@ flowchart TD
 ```mermaid
 flowchart TD
     DECK["키트 DRC deck"] --> ANA["drc_vacuity.py analyze → drc-vacuity.json (추가)"]
-    GDS["코어·칩 GDS"] --> AUD["drc_audit.py: 구현 124개"]
+    GDS["코어·칩 GDS"] --> AUD["drc_audit.py: 구현 145개"]
     GDS --> CEN["KLayout 층 count() → layers.json (추가)"]
     ANA --> VER["미이식 규칙: 위반 불가 / 위반 가능 (추가)"]
     CEN --> VER
@@ -119,12 +119,12 @@ flowchart TD
 
 | golden | GDS의 층을 아는 방법 | 실행 |
 | --- | --- | --- |
-| fixture `drc-fixtures-*`, pending `drc-unported-20261128` | `case_sha256`이 같은 fixture 정의(`drc_cases.py`, `drc_cases_pending*.py`)의 도형 층 | 1,474개(ANT deck fixture·Calibre 거부 제외) |
+| fixture `drc-fixtures-*`, pending `drc-unported-20261128` | `case_sha256`이 같은 fixture 정의(`drc_cases.py`, `drc_cases_pending*.py`)의 도형 층 | 1,649개(묶음 3의 `-20261128d`, C10의 `-20261128f` 포함. ANT deck fixture·Calibre 거부 제외) |
 | 변형본 `drc-mutations-20261128`(695), `-20261128b`(800) | `drc-vacuity-corpus.json`의 KLayout 층 확인. `mutate.geometry_sha256`이 golden과 같은 GDS만 | 1,414개(Calibre 거부 81개 제외) |
 | 칩 `chip-openflow-20261128`, `chip-openflow17-20261128`, `chip-v2-20261128`, `chip-openflow17b-20261129`(C13, 지금 흐름 출력) | 같은 파일의 층 확인. 파일 sha256이 golden과 같은 GDS만 | 8개 |
 
 - 규칙마다 Calibre가 낸 위반 수 대신 "발동 여부"를 본다. 대상 규칙과 `other_rules`(대상 밖 규칙)를 모두 쓴다. 209개 규칙 전부를 대조한다(옮긴 규칙의 조건도 같은 분석이다).
-- 결과: 발동 8,765쌍(규칙 209개, 즉 전부) 중 "위반 불가"(표시층 없음 포함)로 본 것 0. 분석이 "위반 불가"라 한 (GDS, 규칙) 쌍은 480,434개다.
+- 결과: 발동 9,034쌍(규칙 209개, 즉 전부) 중 "위반 불가"(표시층 없음 포함)로 본 것 0. 분석이 "위반 불가"라 한 (GDS, 규칙) 쌍은 508,237개다. 저장소 밖에서 따로 대조했던 C10 fixture는 묶음 3과 함께 golden(`drc-fixtures-20261128f`)으로 들어와 이제 시험에 포함된다.
 - **이 대조의 한계.** 어긋남 0은 "Calibre가 위반을 낸 실행에서 분석도 위반 가능이라 했다"만 보여 준다. "층이 없으면 0"을 직접 증명하지는 않는다. 위반이 난 실행에 늘 함께 있는 층은 틀린 조건으로 들어가도 대조가 잡지 못한다. 2026-11-29 리뷰가 칩에서 위반 불가인 54개 규칙에 틀린 한 층 조건 2,251개를 넣어 보니 196개를 잡지 못했다(규칙당 발동 실행 1~39회, 거의 pending 한 묶음).
 - **직접 증거 요청(C14, 저장소 밖 `wave6/C14-vacuity/`, 아직 서버에 보내지 않음).** 위반이 났던 fixture에서 층 하나만 지운 변형본 177개다. (1) 54개 규칙 모두 표시층(CAP·BJT·DIODE·ESD)을 지운 변형본이 있고, 분석이 0이라 하는 (변형본, 규칙) 111건은 Calibre도 0이어야 한다. (2) 리뷰가 찾은 196건(대조가 못 잡는 (규칙, 층))은 그 층을 지워도 위반이 나는지 본다(probe 229개). 결과를 받으면 새 golden으로 넣고 시험이 0 주장을 Calibre와 직접 대조하게 한다.
 - **corpus 파일 확인 절차.** `drc-vacuity-corpus.json`의 층 목록은 우리 KLayout 결과이고, 해시는 GDS가 같다는 것만 묶는다. 층 목록 자체를 다시 확인하려면 기준점에서 아래 `corpus` 명령으로 다시 만들어 저장소 파일과 같은지 비교한다(다르면 기준점 PR로 고친다). 층을 더 넣는 변경은 대조를 약하게 하므로 CODEOWNERS 리뷰 대상이다.
@@ -174,7 +174,7 @@ python scripts/asic/drc_vacuity.py gds --gds 칩.gds --top ternary8_sop28
 | --- | --- |
 | `drc_vacuity.py analyze` | 209개 규칙. fail closed 1(`SKEW`), conservative 2(`3.PL1.ANT`, `19.IO.W1`). 미이식 중 늘 위반 가능은 `1.PWL.bad1` 하나 |
 | `drc_vacuity.py corpus` | 변형본 1,495개 모두 `geometry_sha256`이 golden과 같음, 칩 6개 파일 sha256이 golden과 같음 |
-| `drc_vacuity.py cross-check` | 2,896 실행(칩 8), 발동 8,765쌍, 209개 규칙 모두 발동, 어긋남 0, 묶이지 않은 항목 0 |
+| `drc_vacuity.py cross-check` | 3,071 실행(fixture·pending 1,649, 변형본 1,414, 칩 8), 발동 9,034쌍, 209개 규칙 모두 발동, 어긋남 0, 묶이지 않은 항목 0 |
 | C10 fixture(저장소 밖) | Calibre 실행 106개(거부 3 제외), 발동 306쌍, 어긋남 0 |
 | `python -m unittest discover -s tests/asic`(키트 있음) | 378개 통과(건너뜀 2: #26의 칩 실행 폴더가 필요한 시험) |
 | `drc_selftest.py` → `reliability.py check`, `check-pending` | 통과(verified 136, 불일치 0), 통과(857 = 478 정의 + 379 moved, 제외 2) |

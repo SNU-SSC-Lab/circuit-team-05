@@ -705,13 +705,13 @@
       "body_sha256": "408ba583f7f558a98fbb84bc680dc86c5013844235379131acfa254d26812747",
       "description": "Maximum ACT width for transistor is 100um",
       "id": "2.ACT.W2",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": true,
-      "remaining": "원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 10
     },
     {
       "source_line": 547,
@@ -744,13 +744,13 @@
       "body_sha256": "3ff37e83265ccbc59bfea45b75099bce2e94c097dcadcf89cf44614c46275f5c",
       "description": "Minimum ACT extension over gate is 0.85um",
       "id": "2.ACT.E1",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": false,
-      "remaining": "원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 12
     },
     {
       "source_line": 564,
@@ -835,39 +835,39 @@
       "body_sha256": "6874667bfcfdd55b77301814a034f1bba3e1f44743ab2419c5a37efb4152d476",
       "description": "ACT must have NSD or PSD",
       "id": "2.ACT.bad1",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": true,
-      "remaining": "원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 6
     },
     {
       "source_line": 612,
       "body_sha256": "014605caa9c9f0b17ea6aac0defd1333aa4bc808f5d03b3df29408dcfda2fb1b",
       "description": "NMOS is not allow NWELL",
       "id": "2.ACT.bad2",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": true,
-      "remaining": "원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 6
     },
     {
       "source_line": 617,
       "body_sha256": "69943df7e44c00cba5a8a783297de49c2516159c851c8c2b4aa66b5dd355f138",
       "description": "PMOS is not allow PWELL",
       "id": "2.ACT.bad3",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": true,
-      "remaining": "원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 6
     },
     {
       "source_line": 622,
@@ -900,13 +900,13 @@
       "body_sha256": "80490ca6442f2cbaf84c6c820596d2db342fe606d95d5cceaecbe1f86d50e0d0",
       "description": "Maximun POLY1 width for pmos/nmos gate is 100um",
       "id": "3.PL1.W2",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": false,
-      "remaining": "원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 12
     },
     {
       "source_line": 642,
@@ -926,65 +926,65 @@
       "body_sha256": "d3a2c618de790cb1921f262845ae9dcedbe1499fa9b2b8454d3b38c4bc20fadf",
       "description": "Minimum POLY1 to POLY1 space in field is 0.6um",
       "id": "3.PL1.S1",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": true,
-      "remaining": "원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 8
     },
     {
       "source_line": 653,
       "body_sha256": "d6f4b8b7dd9dd26a2fbc8e15a6f78455a0a5741fd02fd3e23055799b283fb3e9",
       "description": "Minimum POLY1 to POLY1 space on ACT is 0.6um",
       "id": "3.PL1.S2",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": false,
       "converted_label": false,
-      "remaining": "원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 6
     },
     {
       "source_line": 659,
       "body_sha256": "b2e790294b62d3c6ab6676aae8d6fd44463c373419ed63988251871d989f0631",
       "description": "Minimum POLY1 in field space to ACT is 0.5um",
       "id": "3.PL1.S3",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": false,
-      "remaining": "원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 8
     },
     {
       "source_line": 664,
       "body_sha256": "105eb56a81cddf892d79f105cc33c8e6971f87297b2c283885dc02dbbe8ba164",
       "description": "Minimum poly/ACT intercept to opposite ACT space 0.5um",
       "id": "3.PL1.S4",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": false,
-      "remaining": "원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 8
     },
     {
       "source_line": 671,
       "body_sha256": "82ae2138176a46cf9076ec375fecb0e8e2b5c57dc15f4a47f9e70d9ea74d2aee",
       "description": "Minimum POLY1 end cap(gate extension into field oxide) is 0.5um",
       "id": "3.PL1.O",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": false,
-      "remaining": "원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 12
     },
     {
       "source_line": 679,
@@ -1134,13 +1134,13 @@
       "body_sha256": "c5a965186b06e5e837d5a0318d3b0db1dffaf94729d78c03eb2f87c79877e76c",
       "description": "Minimum NSD to ACT extension is 0.5um",
       "id": "5.NSD.E",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": false,
-      "remaining": "원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 9
     },
     {
       "source_line": 758,
@@ -1160,13 +1160,13 @@
       "body_sha256": "9ae627aa41b1c167c2fadb8261fde65babf13bfbcc1c61051fba7c9752a8b556",
       "description": "Find where NSD should not be used and floating NSD , ACT must exist inside NSD",
       "id": "5.NSD.bad1",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": false,
-      "remaining": "원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 9
     },
     {
       "source_line": 774,
@@ -1199,13 +1199,13 @@
       "body_sha256": "661ebbc621f07b68f7be71053331a6b3d3362f2ec7114875348f8bed34cd8e26",
       "description": "Minimum PSD to ACT extension is 0.5um",
       "id": "6.PSD.E",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": false,
       "converted_label": false,
-      "remaining": "원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 8
     },
     {
       "source_line": 791,
@@ -1225,13 +1225,13 @@
       "body_sha256": "b7819e79b0ae05ecd29fb2b6ddb6cedc8e0f950bc9b78b388aa3cb2762446a2d",
       "description": "Find where PSD should not be used and floating NSD , ACT must exist inside PSD",
       "id": "6.PSD.bad1",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": false,
       "converted_label": false,
-      "remaining": "원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 8
     },
     {
       "source_line": 807,
@@ -1277,26 +1277,26 @@
       "body_sha256": "9b27285e5969c2fcdb7ecbc22210955955376a16ed533ecc831c55ac0637e468",
       "description": "Minimum CONT in ACT to POLY1 in ACT is 0.75um",
       "id": "7.CONT.S3",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": false,
-      "remaining": "원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 7
     },
     {
       "source_line": 832,
       "body_sha256": "971b73b3cf8572281a462da56c89784a9feaa8ef2e734fa8fbf392441fc27c02",
       "description": "Minimum CONT in ACT to POLY1 in field space is 0.75um",
       "id": "7.CONT.S4",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": false,
-      "remaining": "원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 10
     },
     {
       "source_line": 837,
@@ -1316,39 +1316,39 @@
       "body_sha256": "a6a4ae56fb227a843989e66d05d3ae3af91950a3d8a395090488b5da3ecac8fe",
       "description": "Minimum CONT in ACT to POLY2 in field space is 1.0um",
       "id": "7.CONT.S6",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": false,
-      "remaining": "원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 6
     },
     {
       "source_line": 847,
       "body_sha256": "c23a25f8b1b502b4b4842daa8c5c0af0450562819fc9a0cf3d5d4f58374030a5",
       "description": "Minimum CONT in POLY1 to POLY2 for resistor is 1.25um",
       "id": "7.CONT.S7",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": false,
-      "remaining": "원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 6
     },
     {
       "source_line": 852,
       "body_sha256": "4ebd03d757bb46ee387b6f7a63d2f51b3c63a83906fe79485b946c7ba7e95ced",
       "description": "Minimum CONT in POLY2 to POLY1 is 1.25um",
       "id": "7.CONT.S8",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": false,
       "converted_label": false,
-      "remaining": "원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 9
     },
     {
       "source_line": 859,
@@ -1394,13 +1394,13 @@
       "body_sha256": "8e048c6507cb34b46450416ad69a0de5e42a2777305774db5729021e58827c67",
       "description": "Minimum CONT to POLY2 extension is 0.5um",
       "id": "7.CONT.E4",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": false,
       "converted_label": false,
-      "remaining": "원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 9
     },
     {
       "source_line": 881,
