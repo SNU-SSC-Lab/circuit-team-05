@@ -60,7 +60,7 @@ PANA에서 Calibre 추출(1차 C4b)과 같은 값을 낸다: 저항 10개 W=2u L
 - 저항·다이오드를 CDL 형식(`RR1 a b $[p2res] m=1 w=4u l=24u`)과 추출 형식(`R$1 a b p2res W=4u L=24u`)에서 같게 읽는다. W·L·M 말고 다른 인자, 다른 모델, M·R·D·X 말고 다른 소자는 오류다.
 - `m`은 W에 곱한다. Calibre가 PANA의 source `pdiode m=12 w=10u` ↔ layout 1개 W=120u를 CORRECT로 봤다(C4c, `LVS SPICE REPLICATE DEVICES NO`).
 - 병렬 저항(같은 모델·같은 두 net·같은 L)은 W를 더한다(deck 80줄, C4c PANA의 `10 parallel layout resistors were reduced to 1.`). L이 다르면 합치지 않는다(더 엄격).
-- 다이오드는 합치지 않는다(78줄 `LVS REDUCE PARALLEL DIODES NO`). 직렬 저항 합치기(81줄)는 하지 않는다(더 엄격).
+- 다이오드는 합치지 않는다(78줄 `LVS REDUCE PARALLEL DIODES NO`). 직렬 저항 합치기(81줄)는 `lvs_reduce`가 하지 않는다. Netgen이 W·L이 같은 직렬 저항만 스스로 합친다(12u+12u ↔ 24u 일치, deck과 같은 방향). W나 L이 다르면 합치지 않는다(deck보다 엄격). 2026-11-29 리뷰 M-1로 바로잡았다.
 - auCdl의 빈 `.PARAM` 줄은 건너뛰고, 하위 회로 호출의 `/`는 빈칸으로 읽는다(Calibre `LVS SPICE SLASH IS SPACE YES`).
 - `flatten_top`: 패드·칩 대조는 두 쪽을 한 회로로 평탄화한 뒤 줄인다. 계층 source(PIC → INV·INV2)와 평평한 layout이 같은 병렬 묶음을 갖게 하려는 것이다. 이미 `/`가 든 이름, 모르는 하위 회로, 재귀, 인자 있는 호출은 오류다.
 - Netgen 허용오차 0을 `p2res`·`pdiode`·`ndiode`에도 건다(deck `TRACE PROPERTY R(P2RES)/D(PDIODE)/D(NDIODE) W W 0, L L 0`). 저항 두 끝은 바꿔도 되고(같은 PPLY2 층), 다이오드 POS/NEG는 바꾸지 않는다. 대상 소자 class가 한쪽에 하나도 없으면 setup이 멈춘다. Netgen은 setup 오류를 경고(`There were errors reading the setup file`)로만 찍으므로, 새 대조 경로는 이 문장도 실패로 본다.
@@ -123,12 +123,27 @@ flowchart LR
 
 ## 한계
 
-- deck이 하는데 하지 않는 줄이기: 직렬 MOS(77줄), 직렬 저항(81줄), L이 다른 병렬. 모두 일치를 불일치로만 바꿀 수 있다.
+- deck이 하는데 하지 않는 줄이기: 직렬 MOS(77줄), W나 L이 다른 직렬 저항(81줄, 같은 W·L은 Netgen이 합침), L이 다른 병렬. 모두 일치를 불일치로만 바꿀 수 있다.
 - n-well 하나에 tap net이 둘인 경우와 기판에 VSS가 없거나 둘인 경우는 Calibre가 하나를 고르지만 여기서는 멈춘다. 지금 칩·패드·표준셀에는 없다.
 - `LVS FILTER UNUSED OPTION AB RC RE RG`(85줄)는 옮기지 않았다. 쓰이지 않는 소자가 있으면 오픈소스 쪽만 불일치가 난다(엄격한 쪽). 지금 칩에는 없다.
 - PIPCAP·BJT·P2HRES는 자격이 없다(층이 있으면 멈춤).
 - 패드 대조는 Calibre header 한 줄(`VIRTUAL CONNECT NAME`)과 같은 레일 잇기를 쓴다. 칩 대조는 쓰지 않는다.
 - Calibre 근거는 GDS 2건(28-pad, 17-pad)과 패드 9종이다. 칩 GDS가 바뀌면 기준점에서 Calibre 칩 LVS를 다시 받는다(CHECKPOINT 제출 조건).
+- 추출은 datatype 0만 읽는다. deck은 `LAYER MAP` 없이 번호만 써서 Calibre는 모든 datatype을 읽는다. 그래서 deck 층 번호(0~60)에 datatype이 0이 아닌 도형(글자 제외)이 있으면 멈춘다. 지금 칩·키트 GDS는 모두 datatype 0이다.
+
+## 2026-11-29 리뷰 반영
+
+리뷰 판정은 "수정 필요, Critical 없음"이었다. 레이아웃 쪽 반례(패드 11개, 칩 4개, 기판 tap 합성 4개)도 모두 불일치이거나 추출이 멈췄다.
+
+| 지적 | 고친 것 |
+| --- | --- |
+| I-1 평탄화가 같은 이름의 `.SUBCKT` 두 개 중 첫째를 조용히 씀 | `flatten`이 대소문자 무시로 같은 이름을 만나면 `duplicate .SUBCKT` 오류(평탄화 안 할 때와 같은 규칙). 리뷰 반례(INV 두 정의)를 `FlattenTests.test_duplicate_subcircuit_stops`로 |
+| I-2 datatype 0만 읽음 | 위 "한계"의 멈춤. `DatatypeTests`: MET1 `32/1`로 D와 VSS를 잇는 도형, CAP `53/1` → 멈춤. `42/1` 글자만 있으면 그대로 추출 |
+| M-1 직렬 저항 설명이 실제와 다름 | `lvs_reduce.py`·`netgen_setup.tcl`·이 문서를 고침. Netgen이 W·L이 같은 직렬 저항만 합친다(`NetgenPassiveTests.test_series_resistors_merge_only_when_equal`) |
+| M-2 코어 추출이 `SSC_JOIN_NETS`·`SSC_TOPS`를 지우지 않음 | `flow.py`의 `asic-extract` 환경에서 지운다 |
+| M-3 코어 LVS 콘솔 검사에 setup 경고가 빠짐 | `flow.py`가 칩 LVS와 같은 `chip_lvs.CONSOLE_ERROR`를 쓴다 |
+| M-4 음성 시험이 CI에서 건너뜀 | 워크플로는 고치지 않았다. `asic.yml`은 단위 시험 전에 키트를 `$RUNNER_TEMP/nspl`에 받아 둔다. 그래서 `KitGpioTests`·`KitMutationTests`는 GitHub Actions에서 `SSC_TEST_NSPL_KIT`가 없어도 그 키트를 쓴다(`fetch_pdk.py`가 남긴 sha256 표식이 고정 tarball과 같을 때만). `ChipRunTests`는 흐름 결과 폴더가 필요한데, 단위 시험이 `run_asic` 전에 돌아 워크플로를 고치지 않고는 CI에서 돌릴 수 없다 |
+| M-5 칩 레이아웃 쪽 소자 반례가 시험에 없음 | 남김. 리뷰의 칩 레이아웃 반례(PIC 저항 우회, ESD finger 제거, PVDD clamp 제거, 공급선 절단 + 이름으로 가리기)는 모두 fail이었다. 시험으로 옮기는 것은 다음 일 |
 
 ## 검사 기록 (2026-11-29, 로컬)
 

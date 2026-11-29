@@ -308,6 +308,10 @@ set_load 0.5 [all_outputs]
         lvs = out/'lvs'
         lvs.mkdir()
         env.update(SSC_GDS=str(out/(top+'.gds')), SSC_SPICE=str(lvs/'layout.spice'))
+        # The core runs like its Calibre run: one top, no same-name net joining (a leftover shell
+        # SSC_JOIN_NETS=VDD,VSS would hide a supply open).
+        for name in ('SSC_JOIN_NETS', 'SSC_TOPS'):
+            env.pop(name, None)
         command('asic-extract', ['klayout', '-b', '-r', HERE/'extract.py'], env=env)
         code, message = pdk.yosys([f'read_liberty -lib {lib}', f'read_verilog {road/"final.v"}',
                                   f'hierarchy -check -top {top}', f'write_json {lvs/"mapped.json"}'], lvs, 'mapped')
@@ -325,10 +329,11 @@ set_load 0.5 [all_outputs]
         command('asic-netgen', [run_physical.executable('netgen'), '-batch', 'source', lvs/'run.tcl'], lvs, env)
         report = (lvs/'lvs.log').read_text()
         cells = json.loads((lvs/'lvs.json').read_text())
-        # Netgen prints and skips a failing setup command ("Error ... (ignoring)"); treat it as a failure.
+        # Netgen prints and skips a failing setup command ("Error ... (ignoring)") or only warns that the setup
+        # file stopped ("errors reading the setup file"); treat either as a failure (same check as chip LVS).
         console = (out/'asic-netgen.log').read_text(errors='replace')
         match = ((lvs/'netgen-complete.txt').is_file() and run_physical.lvs_verdict(report, cells, top)
-                 and not re.search(r'^Error\b|SSC_NETGEN_ERROR', console, re.M))
+                 and not re.search(chip_lvs.CONSOLE_ERROR, console, re.M))
         checks['asic-lvs'] = {'status': 'pass' if match else 'fail', 'report': 'lvs/lvs.log'}
         checks['asic-lvs']['devices'] = json.loads((lvs/'layout.json').read_text())['devices']
         write()

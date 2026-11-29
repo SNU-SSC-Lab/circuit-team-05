@@ -8,9 +8,9 @@
   "comparison": "both netlists reduced by scripts/asic/lvs_reduce.py (kit Calibre LVS deck: LVS REDUCE PARALLEL MOS YES, LVS RECOGNIZE GATES ALL, LVS REDUCE SPLIT GATES YES), then Netgen with verification/asic/netgen_setup.tcl (W/L tolerance 0 as TRACE PROPERTY ... 0)",
   "source_gds_sha256": "e42dc1fb4c9a31aaa669e8e4c3b93a4b0d6eea40a463f5eaef5dbd17b432618e",
   "source_cdl_sha256": "281efca41e93e7f88cf59e18e64159f9772111cfee1f86647cbd6ac3703e9f11",
-  "extractor_sha256": "b85c2304f353b35e64dacc19bb858074d967041dc34cf2c923f3be47f65b8602",
-  "reducer_sha256": "4621f310360d1cf3110f3ec16a46e1ce9a7f4e55b14b53aa4bb826a7be2f5450",
-  "netgen_setup_sha256": "938e5b20cc9a85261a5c62934e7488669c67019385dd6d78f8f19f94c76c2311",
+  "extractor_sha256": "218534a61119712c352102f42b14fc9c0a9fa5d16015bb031d0ffb06e7905f0d",
+  "reducer_sha256": "d7523d5bbd6544fc52e8fb706fe451b262c214bc9ad1791645104c8d82d2e784",
+  "netgen_setup_sha256": "b2588835ea55471bfa1d112c005374373f68fb35d9991072b78f8dc65d06b32b",
   "matched": "34/34",
   "previous": {
     "date": "2026-11-24",

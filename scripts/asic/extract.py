@@ -28,6 +28,9 @@ Deck: Calibre/LVS/NSPL_0p5um_Analog_CMOS_2P3M_5V_V1.1_LVS.cal of the public kit 
 Not qualified, so their layers stop the run: PIPCAP, PNPBJT/NPNBJT, P2HRES (PHRI) and the special
 wells (PWELLi, HNWELL, HPWELL, DWELL, DNWELL, DPWELL). ESDI/ESD/ESDD are not used by any deck device
 or connection, so MOS under them are ordinary nmos4/pmos4.
+
+The deck has no LAYER MAP, so Calibre reads every datatype of a declared layer number. This extractor
+reads datatype 0 only; a shape (texts aside) on a deck layer number with another datatype stops the run.
 """
 from decimal import Decimal
 import json
@@ -41,6 +44,10 @@ LAYERS = {'nwell': 2, 'act': 11, 'poly1': 12, 'poly2': 13, 'nsd': 14, 'psd': 15,
 UNSUPPORTED = {3: 'PWELLi', 4: 'HNWELL', 5: 'HPWELL', 6: 'DWELL', 7: 'DNWELL', 8: 'DPWELL',
                21: 'PHRI (P2HRES)', 53: 'CAP (PIPCAP)', 56: 'BJT (PNPBJT/NPNBJT)'}
 TEXTS = {41: 'poly1', 42: 'm1', 44: 'm2', 46: 'm3', 47: 'pad'}  # deck 162-168: ATTACH xTXT x
+# Every LAYER number the deck declares (lines 109-157). The deck has no LAYER MAP, so Calibre reads all
+# datatypes of these numbers; this extractor reads datatype 0 only and stops on any other datatype shape.
+DECK_LAYERS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
+               28, 29, 31, 32, 33, 34, 35, 36, 37, 41, 42, 44, 46, 47, 51, 52, 53, 54, 55, 56, 57, 59, 60}
 VIA = [('cont', 'nisd'), ('cont', 'pisd'), ('cont', 'ntap'), ('cont', 'ptap'), ('cont', 'poly1'),
        ('cont', 'ppl2'), ('cont', 'pdiode_p'), ('cont', 'pdiode_n'), ('cont', 'ndiode_p'),
        ('cont', 'ndiode_n'), ('cont', 'm1'), ('m1', 'v1'), ('v1', 'm2'), ('m2', 'v2'), ('v2', 'm3'),
@@ -74,6 +81,12 @@ def geometry(layout, cell):
     def drawn(number):
         index = layout.find_layer(number, 0)
         return pya.Region() if index is None else pya.Region(cell.shapes(index)).merged()
+    other = sorted(f'{info.layer}/{info.datatype}' for info, index in
+                   ((layout.get_info(i), i) for i in layout.layer_indices())
+                   if info.layer in DECK_LAYERS and info.datatype != 0 and pya.Region(cell.shapes(index)).count())
+    if other:
+        raise ValueError('shapes on deck layer numbers with a non-zero datatype (Calibre reads them, '
+                         'this extractor does not): '+', '.join(other))
     found = [f'{name} ({number})' for number, name in UNSUPPORTED.items() if not drawn(number).is_empty()]
     if found:
         raise ValueError('layers of devices this extractor does not qualify: '+', '.join(found))

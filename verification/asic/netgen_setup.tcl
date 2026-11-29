@@ -5,8 +5,10 @@
 # not merged: LVS REDUCE PARALLEL DIODES NO). Each line below names the deck
 # statement it matches.
 # Not done, so stricter than the deck: LVS REDUCE SERIES MOS YES (line 77,
-# series MOS sharing one gate), LVS REDUCE SERIES RESISTORS YES (line 81), and
-# series-order freedom outside chains with one end on VDD/VSS (see lvs_reduce.py).
+# series MOS sharing one gate) and series-order freedom outside chains with one
+# end on VDD/VSS (see lvs_reduce.py). LVS REDUCE SERIES RESISTORS YES (line 81)
+# is left to Netgen, which merges series resistors of equal W and L only
+# (stricter than the deck when W or L differ).
 
 # Pin swaps. Deck: DEVICE MN(NMOS4) NGATE NGATE(G) NISD(S) NISD(D) ... (and MP with
 # PISD) and DEVICE R(P2RES) PPOLYRES PPLY2(POS) PPLY2(NEG): both ends come from the

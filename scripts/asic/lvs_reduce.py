@@ -44,7 +44,10 @@ extractor's ``R$1 a b p2res W=4u L=24u`` and written as ``<name> a b <model> W=.
    the same two nets with the same L become one with the W summed (C4c PANA: ten
    layout resistors W=2u L=10u matched the source W=20u L=10u). Different L stay apart.
 6. ``LVS REDUCE PARALLEL DIODES NO`` (line 78): diodes are never merged.
-   ``LVS REDUCE SERIES RESISTORS YES`` (line 81) is not done (stricter).
+   ``LVS REDUCE SERIES RESISTORS YES`` (line 81) is not done here. Netgen itself
+   merges series resistors whose W and L are equal (12u+12u matches one 24u), the
+   same direction as the deck; series resistors with different W or L stay apart
+   (stricter than the deck).
 
 CDL details of the Virtuoso auCdl netlists are read as Calibre reads them: a bare
 ``.PARAM`` line is skipped, ``/`` in a subcircuit call is a space (``LVS SPICE SLASH IS
@@ -416,7 +419,11 @@ def flatten(cells, top, global_nets):
     """One subcircuit holding every device below ``top``; unknown or recursive calls stop."""
     table = {}
     for cell in cells:
-        table.setdefault(cell.header.split()[1].casefold(), cell)
+        name = cell.header.split()[1]
+        if name.casefold() in table:
+            # Same rule as without flattening: never pick one of two definitions silently.
+            raise ValueError('duplicate .SUBCKT: '+name)
+        table[name.casefold()] = cell
     if top.casefold() not in table:
         raise ValueError('flatten: no .SUBCKT '+top)
     globals_ = {name.casefold() for name in global_nets}

@@ -4,7 +4,8 @@ The Netgen cases run the real comparison (lvs_reduce + verification/asic/netgen_
 and skip where Netgen is not installed. Each accepted rewrite has a wrong-circuit twin
 that must still fail. CounterexampleTests are the 2026-11-28 review's cases C1-C9.
 KitMutationTests extract real kit cells with KLayout and change the kit CDL; they run
-only with SSC_TEST_NSPL_KIT set to the unpacked kit folder (as in test_mutate_v2.py).
+only with SSC_TEST_NSPL_KIT set to the unpacked kit folder, or on GitHub Actions with the kit
+asic.yml fetches before the unit tests.
 """
 from decimal import Decimal
 import json
@@ -24,6 +25,20 @@ import lvs_reduce
 import run_physical
 
 SETUP = ROOT/'verification/asic/netgen_setup.tcl'
+
+
+def kit_folder():
+    """SSC_TEST_NSPL_KIT, or on GitHub Actions the kit asic.yml already fetched (fetch_pdk.py marker = pinned sha)."""
+    named = os.environ.get('SSC_TEST_NSPL_KIT')
+    if named:
+        return named
+    temp = os.environ.get('RUNNER_TEMP')
+    if os.environ.get('GITHUB_ACTIONS') == 'true' and temp:
+        marker, kit = Path(temp)/'nspl/.nspl-archive.sha256', Path(temp)/'nspl/NSPL_05CMOS_PDK_260820'
+        pinned = '2e49115a08f6af96c1f8433130ad4316551b5eba9001a3133905b544166af954'
+        if marker.is_file() and marker.read_text().strip() == pinned and kit.is_dir():
+            return str(kit)
+    return None
 
 # Shapes of the kit cells our Netgen path used to reject (layout side as KLayout writes it).
 INV_FINGERS = """.SUBCKT INVX2 A VDD Y VSS
@@ -512,12 +527,12 @@ KIT_MUTATIONS = [
 ]
 
 
-@unittest.skipUnless(netgen() and shutil.which('klayout') and os.environ.get('SSC_TEST_NSPL_KIT'),
+@unittest.skipUnless(netgen() and shutil.which('klayout') and kit_folder(),
                      'needs Netgen, KLayout and SSC_TEST_NSPL_KIT (unpacked kit folder)')
 class KitMutationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        kit = Path(os.environ['SSC_TEST_NSPL_KIT'])/KIT_PNR
+        kit = Path(kit_folder())/KIT_PNR
         cls.cdl = (kit/'CDL'/(KIT_STD+'.cdl')).read_text(encoding='utf-8')
         cls.tmp = tempfile.TemporaryDirectory()
         cells = sorted({cell for _case, cell, _edits, _want in KIT_MUTATIONS})
