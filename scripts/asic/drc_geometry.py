@@ -78,7 +78,8 @@ def drawn_flags(layout, top, reg):
     input (`Non-orientable boundary`): C1a 0225/0226 and all 81 refused GDS of golden/drc-mutations-20261128.
     An outline that overlaps itself the same way round is not flagged: Calibre warns `Non-simple boundary`
     and judges the merged shape (14 GDS of that golden). Neither is a vertex touch (C1a 0227).
-    ACUTE: a vertex whose inner angle is below 90 degrees (Calibre RUNTIME WARNING: C1a 0218-0222).
+    ACUTE: a vertex whose two edges meet at below 90 degrees, also at a reflex vertex (the tip of a V notch)
+    (Calibre RUNTIME WARNING: C1a 0218-0222, C10 0103).
     OFFGRID: a vertex off the 0.01 um grid on a layer whose OFFGRID_* port reports nothing: PHRI and NODRC
     have no such port, and a port reads its layer merged and minus NODRC, while Calibre warns for every
     drawn vertex. FLAG SKEW is the SKEW rule (drc_ports.py)."""
@@ -115,11 +116,10 @@ def drawn_flags(layout, top, reg):
                 note('NONSIMPLE', name, polygon.bbox().center())
                 continue
             points = [(point.x, point.y) for point in polygon.each_point_hull()]
-            turn = sum(x1*y2-x2*y1 for (x1, y1), (x2, y2) in zip(points, points[1:]+points[:1]))
             for (ax, ay), (bx, by), (cx, cy) in zip(points[-1:]+points[:-1], points, points[1:]+points[:1]):
-                # Inner angle below 90: both edges at b point the same way (dot > 0) and b is not reflex.
-                cross = (bx-ax)*(cy-by)-(by-ay)*(cx-bx)
-                if (ax-bx)*(cx-bx)+(ay-by)*(cy-by) > 0 and cross*turn >= 0:
+                # The two edges at b form an angle below 90 (dot > 0), on the inside or, at a reflex vertex,
+                # on the outside: Calibre warned at the tip of a narrow V notch too (C10 0103).
+                if (ax-bx)*(cx-bx)+(ay-by)*(cy-by) > 0:
                     note('ACUTE', name, pya.Point(bx, by))
     return found
 
@@ -294,8 +294,17 @@ def check(layout, top, selected=None, flags='error'):
             # coincident MET1 edge, and KLayout's default shielding then hides the facing edge across the
             # gap (C1b S2 fixtures: 0 markers). Calibre EXT measures without shielding unless the deck says
             # EXCLUDE SHIELDED, so measure unshielded. Coincident edges face the same way and are not pairs.
-            errors = [regions[0].separation_check(regions[1], scale(value), False, pya.Region.Euclidian,
-                                                  None, None, None, False)]
+            # Two-layer EXT without INSIDE ALSO does not measure a wide-part edge that lies inside the metal:
+            # the WITH WIDTH cut between a plate and its narrow tail (C10 0021: hole 0.9 from the cut, Calibre
+            # 0). A pair whose wide-part edge lies wholly on such an inside edge is dropped.
+            pairs = regions[0].separation_check(regions[1], scale(value), False, pya.Region.Euclidian,
+                                                None, None, None, False)
+            inside = regions[0].edges().inside_part(regions[1])
+            kept = pya.EdgePairs()
+            for pair in pairs.each():
+                if not (pya.Edges(pair.first)-inside).is_empty():
+                    kept.insert(pair)
+            errors = [kept]
         elif kind == 'separation_outside':
             # Deck `EXT a b < v ABUT < 90 SINGULAR REGION` (TwoSpace_check), each first layer against the last
             # one apart (7.CONT.S3: `TwoSpace_check NGATE ACT_ON_CONT` and `PGATE ACT_ON_CONT`, so an NGATE

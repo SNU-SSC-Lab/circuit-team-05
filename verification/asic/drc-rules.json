@@ -19,10 +19,7 @@
       "sha256": "a7228105e5374d764bf7004ed9735e684281838c8db8bad985e5ed66816d9a03"
     }
   },
-  "global_flags_unported": [
-    "FLAG OFFGRID YES (global input flag): a vertex off the grid that no OFFGRID_* rule reports (PHRI, NODRC, hidden under NODRC) is a KLayout input error, not compared with Calibre",
-    "FLAG NONSIMPLE / ACUTE YES: a same-way self-overlap (self-crossing PATH, same-way keyhole) and a reflex acute vertex (V notch) are judged by KLayout, not compared with Calibre"
-  ],
+  "global_flags_unported": [],
   "rules": [
     {
       "source_line": 71,
@@ -1465,7 +1462,7 @@
       "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
       "golden_compared": true,
       "legacy_coverage": "부분·추가 조건 있음",
-      "fixture_definitions": 15
+      "fixture_definitions": 16
     },
     {
       "source_line": 913,
@@ -1478,7 +1475,7 @@
       "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
       "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 16
+      "fixture_definitions": 30
     },
     {
       "source_line": 926,
@@ -1530,7 +1527,7 @@
       "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
       "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 13
+      "fixture_definitions": 16
     },
     {
       "source_line": 952,
@@ -1543,7 +1540,7 @@
       "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
       "golden_compared": true,
       "legacy_coverage": "부분·추가 조건 있음",
-      "fixture_definitions": 12
+      "fixture_definitions": 17
     },
     {
       "source_line": 957,
@@ -1556,7 +1553,7 @@
       "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
       "golden_compared": true,
       "legacy_coverage": "부분·추가 조건 있음",
-      "fixture_definitions": 12
+      "fixture_definitions": 16
     },
     {
       "source_line": 962,
@@ -1842,7 +1839,7 @@
       "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
       "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 13
+      "fixture_definitions": 17
     },
     {
       "source_line": 1122,
@@ -1894,7 +1891,7 @@
       "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
       "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 5
+      "fixture_definitions": 7
     },
     {
       "source_line": 1148,
@@ -1907,7 +1904,7 @@
       "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
       "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 5
+      "fixture_definitions": 8
     },
     {
       "source_line": 1159,
@@ -1933,7 +1930,7 @@
       "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
       "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 4
+      "fixture_definitions": 5
     },
     {
       "source_line": 1174,
@@ -1959,7 +1956,7 @@
       "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
       "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 4
+      "fixture_definitions": 7
     },
     {
       "source_line": 1186,
@@ -1985,7 +1982,7 @@
       "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
       "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 4
+      "fixture_definitions": 5
     },
     {
       "source_line": 1198,
@@ -1998,7 +1995,7 @@
       "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
       "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 3
+      "fixture_definitions": 4
     },
     {
       "source_line": 1203,
@@ -2761,7 +2758,7 @@
       "implementation": "antenna_port",
       "remaining": "fixture 16개 판정이 Calibre golden과 일치(verified, golden/ant-fixtures-20261128). 식은 deck 91번째 줄. fixture를 바꾸거나 더하면 기준점에서 Calibre 재실행 필요",
       "golden_compared": true,
-      "fixture_definitions": 16
+      "fixture_definitions": 24
     },
     {
       "source_line": 104,
@@ -2771,7 +2768,7 @@
       "implementation": "antenna_port",
       "remaining": "fixture 9개 판정이 Calibre golden과 일치(verified, golden/ant-fixtures-20261128). 식은 deck 107번째 줄. fixture를 바꾸거나 더하면 기준점에서 Calibre 재실행 필요",
       "golden_compared": true,
-      "fixture_definitions": 9
+      "fixture_definitions": 11
     },
     {
       "source_line": 121,
@@ -2781,7 +2778,7 @@
       "implementation": "antenna_port",
       "remaining": "fixture 8개 판정이 Calibre golden과 일치(verified, golden/ant-fixtures-20261128). 식은 deck 124번째 줄. fixture를 바꾸거나 더하면 기준점에서 Calibre 재실행 필요",
       "golden_compared": true,
-      "fixture_definitions": 8
+      "fixture_definitions": 10
     },
     {
       "source_line": 136,
@@ -2801,7 +2798,7 @@
       "implementation": "antenna_port",
       "remaining": "fixture 5개 판정이 Calibre golden과 일치(verified, golden/ant-fixtures-20261128). 식은 deck 159번째 줄. fixture를 바꾸거나 더하면 기준점에서 Calibre 재실행 필요",
       "golden_compared": true,
-      "fixture_definitions": 5
+      "fixture_definitions": 7
     },
     {
       "source_line": 174,
@@ -2811,7 +2808,7 @@
       "implementation": "antenna_port",
       "remaining": "fixture 6개 판정이 Calibre golden과 일치(verified, golden/ant-fixtures-20261128). 식은 deck 179번째 줄. fixture를 바꾸거나 더하면 기준점에서 Calibre 재실행 필요",
       "golden_compared": true,
-      "fixture_definitions": 6
+      "fixture_definitions": 8
     },
     {
       "source_line": 187,
@@ -2831,7 +2828,7 @@
       "implementation": "antenna_port",
       "remaining": "fixture 9개 판정이 Calibre golden과 일치(verified, golden/ant-fixtures-20261128). 식은 deck 206번째 줄. fixture를 바꾸거나 더하면 기준점에서 Calibre 재실행 필요",
       "golden_compared": true,
-      "fixture_definitions": 9
+      "fixture_definitions": 14
     },
     {
       "source_line": 220,
@@ -2851,7 +2848,7 @@
       "implementation": "antenna_port",
       "remaining": "fixture 8개 판정이 Calibre golden과 일치(verified, golden/ant-fixtures-20261128). 식은 deck 247번째 줄. fixture를 바꾸거나 더하면 기준점에서 Calibre 재실행 필요",
       "golden_compared": true,
-      "fixture_definitions": 8
+      "fixture_definitions": 10
     },
     {
       "source_line": 261,

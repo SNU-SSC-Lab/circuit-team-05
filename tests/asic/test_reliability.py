@@ -44,8 +44,9 @@ class CaseHashTests(unittest.TestCase):
         # 427 in golden/drc-fixtures-20261128 + 24 in golden/drc-fixtures-20261128b + 102 ANT in golden/ant-fixtures-20261128
         # + 228 DRC batch 1 in golden/drc-fixtures-20261128c (SPEC 0021) + 49 DRC batch 4 in
         # golden/drc-fixtures-20261128e (SPEC 0023) + 142 DRC batch 3 in golden/drc-fixtures-20261128d
-        # + 33 batch-3 C10 fixtures in golden/drc-fixtures-20261128f (SPEC 0021)
-        self.assertEqual(len(hashes), 1005)
+        # + 33 batch-3 C10 fixtures in golden/drc-fixtures-20261128f (SPEC 0021) + 65 C10 in
+        # golden/drc-fixtures-20261128g (42) and golden/ant-fixtures-20261128b (23)
+        self.assertEqual(len(hashes), 1070)
 
 
 def golden(*fixtures):
@@ -309,8 +310,10 @@ class UnverifiedListTests(unittest.TestCase):
         # gpio-internal-lvs left on 2026-11-29: the K1 pad auCdl matches the kit GPIO GDS 9/9 on the open-source
         # side too, and the open-source chip LVS (asic-chip-lvs) matches on the GDS Calibre called CORRECT.
         # synth-vs-genus left on 2026-11-28: RTL ↔ Genus and RTL ↔ Yosys formally proven (golden/synth-20261128).
+        # drc-global-flags left on 2026-11-29: the C10 flag fixtures (golden/drc-unported-20261128b) gave the
+        # Calibre warnings and refusals its exit evidence named, and KLayout's input check agrees (GlobalFlagTests).
         self.assertEqual([i['id'] for i in self.items], [
-            'drc-unported-rules', 'esd-marker-absent', 'drc-global-flags',
+            'drc-unported-rules', 'esd-marker-absent',
             'pnr-sta-vs-innovus-tempus', 'pex', 'pinmap-25'])
         for item in self.items:
             self.assertEqual(set(item), {'id', 'what', 'why', 'exit_evidence', 'allows_checks', 'docs'}, item['id'])
@@ -394,7 +397,8 @@ class TableTests(unittest.TestCase):
         self.assertIn('hold 최대 0.353 ns', rows['pnr-sta']['scope'])
         self.assertTrue(rows['pnr-sta']['scope'].startswith('STA 계산만:'))
         self.assertIn('check-pending', rows['drc-unported']['pr_check'])
-        self.assertIn('903개 중 901개', rows['drc-fixtures']['note'])
+        self.assertIn('945개 중 942개', rows['drc-fixtures']['note'])
+        self.assertIn('golden/drc-fixtures-20261128g/golden.json', rows['drc-fixtures']['evidence'])
         self.assertIn('golden/drc-fixtures-20261128b/golden.json', rows['drc-fixtures']['evidence'])
         self.assertIn('golden/drc-fixtures-20261128c/golden.json', rows['drc-fixtures']['evidence'])
         self.assertIn('golden/drc-fixtures-20261128e/golden.json', rows['drc-fixtures']['evidence'])
@@ -770,7 +774,7 @@ class EdgeGoldenFileTests(unittest.TestCase):
 
     def test_all_fixture_golden_covers_every_case(self):
         loaded = reliability.load_golden(RELIABILITY/'golden')
-        self.assertEqual(len(loaded['fixtures']), 1005)
+        self.assertEqual(len(loaded['fixtures']), 1070)
         self.assertEqual({f['case_sha256'] for f in loaded['fixtures']}, {reliability.case_sha256(c) for c in cases()})
 
     def test_readme_without_server_details(self):
@@ -961,14 +965,15 @@ class PendingCaseTests(unittest.TestCase):
         cls.records = drc_cases_pending.records()
         cls.module = drc_cases_pending
 
-    def test_two_groups_336_pending_fixtures(self):
+    def test_370_pending_fixtures(self):
         # 857 ran in Calibre; the 102 ANT fixtures moved to drc_cases.py when drc_antenna.py ported the deck,
         # and the 228 DRC fixtures of C1b with the batch 1 rules (SPEC 0021), so no C1b fixture is left;
-        # batch 4 (SPEC 0023) moved 6 C1a SKEW and 43 C1c 14.PL2PR fixtures, batch 3 (SPEC 0021) 142 C1a fixtures.
-        self.assertEqual(collections.Counter(r['group'] for r in self.records), {'C1a': 81, 'C1c': 255})
+        # batch 4 (SPEC 0023) moved 6 C1a SKEW and 43 C1c 14.PL2PR fixtures, batch 3 (SPEC 0021) 142 C1a fixtures. C10 adds 34:
+        # batch 2 rules (19) and the global flags (15); its other 98 are in drc_cases.py (65 here, 33 batch 3).
+        self.assertEqual(collections.Counter(r['group'] for r in self.records), {'C1a': 81, 'C1c': 255, 'C10': 34})
         self.assertEqual([r['case'] for r in self.records], self.module.cases())
-        self.assertEqual(len({reliability.case_sha256(r['case']) for r in self.records}), 336)
-        self.assertEqual(collections.Counter(r['deck'] for r in self.records), {'DRC': 336})
+        self.assertEqual(len({reliability.case_sha256(r['case']) for r in self.records}), 370)
+        self.assertEqual(collections.Counter(r['deck'] for r in self.records), {'DRC': 370})
         for record in self.records:
             self.assertEqual(set(record['case']), {'rule', 'label', 'shapes', 'fail', 'hierarchy', 'dbu', 'raises'})
             group_index = record['index']
@@ -979,7 +984,10 @@ class PendingCaseTests(unittest.TestCase):
         states = {rule['id']: reliability.rule_state(rule) for rule in catalog['rules']}
         unported = {rule for rule, state in states.items() if state == 'unported'}
         drc = {r['case']['rule'] for r in self.records if r['deck'] == 'DRC'}
-        self.assertEqual(drc, unported | {'ACUTE', 'NONSIMPLE'})
+        self.assertEqual(drc, unported | {'ACUTE', 'NONSIMPLE', 'OFFGRID'})
+        c10 = {r['case']['rule'] for r in self.records if r['group'] == 'C10'}
+        self.assertEqual(c10, {'1.NWL.S.1', '1.NWL.S.2', '1.PWL.bad1', '2.ACT.E4', '2.ACT.E5', '2.ACT.T1',
+                               '2.ACT.T2', 'ACUTE', 'NONSIMPLE', 'OFFGRID'})
         self.assertEqual(self.module.MOVED_RULES, ANT_RULES | BATCH1_RULES | BATCH3_RULES | BATCH4_RULES)
         self.assertFalse({r['case']['rule'] for r in self.records} & (ANT_RULES | BATCH1_RULES | BATCH3_RULES | BATCH4_RULES))
         self.assertTrue(all(states[rule] == 'verified' for rule in BATCH1_RULES | BATCH3_RULES | BATCH4_RULES))
@@ -1036,9 +1044,9 @@ class PendingGoldenTests(unittest.TestCase):
         result = reliability.check_pending(RELIABILITY/'golden')
         self.assertEqual(result['problems'], [])
         self.assertEqual(result['status'], 'pass')
-        self.assertEqual(result['fixtures'], 857)
-        self.assertEqual((result['definitions'], result['moved'], result['excluded']), (336, 521, 2))
-        self.assertEqual(result['sources'], ['drc-unported-20261128/golden.json'])
+        self.assertEqual(result['fixtures'], 857+34)
+        self.assertEqual((result['definitions'], result['moved'], result['excluded']), (336+34, 521, 2+2))
+        self.assertEqual(result['sources'], ['drc-unported-20261128/golden.json', 'drc-unported-20261128b/golden.json'])
 
     def test_golden_counts_and_meta(self):
         meta, fixtures = self.golden['meta'], self.golden['fixtures']
@@ -1080,11 +1088,12 @@ class PendingGoldenTests(unittest.TestCase):
 
     def test_fixture_check_ignores_pending_golden(self):
         loaded = reliability.load_golden(RELIABILITY/'golden')
-        self.assertEqual(len(loaded['fixtures']), 1005)
+        self.assertEqual(len(loaded['fixtures']), 1070)
         self.assertIn('ant-fixtures-20261128/golden.json', [s['path'] for s in loaded['sources']])
         self.assertIn('drc-fixtures-20261128c/golden.json', [s['path'] for s in loaded['sources']])
         self.assertIn('drc-fixtures-20261128d/golden.json', [s['path'] for s in loaded['sources']])
         self.assertNotIn('drc-unported-20261128/golden.json', [s['path'] for s in loaded['sources']])
+        self.assertNotIn('drc-unported-20261128b/golden.json', [s['path'] for s in loaded['sources']])
 
     def test_check_pending_reports_drift(self):
         import drc_cases_pending
@@ -1179,7 +1188,7 @@ class PendingGoldenTests(unittest.TestCase):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             self.assertEqual(reliability.main(['check-pending']), 0)
-        self.assertIn('857', out.getvalue())
+        self.assertIn('891 entries', out.getvalue())
 
     def test_readme_states_conditions(self):
         text = (PENDING_DIR/'README.md').read_text(encoding='utf-8')
@@ -1618,6 +1627,103 @@ class MutationRebuildTests(unittest.TestCase):
         summary = (out/'summary.md').read_text(encoding='utf-8')
         self.assertIn('키트 원본', summary)
         self.assertIn(sha(b'another kit'), summary)
+
+
+C10_DRC_DIR = RELIABILITY/'golden'/'drc-fixtures-20261128g'
+C10_ANT_DIR = RELIABILITY/'golden'/'ant-fixtures-20261128b'
+C10_PENDING_DIR = RELIABILITY/'golden'/'drc-unported-20261128b'
+C10_TARBALL = '245189d6e12a77ea2414c6e105dd7e16638c7eba09906b3ddd68d9c831cecc67'
+
+
+class C10GoldenFileTests(unittest.TestCase):
+    """C10 (2026-11-28): 132 Calibre runs; 42 DRC + 23 ANT back verified rules, 34 stay pending."""
+
+    def load(self, folder):
+        return json.loads((folder/'golden.json').read_text(encoding='utf-8'))
+
+    def test_verified_entries_back_the_c10_block_of_drc_cases(self):
+        by_hash = {reliability.case_sha256(c): c for c in cases()}
+        for folder, deck, count, verdicts, corrected in [
+                (C10_DRC_DIR, 'DRC', 42, {'fired': 21, 'clean': 20, 'refused': 1},
+                 {'0072-14.PL2PR.L-b4-1-L-bent-body-cut-ends-perpendicular.gds'}),
+                (C10_ANT_DIR, 'ANT', 23, {'fired': 15, 'clean': 7, 'refused': 1},
+                 {'0114-ANT_05_1-t4-two-via1-abut-m1-edge.gds'})]:
+            with self.subTest(folder=folder.name):
+                g = self.load(folder)
+                self.assertFalse(g['meta'].get('pending'))
+                self.assertIn(C10_TARBALL, g['meta']['fixture_tarball_sha256'])
+                self.assertEqual(len(g['fixtures']), count)
+                self.assertEqual(dict(collections.Counter(e['calibre'] for e in g['fixtures'])), verdicts)
+                self.assertEqual({e['deck'] for e in g['fixtures']}, {deck})
+                self.assertEqual({e['gds'] for e in g['fixtures'] if 'run_case_sha256' in e}, corrected)
+                for entry in g['fixtures']:
+                    case = by_hash[entry['case_sha256']]  # the definition is in drc_cases.py
+                    if entry['calibre'] == 'refused':  # dbu 0.01 / 0.0005: our writer or port raises too
+                        self.assertTrue(case['raises'])
+                        self.assertIn('Rule file precision 1000', entry['refused_reason'])
+                    else:
+                        self.assertEqual(case['fail'], entry['calibre'] == 'fired', entry['gds'])
+                    if 'run_case_sha256' in entry:  # Calibre's verdict replaced the hypothesis
+                        self.assertEqual(entry['run_case_sha256'],
+                                         reliability.case_sha256(dict(case, fail=not case['fail'])))
+        ant = self.load(C10_ANT_DIR)
+        self.assertEqual(ant['meta']['deck_sha256'], '80dc257e6778121ab9a61a444d0e82c79999dc785d8e6aa5a6a2a5318c7b94b5')
+        self.assertEqual(self.load(C10_DRC_DIR)['meta']['deck_sha256'], drc_catalog.SOURCE_SHA)
+
+    def test_pending_entries(self):
+        g = self.load(C10_PENDING_DIR)
+        self.assertTrue(g['meta']['pending'])
+        self.assertEqual(len(g['fixtures']), 34)
+        self.assertEqual(dict(collections.Counter(e['calibre'] for e in g['fixtures'])),
+                         {'fired': 21, 'clean': 11, 'refused': 2})
+        refused = {e['gds'] for e in g['fixtures'] if e['calibre'] == 'refused'}
+        self.assertEqual(refused, {'0107-NONSIMPLE-r4-i3-opposite-loops-vertex-touch.gds',
+                                   '0108-NONSIMPLE-r4-i3-opposite-loops-share-edge.gds'})
+        by = {e['gds']: e for e in g['fixtures']}
+        # EXTENT leaves out layers the deck does not use (63 undeclared, 42 declared only)
+        for name in ('0033-2.ACT.E4-b2-extent-nmos-far-boxes-undeclared-layer-63.gds',
+                     '0034-2.ACT.E4-b2-extent-nmos-far-boxes-unused-deck-layer-42.gds'):
+            self.assertEqual(by[name]['calibre'], 'fired')
+        self.assertIn('ACUTE angle on layer MET1i at location (5,4) in cell fixture.',
+                      by['0103-ACUTE-r4-i3-reflex-acute-v-notch.gds']['runtime_warnings'])
+
+    def test_pending_generator_is_the_bundle(self):
+        import drc_cases_pending_c10
+        c10 = json.loads(json.dumps(drc_cases_pending_c10.cases()))
+        self.assertEqual(len(c10), 132)
+        hashes = {reliability.case_sha256(c) for c in c10}
+        verified = {e.get('run_case_sha256', e['case_sha256']) for folder in (C10_DRC_DIR, C10_ANT_DIR)
+                    for e in self.load(folder)['fixtures']}
+        pending = {e['case_sha256'] for e in self.load(C10_PENDING_DIR)['fixtures']}
+        self.assertLessEqual(verified | pending, hashes)
+        self.assertEqual(len(hashes - verified - pending), 33)  # batch 3's
+
+    def test_readmes_without_server_details(self):
+        for folder in (C10_DRC_DIR, C10_ANT_DIR, C10_PENDING_DIR, RELIABILITY/'golden'/'sealring-20261128'):
+            with self.subTest(folder=folder.name):
+                text = (folder/'README.md').read_text(encoding='utf-8')
+                self.assertIn('v2023.4_17.10', text)
+                self.assertIsNone(SERVER_TRACE.search(text))
+                self.assertIsNone(LOCAL_PATH.search(text))
+                for name in ('golden.json', 'summary.json'):
+                    if (folder/name).is_file():
+                        data = (folder/name).read_text(encoding='utf-8')
+                        self.assertIsNone(SERVER_TRACE.search(data))
+                        self.assertIsNone(LOCAL_PATH.search(data))
+
+    def test_sealring_summary(self):
+        folder = RELIABILITY/'golden'/'sealring-20261128'
+        summary = json.loads((folder/'summary.json').read_text(encoding='utf-8'))
+        self.assertFalse(summary['meta']['deck_modified'])
+        self.assertEqual(summary['meta']['deck_sha256'], drc_catalog.SOURCE_SHA)
+        pwl = {cell['name']: cell['calibre']['1.PWL.bad1'] for cell in summary['cells']}
+        self.assertEqual(pwl, {'SEAL_A37': 1, 'SEAL_A30': 1, 'SEAL_B37': 0, 'SEAL_B30': 0})
+        kit = [cell for cell in summary['cells'] if cell['name'].startswith('SEAL_B')]
+        for cell in kit:
+            self.assertEqual(cell['calibre_other_rules'], {'7.CONT.W': 15, '9.VIA1.W': 2, '11.VIA2.W': 3})
+        self.assertEqual(summary['virtuoso']['mpw_pad_28pin_frame']['seal_ring_instances'], 0)
+        self.assertFalse(summary['virtuoso']['size_grid_snapped'])
+
 
 if __name__ == '__main__':
     unittest.main()

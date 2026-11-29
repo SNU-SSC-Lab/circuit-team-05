@@ -1,0 +1,61 @@
+{
+  "meta": {
+    "run_date": "2026-11-28",
+    "calibre_version": "v2023.4_17.10",
+    "virtuoso_version": "IC6.1.8-64b.500.29",
+    "deck": "Calibre/DRC/NSPL_0p5um_Analog_CMOS_2P3M_5V_V1.1_DRC.cal",
+    "deck_sha256": "6c01207311236d148dc183576fa8f5156e1a21d40a19609322c810fa919c4f0f",
+    "header_sha256": "de7ad440618c6b07d8efd80c329d26273ab4a04cf82337da16217c2f960230ce",
+    "deck_modified": false,
+    "header": "키트 drc_header.cal에서 TOPCELL만 시험 셀 이름으로 바꿈. DRC MAXIMUM RESULTS ALL. GDS 하나마다 calibre -drc -hier 한 번",
+    "kit_tarball_sha256": "2e49115a08f6af96c1f8433130ad4316551b5eba9001a3133905b544166af954",
+    "die_um": [1900, 1900],
+    "question": "seal ring을 다이 끝에서 30 µm에 놓을 수 있는가, v2 칩의 1.PWL.bad1 1건은 위치 때문인가 seal ring 셀 때문인가"
+  },
+  "virtuoso": {
+    "kit_pcell": ["sealring_unit", "sealring_corner"],
+    "mpw_static_cells": ["SEALRING_UNIT_CDNS", "SEALRING_CORNER_CDNS"],
+    "unit_length_is_size": true,
+    "size_probe_um": {"0.5": 1.0, "1.0": 1.0, "2.5": 2.5, "100": 100.0, "1765": 1765.0, "1780": 1780.0, "1780.005": 1780.005},
+    "size_grid_snapped": false,
+    "mpw_pad_28pin_frame": {"bbox_um": [0, 0, 1900, 1900], "instances": 28, "shapes": 2, "shape_layer": "L48 drawing",
+                            "seal_ring_instances": 0}
+  },
+  "cells": [
+    {"name": "SEAL_A37", "seal_ring": "MPW 정적 셀(NODRC 30 µm 띠 포함)", "die_edge_to_ring_um": 37.5, "unit_length_um": 1765,
+     "gds_sha256": {"virtuoso": "141906e118c2b718b48f42326e9ad8c112b0d35006bb4766d68f8c8143ffd397",
+                    "klayout": "72e8dd19d37a2b133cca3f32ff97dfbffdc6822395d5253fb7733e90d603f16a"},
+     "calibre": {"1.PWL.bad1": 1}, "calibre_other_rules": {}},
+    {"name": "SEAL_A30", "seal_ring": "MPW 정적 셀(NODRC 30 µm 띠 포함), unit만 x로 늘림", "die_edge_to_ring_um": 30.0,
+     "unit_length_um": 1780,
+     "gds_sha256": {"virtuoso": "562b4e923c0639c1b9287102895c426cc31edb726b195726e01d7c0d9e568a32",
+                    "klayout": "479414d14453747681c4af77d758592b93fb690356933577ce6cbb50058d67d5"},
+     "calibre": {"1.PWL.bad1": 1}, "calibre_other_rules": {}},
+    {"name": "SEAL_B37", "seal_ring": "키트 pcell(NODRC 없음)", "die_edge_to_ring_um": 37.5, "unit_length_um": 1765,
+     "gds_sha256": {"virtuoso": "d086de0023d3ae401641880e09d191c0371c0058e4c64e584521e3aebed91855",
+                    "klayout": "0ebd752646cdf0a8ace28aae65ca0ccb3445f684ec3acb430a7b736e3226cbd8"},
+     "calibre": {"1.PWL.bad1": 0}, "calibre_other_rules": {"7.CONT.W": 15, "9.VIA1.W": 2, "11.VIA2.W": 3}},
+    {"name": "SEAL_B30", "seal_ring": "키트 pcell(NODRC 없음)", "die_edge_to_ring_um": 30.0, "unit_length_um": 1780,
+     "gds_sha256": {"virtuoso": "2f4486d492736dcc139c0ade5a046747b64c61d4f1e0fdc957ffdc7de7b05e77",
+                    "klayout": "4f23f19fe4e2764ce7c58348340f5d1159bd817f938922ebf2bb96c50e83294b"},
+     "calibre": {"1.PWL.bad1": 0}, "calibre_other_rules": {"7.CONT.W": 15, "9.VIA1.W": 2, "11.VIA2.W": 3}}
+  ],
+  "chips": [
+    {"name": "v_ternary8_chip_top (v2, seal ring 37.5 µm, MPW 셀)", "sha256": "be4720283cbfc23a9bdca9e9e65609ce1cff60982f90c904a7191d0a3574f9c1",
+     "calibre": {"1.PWL.bad1": 1}, "calibre_other_rules": {},
+     "marker_um": {"outer": [37.49, 1862.51], "inner": [37.5, 1862.5]}},
+    {"name": "v2 칩, MPW 셀 도형을 30 µm로 옮김", "sha256": "86b8437c93161db600451869319d569cbd973190e1b7c9d4baa8edcce84a88ef",
+     "calibre": {"1.PWL.bad1": 1}, "calibre_other_rules": {},
+     "marker_um": {"outer": [29.99, 1870.01], "inner": [30.0, 1870.0]}},
+    {"name": "v2 칩, 키트 pcell 도형 30 µm", "sha256": "03fca4133556c8c889c1ecb4a50023169762fe9c7bd0477b26ee2d8f91914bf8",
+     "calibre": {"1.PWL.bad1": 0}, "calibre_other_rules": {"7.CONT.W": 15, "9.VIA1.W": 2, "11.VIA2.W": 3}}
+  ],
+  "conclusions": {
+    "pwl_bad1_cause": "seal ring 위치 때문이 아니다(확인: 30 µm로 옮긴 A30도 1건). 원인은 MPW 정적 seal ring 셀의 NODRC 띠로 추정한다(deck 식과 마커 모양). MPW 셀에서 NODRC만 뺀 대조는 없고, A·B 셀은 PSD overhang 등 다른 점도 다르다",
+    "marker": "칩에서는 deck 층 EXTENT + 0.01과 seal ring 바깥 가장자리 사이의 폭 0.01 µm 고리 하나",
+    "kit_pcell": "1.PWL.bad1은 0건이지만 7.CONT.W·9.VIA1.W·11.VIA2.W가 걸린다. deck은 이 세 규칙에 'DRC Error Waive : Sealing Region' 주석을 단다",
+    "thirty_um": "SIZE 1780, 모서리 (60, 60)으로 다이 끝에서 정확히 30 µm가 된다. 다만 '30 µm'를 다이 끝 기준으로 읽을지 회로(패드 금속)와 seal ring 사이로 읽을지에 따라 지금 배치(37.5 µm, 패드 금속까지 30.0 µm)가 맞는지가 갈린다",
+    "frame": "공식 MPW_PAD_28pin 프레임에는 seal ring 인스턴스가 없다",
+    "flow_change": "없음. seal ring을 넣을지와 어느 셀을 쓸지는 운영기관 답을 받은 뒤 정한다"
+  }
+}

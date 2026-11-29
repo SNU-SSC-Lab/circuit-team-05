@@ -14,6 +14,22 @@ from drc_geometry import check
 from drc_ports import PORTS
 import reliability
 
+# Input errors a `raises` fixture may end in: a dbu that cannot hold the 0.01 um grid or the WITH WIDTH
+# threshold (drc_geometry.py), or a dbu other than the ANT deck's PRECISION 1000 (drc_antenna.py, C10 0129).
+DBU_ERRORS = ('dbu cannot represent', 'differs from the ANT deck PRECISION')
+
+
+def insert(shapes, shape):
+    """One fixture shape: a box [x1, y1, x2, y2], a polygon [[x, y], ...] or a GDS PATH element
+    {'path': [[x, y], ...], 'width': w} (flush ends, as the C10 PATH fixtures were written)."""
+    if isinstance(shape, dict):
+        shapes.insert(pya.DPath([pya.DPoint(*p) for p in shape['path']], shape['width']))
+    elif isinstance(shape[0], list):
+        shapes.insert(pya.DPolygon([pya.DPoint(*p) for p in shape]))
+    else:
+        shapes.insert(pya.DBox(*shape))
+
+
 def main():
     out = Path(os.environ['SSC_DRC_TEST_OUT'])
     # A JSON round trip gives plain lists and dicts: the builder below sees exactly what case_sha256
@@ -30,11 +46,7 @@ def main():
         top = layout.create_cell('fixture')
         cell = layout.create_cell('leaf') if case['hierarchy'] else top
         for layer, shape in case['shapes']:
-            shapes = cell.shapes(layout.layer(layer, 0))
-            if isinstance(shape[0], list):
-                shapes.insert(pya.DPolygon([pya.DPoint(*p) for p in shape]))
-            else:
-                shapes.insert(pya.DBox(*shape))
+            insert(cell.shapes(layout.layer(layer, 0)), shape)
         if case['hierarchy']:
             middle = layout.create_cell('middle')
             middle.insert(pya.DCellInstArray(cell.cell_index(), pya.DCplxTrans(1, 90, True, 30, 40)))
@@ -65,7 +77,7 @@ def main():
                 passed &= all(box[0] > 20 and box[1] > 30 for box in value['first_boxes_um'])
         except ValueError as error:
             record['error'] = str(error)
-            passed = case['raises'] and 'dbu cannot represent' in str(error)
+            passed = case['raises'] and any(text in str(error) for text in DBU_ERRORS)
         record['test_status'] = 'pass' if passed else 'fail'
         by_rule.setdefault(case['rule'], []).append(record)
         records.append(record)

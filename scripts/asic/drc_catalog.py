@@ -201,7 +201,8 @@ def markdown(catalog):
               'Assura에서만 같은 이름이 잡힌 항목: '+', '.join(catalog['assura_unmatched_ids']), '',
               '공개 변환본에서 다른 이름을 쓴 항목: '+', '.join(catalog['converted_unmatched_ids']), '',
               # SPEC 0023: NONSIMPLE, ACUTE and OFFGRID are input checks (drc_geometry.drawn_flags), SKEW is a rule.
-              'Calibre 대조가 끝나지 않은 전역 입력 플래그: '+', '.join(catalog['global_flags_unported']), '',
+              'Calibre 대조가 끝나지 않은 전역 입력 플래그: '+(', '.join(catalog['global_flags_unported']) or '없음 '
+              '(OFFGRID·ACUTE·NONSIMPLE 모두 fixture의 Calibre 경고·거부와 대조, SPEC 0023·C10)'), '',
               '동일 ID는 이름 대조이며 같은 식·조건의 증거가 아니다. 변환본에서 ID를 나누거나 바꾼 경우도 있다. '
               'Calibre 결과와의 대조는 verification/reliability/(신뢰성 대응표)에 있다: verified DRC 규칙은 fixture와 '
               '실제 형상 변형본에서, verified ANT 검사는 fixture에서 KLayout 판정이 Calibre golden과 같다. Assura 결과와의 대조는 하지 않았다. '

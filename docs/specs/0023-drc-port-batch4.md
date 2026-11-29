@@ -61,10 +61,10 @@ SOP28 칩과 v2 칩에는 키트 GPIO의 POLY2 저항이 7개 있다(RES·LVSD �
 | 플래그 | KLayout | Calibre | 근거 |
 | --- | --- | --- | --- |
 | NONSIMPLE: 외곽선이 스스로 건너 양쪽 방향으로 감기는 다각형(wrap count가 양수인 곳과 음수인 곳이 모두 있음) | 입력 오류 | 입력 거부(`Non-orientable boundary`) | C1a 0225·0226 거부. 변형본 1차 golden에서 Calibre가 거부한 81개와 KLayout이 이 조건으로 고른 GDS가 81개로 같음(0개 더, 0개 덜, 2026-11-28 한 번 대조) |
-| 같은 방향으로 자기와 겹치는 다각형 | 병합해 판정 | 경고(`Non-simple boundary`) 뒤 판정 | 변형본 1차 golden의 14개(꼭짓점을 옮겨 생긴 고리 한 종류). KLayout이 고른 14개와 같고, verified 규칙 판정이 Calibre와 같음(`check-mutations`). 스스로 건너는 PATH·같은 방향 keyhole은 Calibre 근거 없음 |
+| 같은 방향으로 자기와 겹치는 다각형 | 병합해 판정 | 경고(`Non-simple boundary`) 뒤 판정 | 변형본 1차 golden의 14개(꼭짓점을 옮겨 생긴 고리 한 종류). KLayout이 고른 14개와 같고, verified 규칙 판정이 Calibre와 같음(`check-mutations`). C10(2026-11-29): 같은 방향 자기 교차 `0085`·같은 방향 keyhole `0106`도 경고 뒤 판정, 스스로 건너는 PATH `0105`는 경고 없이 판정. verified 규칙 판정이 Calibre와 같음 |
 | 꼭짓점 하나로만 자기와 닿는 다각형 | 판정 | 경고 없이 판정 | C1a 0227 |
-| ACUTE: 안쪽 각이 90° 미만인 꼭짓점(볼록 꼭짓점만) | 입력 오류 | 경고 뒤 판정 | C1a 0218·0220·0221·0222는 경고, 0216·0217·0219·0223·0224는 경고 없음. KLayout이 같은 fixture에서 같다. 오목 예각(안쪽 각 270° 초과, V자 홈 바닥)은 ACUTE로 보지 않고 판정하며 Calibre 근거 없음 |
-| OFFGRID: 0.01 µm grid 밖 꼭짓점 중 `OFFGRID_*` 규칙이 잡지 않는 것(PHRI·NODRC, NODRC 아래에 숨은 꼭짓점) | 입력 오류 | 경고 뒤 판정 | **Calibre 대조 없음.** `OFFGRID_*` 규칙이 있는 층은 규칙 위반으로 남는다(fixture 127개에서 Calibre 경고와 규칙 발동이 같은 곳) |
+| ACUTE: 두 변이 90° 미만으로 만나는 꼭짓점(볼록 꼭짓점과 V자 홈 바닥 같은 오목 꼭짓점) | 입력 오류 | 경고 뒤 판정 | C1a 0218·0220·0221·0222는 경고, 0216·0217·0219·0223·0224는 경고 없음. C10 `0078`~`0080`·`0104`(PATH) 경고. 오목 예각 V홈 `0103`도 Calibre가 홈 바닥에 경고했다. 처음 구현은 볼록 꼭짓점만 세어 놓쳤고(판정해 버림), 2026-11-29 오목 꼭짓점도 세도록 고쳤다. 입력 오류가 나는지(발동 여부)는 모든 fixture에서 Calibre와 같다. 위치는 `0104`만 다르다: 예각으로 꺾인 PATH의 바깥 모서리를 KLayout은 자르고((10.5, −0.5)–(10.686, 0.171)), Calibre는 (11.805, −0.5)까지 뾰족하게 늘린다(경고 3점, KLayout 2점). 안쪽 예각 꼭짓점은 양쪽 모두 잡으므로 흐름은 입력 오류로 막힌다 |
+| OFFGRID: 0.01 µm grid 밖 꼭짓점 중 `OFFGRID_*` 규칙이 잡지 않는 것(PHRI·NODRC, NODRC 아래에 숨은 꼭짓점, 기판 안 PWELL) | 입력 오류 | 경고 뒤 판정 | C10 `0074`~`0077`: Calibre가 그린 꼭짓점 4개마다 경고, KLayout도 같은 4개. `OFFGRID_*` 규칙이 있는 층은 규칙 위반으로 남는다(fixture 127개에서 Calibre 경고와 규칙 발동이 같은 곳, C10 `0104` PATH 꼭짓점도 같음) |
 
 - **ACUTE·OFFGRID를 입력 오류로 둔 이유.** Calibre는 경고만 내고 판정한다. 하지만 예각 꼭짓점 근처의 거리 측정(`ABUT < 90`)과 grid 밖 꼭짓점은 KLayout과 Calibre가 다르게 다룰 수 있다. 근거 없이 0건으로 통과시키지 않도록 판정하지 않는다. Calibre보다 엄격한 쪽이다.
 - **같은 방향 자기 겹침은 판정한다.** 이것까지 입력 오류로 하면 Calibre가 판정한 변형본 14개를 KLayout이 판정하지 못해 `check-mutations`가 실패한다. 이 14개에서 verified 규칙 판정이 Calibre와 같으므로 병합 판정을 그대로 둔다.
@@ -164,11 +164,11 @@ flowchart TD
 
 11개 규칙은 fixture 판정이 모두 Calibre와 같아 SPEC 0019의 verified 정의를 충족한다. 그러나 근거가 덮지 않는 범위가 있다. 다음 서버 묶음(저장소 밖 계획의 B4-1·B4-4·B4-5·B4-6·B4-7)에서 Calibre 정답을 받는다.
 
-- **고저항 경로(`PHRES_DEF`, NHRI).** fixture에 NHRI가 없다. `14.PL2PR.E2`·`bad2`·`bad3`은 `PRES_DEF OR PHRES_DEF`를 쓰는데 시험한 것은 `PRES_DEF` 쪽뿐이다. KLayout은 NHRI만 있는 저항에서 deck 식대로 발동한다(리뷰 반례). Calibre 근거는 없다.
-- **저항 모양.** LVSD가 저항의 한쪽만 덮는 경우, 꺾인(ㄱ자) 저항, 45° 저항은 시험하지 않았다. fixture는 모두 곧은 직교 저항이다.
+- **고저항 경로(`PHRES_DEF`, NHRI).** C1c fixture에는 NHRI가 없었다. C10 `0081`~`0084`(2026-11-29, `golden/drc-fixtures-20261128g/`)가 LVSD가 RES 밖으로 나오고 NHRI만 RES 안에 있는 저항을 시험했다. Calibre 2·0·1·1, KLayout 같음.
+- **저항 모양.** C10에서 LVSD가 한쪽 긴 변만 덮는 경우(`0071`, 위반), ㄱ자 저항(`0072`, Calibre 0: 서로 수직인 두 끝 변은 재지 않음, 가설을 고침), contact가 LVSD에 꼭짓점만 닿는 경우(`0073`, 위반), 45° 저항(`0099`~`0101`), LVSD = RES(`0102`)를 받았다. KLayout이 모두 같다.
 - **SKEW.** 위반 fixture 4개 중 3개(0218·0220·0221)는 예각도 있어 보고 모드(`flags='report'`)에서만 판정된다. 실제 흐름에서는 같은 입력이 입력 오류가 된다. 변형본·칩에서 SKEW는 한 번도 발동하지 않았다. SKEW는 평탄화한 좌표의 변을 본다(Calibre는 셀 좌표로 보고한다). 90°의 배수가 아닌 각도로 놓인 instance에서는 둘이 갈릴 수 있다.
 - **변형본의 실제 형상 근거.** 둘 다 발동한 PL2PR 규칙은 `W`·`S2`·`E2`뿐이다. 나머지는 "둘 다 위반 없음"뿐이다.
-- **전역 플래그.** 자기 교차 거부는 C1a 4개와 변형본 1차 한 종류(꼭짓점 이동으로 생긴 고리)로만 대조했다. KLayout이 판정하는 스스로 건너는 PATH, 같은 방향 keyhole, 오목 예각(V자 홈)은 Calibre가 경고 뒤 판정하는지 거부하는지 모른다. KLayout이 입력 오류로 막는 반대 방향 고리의 꼭짓점·변 맞닿음, 폭 0 가시도 Calibre는 확인하지 않았다. 그래서 미검증 `drc-global-flags`에 남긴다.
+- **전역 플래그.** 2026-11-28 리뷰가 남긴 형상은 C10(2026-11-29, pending golden `golden/drc-unported-20261128b/`)에서 Calibre 판정을 받았다. 스스로 건너는 PATH·같은 방향 keyhole은 판정(keyhole은 경고 뒤), 오목 예각 V홈은 ACUTE 경고(KLayout을 고침), 반대 방향 고리의 꼭짓점·변 맞닿음은 입력 거부(KLayout 입력 오류와 같음), 가는 가시는 ACUTE 경고다. `GlobalFlagTests`가 C1a 13개와 C10 15개를 PR마다 대조한다. 그래서 미검증 `drc-global-flags`를 닫았다. 남은 차이는 의도한 것이다: Calibre는 ACUTE·OFFGRID 경고 뒤 판정하지만 KLayout 흐름은 판정하지 않는다(더 엄격함).
 - **기본값 고정.** 흐름이 쓰는 기본 모드(`flags='error'`)는 `DefaultModeTests`가 지킨다. `check()`를 인자 없이 부르거나 `drc.py`를 확장 프로파일로 돌렸을 때 예각 입력이 판정 없이 실패하지 않으면 시험이 실패한다.
 
 ## RFC 확인

@@ -7,6 +7,14 @@ Calibre one GDS at a time (golden: verification/reliability/golden/drc-unported-
 - C1b: metal/via/pad spacing and enclosure + all 12 RULECHECKs of the separate ANT deck, 330 fixtures
 - C1c: device-recognition rules (resistor, PIP cap, BJT, ESD, latch-up, diodes), 298 fixtures
 
+A fourth group answers what the ports left open (golden: verification/reliability/golden/drc-unported-20261128b/):
+
+- C10: 132 fixtures (DRC deck 109, ANT deck 23) for batch 1/2/3/4, the global input flags and the antenna
+  connectivity. Only 34 are pending here: the batch 2 rules (EXTENT, NWELL strap, tap distance; 19) and the
+  flags OFFGRID / ACUTE / NONSIMPLE (15). The batch 1, batch 4 and ANT fixtures moved to drc_cases.py with
+  this branch (golden/drc-fixtures-20261128g, golden/ant-fixtures-20261128b); the batch 3 ones (33) moved with
+  batch 3 (golden/drc-fixtures-20261128f) and are left out here as MOVED_RULES.
+
 `drc_cases_pending_c1a.py`, `_c1b.py` and `_c1c.py` are the generator files copied unchanged (line endings
 LF), so `reliability.case_sha256` of every case equals the hash in the manifest of the GDS Calibre read.
 `fail` was our hypothesis; three fixtures are corrected below to what Calibre reported, and each record keeps
@@ -41,6 +49,7 @@ import reliability
 import drc_cases_pending_c1a
 import drc_cases_pending_c1b
 import drc_cases_pending_c1c
+import drc_cases_pending_c10
 
 # Rules ported to KLayout since the batch: their fixtures live in drc_cases.py now, so records() leaves
 # them out (the GDS names of the rest stay as Calibre ran them).
@@ -69,16 +78,19 @@ CORRECTIONS = {
 def _decks(group):
     if group == 'C1b':
         return [record['deck'] for record in drc_cases_pending_c1b.records()]
+    if group == 'C10':
+        return [meta['deck'] for case, meta in drc_cases_pending_c10.cases_with_meta()]
     return None
 
 
 def records():
     """One dict per pending fixture: group, index (in its group), gds, deck, case, run_case_sha256, correction.
 
-    Fixtures of MOVED_RULES are left out; index and gds stay those of the Calibre batch."""
+    Fixtures of MOVED_RULES are left out; index and gds stay those of the
+    Calibre batch."""
     result, used = [], set()
     for group, group_cases_of in (('C1a', drc_cases_pending_c1a.cases), ('C1b', drc_cases_pending_c1b.cases),
-                                  ('C1c', drc_cases_pending_c1c.cases)):
+                                  ('C1c', drc_cases_pending_c1c.cases), ('C10', drc_cases_pending_c10.cases)):
         # JSON round trip: plain lists and dicts, so the hash and the GDS see the same shapes.
         group_cases, decks = json.loads(json.dumps(group_cases_of())), _decks(group)
         for index, case in enumerate(group_cases):

@@ -1,0 +1,300 @@
+{
+  "meta": {
+    "calibre_version": "v2023.4_17.10",
+    "run_date": "2026-11-28",
+    "fixture_tarball_sha256": "c10-fixtures.tar.gz 245189d6e12a77ea2414c6e105dd7e16638c7eba09906b3ddd68d9c831cecc67",
+    "deck_sha256": "80dc257e6778121ab9a61a444d0e82c79999dc785d8e6aa5a6a2a5318c7b94b5",
+    "generator_commit": "none: \uc800\uc7a5\uc18c \ubc16 C10 \uc0dd\uc131\uae30(cases_c10.py, meta.definitions_sha256)\uc5d0\uc11c \ub9cc\ub4e0 \uc815\uc758. \uc774 \uae30\uc900\uc810 \ucee4\ubc0b\uc758 scripts/asic/drc_cases.py(C10 \ube14\ub85d)\uc640 drc_cases_pending_c10.py\uac00 \uac19\uc740 case_sha256\uc744 \ub0b8\ub2e4",
+    "case_sha256_from": "drc_cases",
+    "group": "C10",
+    "manifest_sha256": "111613b43f4cf265436afec669153f124d90fbbc19c63f60eff8e8ffe566064d",
+    "definitions_sha256": {
+      "cases_c10.py": "0e451b09e22b3c5959cefc387dff81a8abf6d6b302e1a7309102e868e6bc7550",
+      "scripts/asic/drc_cases_pending_c10.py": "02ffc2ad16205498adb53331150d8209326159c490443aa9f2a6962c55ed4308"
+    },
+    "results_sha256": {
+      "drc/calibre_counts.csv": "9d0aa3bfccc0dd8cf12c68d15f3c21eebd2324257d71a7e9091f5d0792f09946",
+      "ant/calibre_counts.csv": "bb43bdf45e5d96534d97d6c7d8babb7760b23fda5d2df156dc082b7f950a6849",
+      "warnings.tsv": "301b0908f70a25006da5ff8073a4c788e868d3fe28367dae75f21bb7f9f5e8fa",
+      "refused.tsv": "d2381c165ef292683e1f10dc54d0cf5e04395b2dcc2486b4eb01db17d51579f0"
+    },
+    "header": "\ud0a4\ud2b8 drc_header.cal\u00b7ant_header.cal\uc5d0\uc11c TOPCELL\ub9cc fixture\ub85c \ubc14\uafc8. DRC MAXIMUM RESULTS ALL. fixture GDS \ud558\ub098\ub9c8\ub2e4 calibre -drc -hier \ud55c \ubc88",
+    "count": ".rep\uc758 TOTAL Result Count \ud3c9\uba74 \uac12. ACUTE\u00b7OFFGRID\u00b7NONSIMPLE\uc740 RULECHECK\uac00 \uc544\ub2c8\ub77c\uc11c .rep RUNTIME WARNINGS \uc911 \uadf8 \ud50c\ub798\uadf8 \uc904 \uc218",
+    "deck": "Calibre/ANT/NSPL_0p5um_Analog_CMOS_2P3M_5V_V1.1_ANT.cal"
+  },
+  "fixtures": [
+    {
+      "group": "C10",
+      "gds": "0109-ANT_02_1-t1-diode-contact-edge-touches-m1.gds",
+      "rule": "ANT_02_1",
+      "deck": "ANT",
+      "case_sha256": "ddbde1b90d7db1d0f64d8fe13f97a7f7cd95f5d7e9eadb22c294f39da543d22f",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {},
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0110-ANT_02_1-t1c-diode-contact-overlaps-m1.gds",
+      "rule": "ANT_02_1",
+      "deck": "ANT",
+      "case_sha256": "ab1b716cb3353666e59d8ff93da4d88e032287b6dbfc24db9ce4ca51801858fa",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {},
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0111-ANT_02_1-t2-diode-contact-vertex-touches-m1.gds",
+      "rule": "ANT_02_1",
+      "deck": "ANT",
+      "case_sha256": "5cff1cd81424c45e55dd9a59fbb1e9d01bcf70530756b5c70cce3571e30d9cab",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {},
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0112-ANT_02_1-t3-big-gate-contact-edge-touches-m1.gds",
+      "rule": "ANT_02_1",
+      "deck": "ANT",
+      "case_sha256": "8395376f8d0d7af760166448a86062ff0e64733bffc4909c072a309d0a03f288",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {},
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0113-ANT_02_1-t3c-big-gate-contact-overlaps-m1.gds",
+      "rule": "ANT_02_1",
+      "deck": "ANT",
+      "case_sha256": "5c4a6c256f0951aad488e113c718e1a8bef4a42811e3c71b66aee9950474af0e",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {},
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0114-ANT_05_1-t4-two-via1-abut-m1-edge.gds",
+      "rule": "ANT_05_1",
+      "deck": "ANT",
+      "case_sha256": "22f1539725f79d17de320d951046c9ed9905fd80628b6168453eb66ac18a3b21",
+      "run_case_sha256": "3877acb5a1e5247129a40b07597b3cfb9b8d1b457c54e90b50279bbe03713ef9",
+      "correction": "Calibre 11: CONNECT VIA1 MET1\uc774 MET1 \ubcc0\uc5d0 \ub9de\ub2ff\uae30\ub9cc \ud55c VIA1 \ub458\ub3c4 \ub137\uc5d0 \ub123\uc74c(\uac00\uc124\uc740 \uc704\ubc18 \uc5c6\uc74c)",
+      "calibre": "fired",
+      "target_count": 11,
+      "other_rules": {},
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0115-ANT_05_1-t4c-eleven-via1-on-m1.gds",
+      "rule": "ANT_05_1",
+      "deck": "ANT",
+      "case_sha256": "606fd63196aa666b8bf1fd64ca439bf74419de4ed0c827bbcbe268971aa79197",
+      "calibre": "fired",
+      "target_count": 11,
+      "other_rules": {},
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0116-ANT_02_1-s1-m1-pieces-vertex-touch-at-contact.gds",
+      "rule": "ANT_02_1",
+      "deck": "ANT",
+      "case_sha256": "aebb30bbc57976ea133d66ddbba6c0405dd774f3fe174669f33fa7c5432d9777",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {},
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0117-ANT_02_2-p1a-poly-jumper-diodes-m2-ratio-1000.gds",
+      "rule": "ANT_02_2",
+      "deck": "ANT",
+      "case_sha256": "c8f34d70bda7b5d624fb159bc86c3143f2de669bc894dab1197be02de6209a54",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {},
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0118-ANT_03_2-p1a-poly-jumper-diodes-m2-ratio-1000.gds",
+      "rule": "ANT_03_2",
+      "deck": "ANT",
+      "case_sha256": "efb49c78e96e2b9f1df50a9628ea8fd56a29e470180f48bb3e3dbd91d8a0f022",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "ANT_02_2": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0119-ANT_02_2-p1b-poly-jumper-diodes-m2-ratio-3000.gds",
+      "rule": "ANT_02_2",
+      "deck": "ANT",
+      "case_sha256": "6dd930c5593041d73ac57454f96a6df921a4d56588007064b609d9d666c727e8",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "ANT_03_2": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0120-ANT_03_2-p1b-poly-jumper-diodes-m2-ratio-3000.gds",
+      "rule": "ANT_03_2",
+      "deck": "ANT",
+      "case_sha256": "d714f04cd726f8a88782098bcb0855ad48bdfb7e85295b2c703108aa749ed463",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "ANT_02_2": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0121-ANT_05_1-p2a-poly-jumper-diodes-via1-ratio-30.gds",
+      "rule": "ANT_05_1",
+      "deck": "ANT",
+      "case_sha256": "ac9117f44f9dd7d5a9ac4b632a9edf6987986a1ba85003f98a68f8f3a3f06408",
+      "calibre": "fired",
+      "target_count": 15,
+      "other_rules": {},
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0122-ANT_06_01-p2a-poly-jumper-diodes-via1-ratio-30.gds",
+      "rule": "ANT_06_01",
+      "deck": "ANT",
+      "case_sha256": "effcf8aadca25d3deb8f7e6ebccd12fd2022a27e018b605b7596994cd5a0c4f9",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "ANT_05_1": 15
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0123-ANT_05_1-p2b-poly-jumper-diodes-via1-ratio-100.gds",
+      "rule": "ANT_05_1",
+      "deck": "ANT",
+      "case_sha256": "305dd4965851081a4463c2c00226cd727c3831bfc159a4b6e746997fc3c17fd7",
+      "calibre": "fired",
+      "target_count": 50,
+      "other_rules": {
+        "ANT_06_01": 50
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0124-ANT_06_01-p2b-poly-jumper-diodes-via1-ratio-100.gds",
+      "rule": "ANT_06_01",
+      "deck": "ANT",
+      "case_sha256": "59f6458135de9787fae9e5b9631d38b70c42f463f9503a134957ca32f08bc035",
+      "calibre": "fired",
+      "target_count": 50,
+      "other_rules": {
+        "ANT_05_1": 50
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0125-ANT_02_3-p3a-poly-jumper-diodes-m3-ratio-1000.gds",
+      "rule": "ANT_02_3",
+      "deck": "ANT",
+      "case_sha256": "1b8897353e047fde840156b1724289ac94dc8f558f09e59e7e3bf3e0d4dfb4cb",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {},
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0126-ANT_03_3-p3a-poly-jumper-diodes-m3-ratio-1000.gds",
+      "rule": "ANT_03_3",
+      "deck": "ANT",
+      "case_sha256": "d2e5ebcf8c4ed9cf410dcf737330b18bef2765eb60e8994906ee68acafc348cd",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {
+        "ANT_02_3": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0127-ANT_02_3-p3b-poly-jumper-diodes-m3-ratio-33415.gds",
+      "rule": "ANT_02_3",
+      "deck": "ANT",
+      "case_sha256": "6a16887094e845fd49fc961f12450ec955f725d32240afa3ed298412476cd969",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "ANT_03_3": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0128-ANT_03_3-p3b-poly-jumper-diodes-m3-ratio-33415.gds",
+      "rule": "ANT_03_3",
+      "deck": "ANT",
+      "case_sha256": "c985fe7ce8403237c48589dd8812d3293052e6e92247ce855df4a0f5d044d001",
+      "calibre": "fired",
+      "target_count": 1,
+      "other_rules": {
+        "ANT_02_3": 1
+      },
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0129-ANT_02_1-d1-dbu-0.0005.gds",
+      "rule": "ANT_02_1",
+      "deck": "ANT",
+      "case_sha256": "c7d92d891e7c96bc9802e17bb7fd856e7e6b9c8f5ef178f1a3ca81452efef56f",
+      "calibre": "refused",
+      "target_count": null,
+      "other_rules": {},
+      "refused_reason": "Rule file precision 1000 is not consistent with database precision 2000 in input file fixture.gds."
+    },
+    {
+      "group": "C10",
+      "gds": "0130-ANT_02_1-g1-two-gates-share-m1-ratio-600-vs-300.gds",
+      "rule": "ANT_02_1",
+      "deck": "ANT",
+      "case_sha256": "1685c2419f6d2adbb528679330d88bdf86a6b261241733ee042f1eecf8be37ae",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {},
+      "refused_reason": null
+    },
+    {
+      "group": "C10",
+      "gds": "0131-ANT_05_1-g1-two-gates-share-via1-ratio-30-vs-15.gds",
+      "rule": "ANT_05_1",
+      "deck": "ANT",
+      "case_sha256": "7fbd331cd04eef3045e4ce06790b157b4412c45505f0b6556f54542fa6ba3d83",
+      "calibre": "clean",
+      "target_count": 0,
+      "other_rules": {},
+      "refused_reason": null
+    }
+  ]
+}
