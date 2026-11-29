@@ -358,6 +358,12 @@ MUTATION_META_KEYS = ('calibre_version', 'deck_sha256', 'corpus_tarball_sha256',
 GENERATORS = ('scripts/asic/mutate.py', 'scripts/asic/mutate_v2.py')
 MUTATION_GOLDENS = 'drc-mutations-*/golden.json'
 EMPTY_REASON = 'empty top cell: the mutation removed every shape, and KLayout DRC refuses an empty top'
+# Calibre fires 1.PWL.bad1 on a layout with no polygon on a layer it reads: its EXTENT is then the 1 x 1 um box at
+# the origin, an untapped substrate (fixture 0168-OFFGRID_FVTN-source-does-not-check-layer-16). It covers all 7
+# empty mutations, each firing 1.PWL.bad1 only: 0250-CONT-v5 and 0564/0565/0566/0568-VIA2 of drc-mutations-20261128,
+# 0348/0350-CONT of drc-mutations-20261128b. KLayout gives no verdict on an empty top (the gate fails), so that
+# Calibre verdict alone does not make an empty top a disagreement. Any other verified rule still does.
+EMPTY_LAYOUT_FIRES = frozenset({'1.PWL.bad1'})
 MUTATION_KO = {'match': '일치', 'mismatch': '불일치', 'excluded': '제외', 'not_regenerated': '이번에 만들지 않음(기준점 전용)',
                'geometry_changed': '형상 다름', 'missing': 'GDS 없음', 'klayout_error': 'KLayout 결과 없음'}
 
@@ -450,9 +456,9 @@ def compare_mutations(golden, geometry, klayout, verified, unavailable=None):
         elif shape['geometry_sha256'] != record['geometry_sha256']:
             item.update(verdict='geometry_changed', geometry_sha256=shape['geometry_sha256'])
         elif not shape['polygons']:
-            # KLayout refuses an empty top; an empty layout fires nothing, so Calibre firing a
-            # verified rule there is a disagreement, not an exclusion.
-            fired = [rule for rule in verified if record['rules_fired'].get(rule, 0)]
+            # KLayout refuses an empty top; an empty layout fires nothing but 1.PWL.bad1 (EMPTY_LAYOUT_FIRES),
+            # so Calibre firing another verified rule there is a disagreement, not an exclusion.
+            fired = [rule for rule in verified if record['rules_fired'].get(rule, 0) and rule not in EMPTY_LAYOUT_FIRES]
             if fired:
                 item['verdict'] = 'mismatch'
                 disagreements += [{'gds': gds, 'rule': rule, 'klayout': 0, 'calibre': record['rules_fired'][rule]}

@@ -25,7 +25,7 @@
 
 나머지 96개의 순서와 묶음은 저장소 밖 계획 문서에 두었다. 이 SPEC은 묶음 1만 다룬다.
 
-2026-11-28 묶음 3(active·poly·implant·contact 21개)을 같은 방식으로 옮겼다. 기록은 아래 "묶음 3" 절에 있다.
+2026-11-28 묶음 3(active·poly·implant·contact 21개)을 같은 방식으로 옮겼다. 기록은 아래 "묶음 3" 절에 있다. 2026-11-29 묶음 2(well·tap·poly antenna 8개)도 같은 방식으로 옮겼다. 기록은 아래 "묶음 2" 절에 있다.
 
 ## Why
 
@@ -250,8 +250,134 @@ deck 식을 유도층(`drc_geometry.py`)과 규칙 표(`drc_ports.py`)로 옮겼
 
 흐름 변경: 없음
 
+## 묶음 2 — well·tap·poly antenna 규칙 (2026-11-29)
+
+같은 방식으로 묶음 2를 옮겼다. 위 What~How는 묶음 1, 앞 절은 묶음 3 기록이고, 이 절이 묶음 2 기록이다.
+
+### What
+
+17-pad 칩에서 "위반 가능"(SPEC 0025)으로 남은 미이식 규칙 10개 중 8개를 옮겼다. 이미 받아 둔 Calibre 판정(C1a fixture 56개, C10 fixture 11개)과 모두 같아 8개 모두 `verified`다.
+
+| 규칙 | deck 줄 | 내용 | 구현 |
+| --- | --- | --- | --- |
+| `1.NWL.S.1` | 491 | 같은 전위 NWELL 간격 1.25 | 새 kind `nwell_space_same_net`: 넷마다 NWELL 묶음의 간격 + 한 다각형 안 홈(notch) |
+| `1.NWL.S.2` | 496 | 다른 전위 NWELL 간격 4, NWELL 저항(`RESNW`) 간격 4 | 새 kind `nwell_space_other_net`: 넷이 다른 NWELL끼리 간격 + `RESNW` 1층 간격 |
+| `1.NWL.bad2` | 513 | NWELL 안 P+ tap 금지(BJT·DIODE 제외) | 기존 `overlap` NWELL ∧ (poly와 닿지 않은 PACT − BJT − DIODE) |
+| `1.PWL.bad1` | 518 | PWELL(기판 포함) 조각마다 contact 있는 P+ tap | 새 kind `not_interacting_apart` |
+| `1.PWL.bad2` | 525 | PWELL 안 N+ tap 금지 | 기존 `overlap` (PWELL − BJT − DIODE) ∧ (poly와 닿지 않은 NACT) |
+| `2.ACT.E4` | 574 | NMOS의 PWELL 둘러싸기 1.4 | 새 kind `enclosure_overlapping`(OVERLAP 포함, PWELL과 겹치는 `NMOS_DECK`만) ↔ `PWELL` |
+| `2.ACT.E5` | 579 | P tap의 PWELL 둘러싸기 0.5 | 같은 kind, `PTAP_DECK` ↔ `PWELL` |
+| `3.PL1.ANT` | 679 | 게이트 넷의 PAREA/PGATE, NAREA/NGATE 넓이 비 > 200 | 새 kind `net_area_ratio` |
+
+| 결과 | 수 |
+| --- | --- |
+| verified DRC 규칙 | 145 → 153 (ANT 12개 포함 165) |
+| 미이식 DRC 규칙 | 64 → 56 |
+| fixture (`drc_cases.py`) | 1,070 → 1,137 (C1a에서 옮긴 56 + C10에서 옮긴 11) |
+| pending 정의 (`drc_cases_pending*.py`) | 370 → 303 (+ moved 521 → 588) |
+| 17-pad 칩·코어의 위반 가능 미이식 규칙(SPEC 0025) | 10 → 2 (`2.ACT.T1`·`T2`) |
+
+**옮기지 않은 2개.** `2.ACT.T1`·`2.ACT.T2`(MOS source·drain에서 같은 well의 tap까지 60 µm)는 미이식으로 남긴다. deck은 `SIZE TAP BY 2.0/29.0/29.0 INSIDE OF WELL STEP 0.3 TRUNCATE 0.3 BEVEL 4`로 tap을 well 안에서만 0.3 µm씩 키운다. KLayout에는 같은 연산이 없어 "0.3 µm씩 키우고 well로 자르기"를 되풀이해야 한다. 그런데 한 단계를 어떤 모양으로 키우는지(`TRUNCATE`·`BEVEL`의 뜻)를 지금 Calibre 판정이 가르지 못한다.
+
+- 2026-11-28 fixture 26개(C1a 18·C10 8, 꺾인 well 6개 포함)는 팔각(모서리를 0.3에서 자름)·16각·원 세 모양 모두에서 Calibre와 같다. 정사각형만 C10 `0046`(대각선 L∞ 45 µm, Calibre 위반)에서 틀린다.
+- 세 모양은 축·대각선이 아닌 방향에서 다르다. 22.5° 방향에서 팔각은 64.94 µm까지 덮고, 16각·원은 60 µm까지만 덮는다(최대 약 8%). 팔각을 고르면 Calibre가 원일 때 위반을 놓친다.
+- 그래서 가르는 도형 묶음 C15(22.5°·11.25°·45° 거리 문턱, 꺾인 well 문턱)를 저장소 밖에 준비했다. 서버에서 돌리지 않았다.
+- 참고(Calibre 근거 아님): 팔각 모형으로 17-pad 칩·코어(C13)는 0건이고, 60 µm를 39 µm로 줄여도 0건이다. 모양 차이(8% 이내)가 이 칩의 판정을 바꾸지는 않는다. 팔각 모형은 칩에서 약 10~13초가 더 든다.
+
+### How
+
+deck 식을 유도층(`drc_geometry.py`)과 규칙 표(`drc_ports.py`)로 옮겼다. 기존 verified 규칙의 kind와 유도층은 바꾸지 않았다. 바꾼 공통 부분은 기판 범위(`EXTENT`) 하나다(아래).
+
+- **`2.ACT.E4`·`E5`는 PWELL과 겹치는 안쪽 도형만 잰다(`enclosure_overlapping`).** deck `Enc_check NMOS PWELL`·`Enc_check PTAP PWELL`의 Calibre `ENC`는 PWELL 밖에 통째로 있는 도형을 재지 않는다. 기존 `enclosure` kind(KLayout `enclosing_check`)는 그런 도형의 변도 그 너머 PWELL 변과 짝짓는다. 1차 변형본 `0054-CLKBUFX4-v3`(POLY1을 0.8 µm 올림)에서 N+ tap 줄이 NMOS가 되어 NWELL 안에 통째로 들었고, NWELL이 도형 범위의 세 변까지 닿아 기판 PWELL이 그 둘레에 0.01 µm 띠로 남았다. 기존 kind는 NMOS 왼쪽 변과 띠의 바깥 변을 짝지어 `2.ACT.E4` 1건(0.52 < 1.4)을 냈고, Calibre는 `2.ACT.bad2`만 내고 `E4`는 0건이었다. 그래서 두 규칙만 새 kind로 옮겼다. 일부만 PWELL에 걸친 도형은 그대로 OVERLAP으로 위반이다(C1a `0056`). 기존 `enclosure`를 쓰는 verified 규칙(CONT·VIA 등)은 바꾸지 않았다. 회귀 시험은 `Batch2Tests.test_nmos_wholly_outside_pwell_is_not_measured`(이 변형본을 줄인 도형)다.
+
+- **기판 범위(`BULK = SIZE EXTENT BY 0.01`).** 지금까지는 `top.bbox()`(모든 층과 텍스트 라벨)로 근사했다. Calibre `EXTENT`는 Calibre가 읽는 층(`DRAWN_LAYERS`, deck 층 중 FVTN을 뺀 것)의 다각형 범위다. 선언하지 않은 63층(C10 `0033`)과 선언만 하고 쓰지 않는 42층(`0034`)의 먼 상자는 넣지 않는다(둘 다 Calibre `2.ACT.E4` 위반, 예전 근사는 0건). CHIPBOUNDARY(0층) 틀은 넣는다(`0032`·`0036`). 텍스트 라벨은 넣지 않는데, 이것은 Calibre 근거가 없는 가정이다. C10 근거는 63·42층 다각형과 CHIPBOUNDARY뿐이고, "먼 텍스트는 범위를 넓히지 않는다"는 KLayout 시험(`extent-far-label`)만 있다. 틀렸다면 KLayout 기판이 Calibre보다 작아져 `2.ACT.E4`·`E5`를 더 내는 쪽이다(놓침은 격자 밖 텍스트가 `OFFGRID_PWELL`을 내는 경우뿐). 다음 기준점 묶음에 "읽는 층의 먼 텍스트", "계층 셀만 먼 곳에 있음"을 넣는다. 읽는 층에 다각형이 하나도 없으면 Calibre는 원점의 1×1 µm 상자를 쓴다(첫 golden `0168-OFFGRID_FVTN-…`: FVTN 상자 하나뿐인 GDS에서 `1.PWL.bad1` 마커가 −0.01..1.01). KLayout도 그대로 따른다.
+  - 기존 verified 규칙 중 기판 PWELL을 쓰는 것은 `2.ACT.bad3`(겹침만 봄)와 `OFFGRID_PWELL`이다. Calibre golden이 있는 DRC fixture 1,009개에서 판정이 바뀐 것은 없다.
+- **INTERACT는 묶음 3처럼 꼭짓점 맞닿음을 빼고 본다**(`interacting_strict`, C10 근거). 그래서 deck의 `NMOS`·`PTAP`·`NTAP`·`PAREA`·`NAREA`·`SD_ACT`를 이 묶음에서 새로 만든다(`NMOS_DECK`·`PTAP_DECK`·`NTAP_DECK` 등). 기존 verified 규칙의 `NMOS`·`PTAP`·`NTAP`(KLayout `interacting`)는 그대로다.
+- **`1.PWL.bad1`은 PWELL 조각마다 판정한다.** KLayout 병합은 꼭짓점 하나로 닿은 두 조각을 한 다각형으로, Calibre는 두 다각형으로 본다(C10 `0116`, MET1). 그런 조각이 있으면 어느 조각에 tap이 있는지가 달라질 수 있다. 근거가 없으므로 입력 오류로 둔다(`not_interacting_apart`).
+- **NWELL 전위(`1.NWL.S.1`·`S.2`).** deck의 `CONNECT`(425~437행)로 넷을 만들고, `SCONNECT NTAP NWELL BY CONT`로 NWELL에 tap의 넷을 준다.
+  - 넷 연결은 antenna 이식(SPEC 0020)의 코드를 그대로 쓴다. `drc_antenna.py`의 맞닿음 검사를 `touch_links()`로 떼어 냈고(antenna 동작은 같음), `_Nets`로 넷을 만든다. 겹치면 잇고, MET1에 맞닿기만 한 CONT는 잇지 않는다(C10 `0109`~`0112`, 이 묶음의 `0047`~`0049`). 그 밖의 `BY` 쌍(CONT–NTAP·NISD·PAREA 등, VIA–금속)의 맞닿음과 `CONNECT a b`의 꼭짓점 맞닿음은 근거가 없어 입력 오류다.
+  - `CONNECT ESD_GATE ESD_ACT`는 두 층끼리만 잇고 금속·tap과는 잇지 않으므로 NWELL 전위와 게이트 넷에 영향이 없다. 넣지 않았다.
+  - NWELL 다각형의 넷 = 그 안에서 CONT가 겹친 NTAP의 넷. tap이 없는 NWELL은 저마다 다른 넷이다(C1a `0005`·`0012`). 한 NWELL이 넷이 다른 contact tap을 둘 이상 가지면 `SCONNECT`가 어느 넷을 주는지 근거가 없어 입력 오류다. 꼭짓점으로만 닿은 NWELL 조각도 입력 오류다.
+  - `S.1`은 같은 넷 NWELL끼리(다각형 사이)와 한 다각형의 홈을, `S.2`는 넷이 다른 NWELL끼리를 잰다. 두 층 EXT처럼 차폐하지 않는다.
+  - 서로 다른 NWELL 다각형이 4 µm 안에 하나도 없으면 넷을 만들지 않는다(`S.1`은 홈만, `S.2`는 `RESNW`만 남음).
+- **`3.PL1.ANT`(`NET AREA RATIO PAREA PGATE > 200`, NAREA/NGATE도 같음).** 같은 넷에서 PAREA 넓이 합 / PGATE 넓이 합을 배정밀도로 계산해 `>`로 비교한다(ratio 200.00 Calibre 없음, 200.01 위반). PAREA와 NAREA는 다른 층이라 같은 poly여도 따로 잰다. MET1로 이은 두 번째 게이트는 넷의 게이트 넓이에 더해진다(C1a `0146`, Calibre 없음).
+  - 게이트는 자기 poly 다각형 하나에만 이어지므로 넷의 비는 그 넷 poly 다각형들의 비 중 가장 큰 것을 넘지 못한다. poly 다각형 하나의 비가 199를 넘는 것이 없으면 넷을 만들지 않는다. 칩과 코어는 이 경우라 넷 추출 없이 끝난다.
+- fixture 56개를 `drc_cases_pending_c1a.py`에서 `drc_cases.py`(`1070`~`1125`, 함수 `c1a_wells`)로 옮겼다. 그 파일의 도우미와 7개 규칙 절만 순서대로 옮겼다(`math.floor(v*100+1e-6)/100`은 같은 실수가 나오는 `(v*100+1e-6)//1/100`). C10 11개는 생성기 출력 dict를 그대로 적었다(`1126`~`1136`). 67개의 `case_sha256`은 Calibre가 읽은 정의와 순서까지 같다. 고친 정의는 0이다.
+- golden은 고치지 않았다. pending golden 두 개에서 8개 규칙의 항목을 순서·내용 그대로 `golden/drc-fixtures-20261128h/`(C1a 56)와 `golden/drc-fixtures-20261128i/`(C10 11)로 옮겼다. 8개 규칙은 `MOVED_RULES`와 `drc-rules.json`에서 verified다.
+- **변형본의 빈 최상위 셀.** 도형을 모두 지운 변형본 7개(1차 `0250-CONT-v5`·`0564`·`0565`·`0566`·`0568-VIA2`, 2차 `0348`·`0350-CONT`)에서 Calibre는 모두 `1.PWL.bad1` 하나만 낸다(읽는 층에 다각형이 없으면 EXTENT가 원점 1 µm 상자). KLayout은 빈 셀을 판정하지 않고 실패한다. `check-mutations`는 빈 셀에서 Calibre가 verified 규칙을 내면 불일치로 보는데, 이 규칙만 낸 경우는 제외로 둔다(`reliability.py`의 `EMPTY_LAYOUT_FIRES`). 이 예외가 없으면 7개 모두 불일치다. 다른 verified 규칙을 내면 여전히 불일치다. 다각형이 0개인 변형본에만 적용되며 칩 경로(`drc.py`·`drc_audit.py`)는 이 함수를 쓰지 않는다.
+- 입력 검사는 묶음 1·4의 처리(dbu·datatype·빈 입력·전역 플래그)를 그대로 따른다.
+
+### 판정할 수 없는 입력 (묶음 2, 입력 오류)
+
+| 입력 | 규칙 | 이유 |
+| --- | --- | --- |
+| 꼭짓점 하나로만 닿은 NWELL 조각 | `1.NWL.S.1`·`S.2` | Calibre가 두 다각형·두 넷으로 보는지 근거 없음 |
+| 꼭짓점 하나로만 닿은 PWELL 조각 | `1.PWL.bad1` | 조각마다 tap이 필요한지 근거 없음 |
+| 넷이 다른 contact tap을 둘 이상 가진 NWELL | `1.NWL.S.1`·`S.2` | `SCONNECT`가 어느 넷을 주는지 근거 없음. 대표 사례는 양 끝 tap의 넷이 다른 NWELL 저항(`RESNW`)이다. deck이 예상한 정상 소자지만 4 µm 안에 다른 NWELL이 있으면 넷을 만들게 되어 입력 오류로 끝난다(혼자 있으면 판정함). 놓침은 아니고 한계다. C15 B4의 Calibre 판정이 오면 해제를 검토한다 |
+| CONT가 NTAP·PTAP·NISD·PISD·PAREA·NAREA에, VIA가 금속에 맞닿기만 함 | `1.NWL.S.*`·`3.PL1.ANT`(넷을 만들 때만) | `CONNECT … BY` 맞닿음의 근거는 CONT–MET1뿐(SPEC 0020) |
+| source·drain 조각이 게이트에 꼭짓점으로만 닿음 | 같음 | `NISD = … TOUCH NGATE`의 꼭짓점 처리 근거 없음 |
+
+넷을 만들지 않는 경우(4 µm 안 NWELL 쌍 없음, 비 199 넘는 poly 없음)에는 아래 세 줄을 검사하지 않는다. 그 경우 판정이 넷에 기대지 않기 때문이다. 칩·코어 GDS 6개에는 위 입력이 없다.
+
+### Calibre로 확인하지 않은 형상 (묶음 2)
+
+위 해석은 C1a fixture 56개, C10 fixture 11개에서 Calibre와 같다는 뜻이다. 다음은 아직 fixture가 없다. C15 묶음에 넣었다.
+
+| 형상 | KLayout 지금 판정 | Calibre와 다를 수 있는 점 |
+| --- | --- | --- |
+| 위 입력 오류 표 다섯 줄 | 입력 오류(게이트 실패) | 판정이 아니라 거부. 놓침 쪽은 아니다 |
+| poly 하나가 PMOS·NMOS 게이트를 함께 지남 | PAREA/PGATE, NAREA/NGATE를 따로 잼 | deck 글자 그대로의 해석. fixture 없음 |
+| 게이트 없는 poly가 게이트 poly에 꼭짓점으로만 닿음 | 다른 poly(넓이에 넣지 않음) | C10 `0116`(MET1)과 같은 처리. poly는 fixture 없음 |
+| `2.ACT.E4`·`E5`의 PWELL이 NWELL·기판 경계 밖으로 나간 NMOS·tap | `enclosure_overlapping`의 OVERLAP으로 위반(C1a `0056` 같음) | NWELL 안에 통째로 든 NMOS는 `E4`가 재지 않고 `2.ACT.bad2`가 냄. 근거는 fixture가 아니라 1차 변형본 `0054-CLKBUFX4-v3` 하나(Calibre `bad2` 1, `E4` 0) |
+| `1.NWL.S.2`의 `ABUT>0<90` | 두 NWELL은 닿지 않으므로(입력 오류) 해당 없음 | — |
+
+### 합격 조건과 검증 (묶음 2)
+
+1. fixture 67개(C1a 56 + C10 11) 모두 KLayout 판정 = Calibre 판정. 제외 0.
+2. 8개 규칙의 대상 밖 발동이 Calibre golden이 있는 DRC fixture 전부와 pending fixture에서 Calibre와 같다(기록).
+3. 칩 GDS(17-pad·28-pad 코어·칩, v2 두 판)에서 KLayout 153개 규칙 결과가 Calibre DRC와 같다(v2 seal ring 판만 `1.PWL.bad1` 1건, 양쪽 같음).
+4. `check-pending` 통과(303 정의 + 588 moved = 891, 정의 중 4개는 Calibre 거부 제외).
+5. 변형본 두 golden(`check-mutations --kit`, 2차는 `--core-gds`로 코어 창까지)에서 verified DRC 규칙 153개 모두 불일치 0. 리뷰 전에는 돌리지 않았고, 리뷰 대조에서 `2.ACT.E4` 1건(1차 `0054-CLKBUFX4-v3`)이 KLayout만 위반이라 고친 뒤 끝까지 돌렸다(아래).
+6. 기준점 PR이라 `baseline-guard`가 실패한다(SPEC 0019의 기준점 PR 우회 머지 대상).
+
+### 실행 결과 (묶음 2, 2026-11-29, 로컬, KLayout 0.28.16)
+
+| 명령 | 결과 |
+| --- | --- |
+| 첫 대조(pending 67개, 대상 8개 규칙) | 67개 모두 대상 규칙 일치, 8개 규칙끼리의 대상 밖 발동도 일치 |
+| pending 전체 370개 × 구현 규칙 153개 | 대상 밖 발동 모두 Calibre와 같음. 4개는 Calibre 입력 거부(자기 교차)이고 KLayout도 입력 오류 |
+| 8개 규칙 × Calibre golden이 있는 DRC fixture 1,009개 | 처음 1개 다름: 첫 golden `0168`(FVTN 상자만)에서 Calibre만 `1.PWL.bad1`. 읽는 층이 비면 원점 1 µm 상자로 고친 뒤 0개 |
+| 예전 기판 근사(`top bbox`)로 같은 대조 | C10 `0033`·`0034`에서 `2.ACT.E4`를 놓침. 나머지는 같음 |
+| `drc_selftest` → `reliability.py check` | fixture 1,137개 통과, verified 165개(DRC 153 + ANT 12) 모두 match |
+| `check-pending` | 891 = 303 정의 + 588 moved, 정의 중 4개 Calibre 거부 제외, 통과 |
+| 8가지 회전·반사(`Batch2Tests`) | 67 × 8 = 536회 모두 fixture의 Calibre 판정과 같음 |
+| 칩 GDS 6개, 153개 규칙 | 17-pad 코어 `5d464abf…`·칩 `b0f6a841…`(C13), 28-pad 코어 `fa6ab910…`·칩 `967bcad6…`, v2 `521a5010…`: 0건. v2 seal ring `be472028…`: `1.PWL.bad1` 1건(Calibre도 1건) |
+| 칩 GDS 6개, 넷을 억지로 만든 실행 | 맞닿음·`SCONNECT` 입력 오류 없음, `1.NWL.S.*`·`3.PL1.ANT` 0건. 넷 추출이 필요한 칩이 오면 칩 감사가 20~30초 늘어난다 |
+| `drc_audit.py` 시간(C13, 같은 기계에서 main과 번갈아 두 번) | 코어 main 10.6~11.3초 / 이 브랜치 10.8~11.6초, 칩 36.1~37.6초 / 36.5~37.2초. 위반 가능 미이식 10 → 2 |
+| `2.ACT.T1`·`T2` 시험 구현(저장소 밖) | fixture 26개가 팔각·32각 원 모형 모두에서 Calibre와 같음, 정사각형은 `0046` 하나 다름. C13 칩·코어 0건(60 µm를 39 µm로 줄여도 0건), 칩에서 10~13초 |
+| 새 clone `1ffcfa5`(main `6dad7a5` 머지 뒤): `tests/asic` | 428 OK(7 건너뜀) |
+| 같은 clone: `run_asic.py --target chip --gate` | 종료 0, 상태 incomplete. unsupported는 허용된 3개(`asic-drc`: 코어·칩 위반 가능 2개 `2.ACT.T1`·`T2`, `asic-chip-timing`, `asic-pinmap`). 칩 GDS `b0f6a841…`(C13 Calibre 칩과 같은 파일). 그 코어·칩 `drc_audit.py` 오류 마커 0(7초·26초) |
+| `baseline_guard.py --base origin/main` | 종료 1, 예상 위반 17건(규칙 8개 unported → verified, 기준 파일 추가 4·수정 4, `reliability.py` 수정) |
+| `tests/policy`, `check-docs` | 통과 |
+
+리뷰(C1) 뒤 다시 확인한 것(2026-11-29, WSL 새 clone, KLayout 0.28.16, `--jobs 2`):
+
+| 명령 | 결과 |
+| --- | --- |
+| `2.ACT.E4`·`E5`를 `enclosure_overlapping`으로 옮김 | 변형본 `0054-CLKBUFX4-v3`: 예전 kind `E4` 1건 → 0건(Calibre `E4` 0, `2.ACT.bad2` 1). 줄인 도형의 회귀 시험 `Batch2Tests.test_nmos_wholly_outside_pwell_is_not_measured` |
+| `tests.asic.test_drc_geometry` | 27개 OK(8방향 536회 포함) |
+| `drc_selftest` → `reliability.py check` | fixture 1,137 pass, verified 165개 모두 match(1,133 일치·4 제외) |
+| `check-pending` | 891 = 303 + 588 moved, 4 제외, pass |
+| `check-mutations` 1차 golden | 통과. 609 GDS × 153 = 93,177 판정(둘 다 위반 1,272 · 둘 다 없음 91,905 · 한쪽만 0), 제외 86(Calibre 거부 81 + 빈 셀 5), 882초 |
+| `check-mutations` 2차 golden(키트 셀만, CI와 같음) | 통과. 602 GDS × 153 = 92,106(1,197 · 90,909 · 0), 제외 2(빈 셀), 기준점 전용 196, 884초 |
+| `check-mutations` 2차 golden `--core-gds`(코어 sha256 `fa6ab910…` 일치) | 통과. 798 GDS × 153 = 122,094(3,693 · 118,401 · 0), 제외 2, 1,044초 |
+| 변형본에서 8개 규칙의 발동 | 1차 363회 · 2차 키트 셀 245회 · 코어 창 343회, 모두 Calibre와 같음. `1.NWL.S.1`은 어디서도, `1.NWL.S.2`는 코어 창 1회, `3.PL1.ANT`는 코어 창 6회만 Calibre가 냈다. 이 셋의 위반 쪽 근거는 대부분 fixture다 |
+| 17-pad 칩 `drc_audit.py`(C13 `ternary8_sop28.gds`, `b0f6a841…`) | 오류 마커 0, 구현 153개, 위반 가능 미이식 2개(`2.ACT.T1`·`T2`) |
+
+흐름 변경: 없음
+
 ## RFC 확인
 
 RFC 0001의 연산·통신·오류·리셋 규칙과 정답 모델은 바꾸지 않는다. RTL을 바꾸지 않고 검사만 더한다.
 
-RFC 0002 DOC01~DOC04에 따라 이 문서는 구현 계획과 결과 기록이며 제작 규약을 정하지 않는다. 113개 규칙 verified는 키트 DRC deck 범위에서 KLayout 판정이 Calibre와 같다는 근거일 뿐 제출 승인이 아니다. 96개 규칙과 전역 플래그는 아직 KLayout에 없다. 묶음 3·4(SPEC 0023) 뒤에는 145개 규칙이 verified이고 64개 규칙이 남는다(전역 입력 플래그는 SPEC 0023의 입력 검사). 묶음 3의 verified도 C1a·C10 fixture 형상과 변형본 범위의 근거이며, 위 "Calibre로 확인하지 않은 형상 (묶음 3)"은 그 밖이다. 사실(Calibre 결과)과 구현 판단(deck 해석)을 나눠 적었다. PR01·AUTO01에 따라 기능 브랜치에서 PR로 검토받고, 기준 파일 변경은 SPEC 0019대로 도재겸이 근거를 확인한 뒤 우회 머지한다. 에이전트는 머지하지 않는다.
+RFC 0002 DOC01~DOC04에 따라 이 문서는 구현 계획과 결과 기록이며 제작 규약을 정하지 않는다. 113개 규칙 verified는 키트 DRC deck 범위에서 KLayout 판정이 Calibre와 같다는 근거일 뿐 제출 승인이 아니다. 96개 규칙과 전역 플래그는 아직 KLayout에 없다. 묶음 3·4(SPEC 0023) 뒤에는 145개 규칙이 verified이고 64개 규칙이 남는다(전역 입력 플래그는 SPEC 0023의 입력 검사). 묶음 2 뒤에는 153개가 verified이고 56개가 남는다. 묶음 2의 verified도 C1a·C10 fixture 형상의 근거이며, "Calibre로 확인하지 않은 형상 (묶음 2)"와 미이식으로 남긴 `2.ACT.T1`·`T2`는 그 밖이다. 묶음 3의 verified도 C1a·C10 fixture 형상과 변형본 범위의 근거이며, 위 "Calibre로 확인하지 않은 형상 (묶음 3)"은 그 밖이다. 사실(Calibre 결과)과 구현 판단(deck 해석)을 나눠 적었다. PR01·AUTO01에 따라 기능 브랜치에서 PR로 검토받고, 기준 파일 변경은 SPEC 0019대로 도재겸이 근거를 확인한 뒤 우회 머지한다. 에이전트는 머지하지 않는다.

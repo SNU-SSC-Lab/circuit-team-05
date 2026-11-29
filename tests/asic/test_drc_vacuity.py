@@ -208,7 +208,7 @@ class CommittedAnalysisTests(unittest.TestCase):
             (ROOT/'verification/reliability/unverified.json').read_text(encoding='utf-8'))['items']}
         for rule in marker:
             self.assertIn(rule.split('.', 1)[1].split('.', 1)[1], items['esd-marker-absent']['what'], rule)
-        self.assertEqual((len(result['impossible']), len(result['possible'])), (38, 10))
+        self.assertEqual((len(result['impossible']), len(result['possible'])), (38, 2))  # 2.ACT.T1/T2 (SPEC 0021)
 
     @unittest.skipUnless(os.environ.get('SSC_TEST_NSPL_KIT'), 'needs SSC_TEST_NSPL_KIT (unpacked kit folder)')
     def test_equals_the_kit_deck_analysis(self):
@@ -358,7 +358,9 @@ class CensusTests(unittest.TestCase):
         self.assertEqual(v.present(layers), {11, 32})
         unported = v.unported(CATALOG)
         self.assertEqual(sorted(result['unported_possible']+list(result['unported_impossible'])), sorted(unported))
-        self.assertIn('1.PWL.bad1', result['unported_possible'])  # PWELL includes PSUB: never impossible
+        # 1.PWL.bad1 (PWELL includes PSUB: never impossible) is ported since batch 2 (SPEC 0021); the unported
+        # rules left all need a layer this GDS lacks (2.ACT.T1: NWELL, PSD; 2.ACT.T2: NSD).
+        self.assertEqual(result['unported_possible'], [])
         for rule in [r for r in unported if r.startswith(('15.CAP', '16.PNP', '19.IO'))]:
             self.assertIn(rule, result['unported_impossible'])
         self.assertNotEqual(result['status'], 'pass')

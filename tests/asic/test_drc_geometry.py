@@ -550,5 +550,107 @@ class Batch3ReviewTests(unittest.TestCase):
         self.assertGreater(self.result['s3-abutting-gates']['7.CONT.S3'][0], 0)
 
 
+
+# Runs inside KLayout: shapes are [layer, box] or [layer, ['text', x, y]] (a label) at dbu 0.001; records the
+# rule errors or the ValueError text.
+BATCH2_BATCH = '''
+import json, os, sys
+sys.path.insert(0, os.environ['SSC_TEST_ASIC'])
+import pya
+from drc_geometry import check
+result = {}
+for case in json.loads(os.environ['SSC_TEST_CASES']):
+    layout = pya.Layout()
+    layout.dbu = .001
+    top = layout.create_cell('t')
+    for layer, shape in case['shapes']:
+        if shape[0] == 'text':
+            top.shapes(layout.layer(layer, 0)).insert(pya.DText('VDD', pya.DTrans(shape[1], shape[2])))
+        else:
+            top.shapes(layout.layer(layer, 0)).insert(pya.DBox(*shape))
+    try:
+        rules = check(layout, top, case['rules'])['rules']
+        result[case['name']] = {rule: rules[rule]['errors'] for rule in case['rules']}
+    except ValueError as error:
+        result[case['name']] = {'error': str(error)}
+with open(os.environ['SSC_TEST_OUT'], 'w') as stream:
+    json.dump(result, stream)
+'''
+# DRC deck batch 2 (SPEC 0021): well, tap and poly-antenna rules.
+BATCH2_RULES = ['1.NWL.S.1', '1.NWL.S.2', '1.NWL.bad2', '1.PWL.bad1', '1.PWL.bad2', '2.ACT.E4', '2.ACT.E5', '3.PL1.ANT']
+
+
+def ntap(x, y, metal=True):
+    """Contacted N+ tap 1.6 um square at (x, y); MET1 over the contact unless metal=False."""
+    shapes = [[11, [x, y, x+1.6, y+1.6]], [14, [x-.5, y-.5, x+2.1, y+2.1]], [31, [x+.5, y+.5, x+1.1, y+1.1]]]
+    return shapes+([[32, [x-.1, y-.1, x+1.7, y+1.7]]] if metal else [])
+
+
+@unittest.skipUnless(shutil.which('klayout'), 'KLayout is not installed')
+class Batch2Tests(unittest.TestCase):
+    """Batch 2: every Calibre fixture under 8 orientations, the EXTENT of the read layers, and the inputs no
+    Calibre result covers (input errors, not verdicts)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.orientations = run_cases(BATCH2_RULES, ORIENTATION_BATCH)
+        ptap = [[11, [-4, 0, -2.4, 1.6]], [15, [-4.5, -.5, -1.9, 2.1]], [31, [-3.5, .5, -2.9, 1.1]],
+                [32, [-4.1, -.1, -2.3, 1.7]]]
+        nmos = [[11, [0, 0, 4.5, 2]], [14, [-.5, -.5, 5, 2.5]], [12, [2, -.5, 2.5, 2.5]]]
+        wells = [[2, [0, 10, 6, 18]], [2, [8, 10, 14, 18]]]  # two NWELLs 2 um apart
+        cls.result = run_cases([
+            # EXTENT: a label far away does not widen the substrate (top.bbox() did), a CHIPBOUNDARY box does
+            dict(name='extent-plain', rules=['2.ACT.E4'], shapes=ptap+nmos),
+            dict(name='extent-far-label', rules=['2.ACT.E4'], shapes=ptap+nmos+[[32, ['text', 60, 60]]]),
+            dict(name='extent-frame', rules=['2.ACT.E4'], shapes=ptap+nmos+[[0, [-20, -20, 30, 30]]]),
+            # two NWELL pieces that meet at one vertex
+            dict(name='nwell-vertex', rules=['1.NWL.S.1'],
+                 shapes=ptap+[[2, [0, 10, 6, 18]], [2, [6, 18, 12, 26]]]+ntap(2, 12)+ntap(8, 20)),
+            # one NWELL holding contacted taps of two nets, another NWELL 2 um away
+            dict(name='sconnect-two-nets', rules=['1.NWL.S.2'],
+                 shapes=ptap+[[2, [0, 10, 6, 30]], [2, [8, 10, 14, 30]]]+ntap(2, 12)+ntap(2, 26)+ntap(10, 12)),
+            dict(name='two-wells', rules=['1.NWL.S.2'], shapes=ptap+wells+ntap(2, 12)+ntap(10, 12)),
+            # the tap contact only abuts the N+ tap: CONNECT ... BY CONT has no Calibre result for that
+            dict(name='contact-abuts-tap', rules=['1.NWL.S.2'],
+                 shapes=ptap+wells+ntap(2, 12)+[[11, [10, 12, 11.6, 13.6]], [14, [9.5, 11.5, 12.1, 14.1]],
+                                                [31, [11.6, 12.5, 12.2, 13.1]], [32, [11.5, 12.4, 12.3, 13.2]]]),
+            # two PWELL islands (holes of one NWELL) that meet at one vertex
+            dict(name='pwell-vertex', rules=['1.PWL.bad1'],
+                 shapes=ptap+[[2, [10, 0, 30, 4]], [2, [10, 4, 14, 20]], [2, [10, 20, 30, 24]], [2, [26, 4, 30, 20]],
+                              [2, [14, 12, 20, 20]], [2, [20, 4, 26, 12]]]),
+            # Mutation 0054-CLKBUFX4-v3 of drc-mutations-20261128, reduced: POLY1 moved up onto the N+ tap row,
+            # which is now an NMOS lying wholly in an NWELL that reaches the EXTENT on three sides. Calibre fired
+            # 2.ACT.bad2 and not 2.ACT.E4. The plain enclosure kind fired 2.ACT.E4 here (the NMOS edge against
+            # the outer edge of the 0.01 um substrate band, 0.52 < 1.4).
+            dict(name='e4-nmos-in-nwell', rules=['2.ACT.E4', '2.ACT.bad2'],
+                 shapes=[[2, [-1.31, 18, 33.3, 37.4]], [11, [-.8, 35.1, 32.8, 36.9]], [14, [-1.3, 34.6, 33.3, 37.4]],
+                         [12, [18.4, 20, 18.9, 35.4]], [11, [-.8, -.9, 32.8, .9]], [15, [-1.3, -1.4, 33.3, 1.4]],
+                         [31, [-.3, -.3, .3, .3]], [32, [-.9, -1, .9, 1]]]),
+        ], BATCH2_BATCH)
+
+    def test_every_orientation_gives_the_calibre_verdict(self):
+        self.assertEqual(len(self.orientations), (56+11)*8)  # C1a moved fixtures + C10 fixtures
+        self.assertEqual({row[0] for row in self.orientations}, set(BATCH2_RULES))
+        self.assertEqual([row[:4] for row in self.orientations if row[4] != row[5]], [])
+
+    def test_extent_is_the_read_layers(self):
+        # NMOS ACT 0.5 inside the NSD edge, the extent: PWELL enclosure 0.51 < 1.4 (C10 0031)
+        self.assertGreater(self.result['extent-plain']['2.ACT.E4'], 0)
+        self.assertEqual(self.result['extent-far-label'], self.result['extent-plain'])
+        self.assertEqual(self.result['extent-frame']['2.ACT.E4'], 0)
+
+    def test_nmos_wholly_outside_pwell_is_not_measured(self):
+        self.assertEqual(self.result['e4-nmos-in-nwell'], {'2.ACT.E4': 0, '2.ACT.bad2': 1})
+
+    def test_two_wells_are_judged(self):
+        self.assertGreater(self.result['two-wells']['1.NWL.S.2'], 0)  # different nets 2 um apart
+
+    def test_inputs_without_calibre_evidence_are_errors(self):
+        for name, text in [('nwell-vertex', 'meet at a vertex only'), ('sconnect-two-nets', 'SCONNECT ambiguous'),
+                           ('contact-abuts-tap', 'no Calibre result fixes'), ('pwell-vertex', 'meet at a vertex only')]:
+            with self.subTest(name=name):
+                self.assertIn(text, self.result[name].get('error', ''))
+
+
 if __name__ == '__main__':
     unittest.main()

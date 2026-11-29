@@ -598,26 +598,26 @@
       "body_sha256": "9f27dff0492e1e8081b0f489275b6f3d09713e853cc4d9a2833106707dd0b848",
       "description": "Minimum NWELL space for same potential is 1.25um",
       "id": "1.NWL.S.1",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": true,
-      "remaining": "전위·net 연결을 구분하는 추출과 원본 도구 기준 결과 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 7
     },
     {
       "source_line": 496,
       "body_sha256": "b4f936edc6ceb04cb2b161003f2f1310e63fb1b13016717834fac1599f5b580f",
       "description": "Minimum NWELL space for different potential or NWELL resistor is 4um",
       "id": "1.NWL.S.2",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": true,
-      "remaining": "전위·net 연결을 구분하는 추출과 원본 도구 기준 결과 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 11
     },
     {
       "source_line": 502,
@@ -650,39 +650,39 @@
       "body_sha256": "583c37ffea7ef6fa45727088bb628b264344e99b96fcb6956d438c5b98126e56",
       "description": "NWELL must have not ptap.",
       "id": "1.NWL.bad2",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": false,
-      "remaining": "원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 7
     },
     {
       "source_line": 518,
       "body_sha256": "d7ef3ecac0c8984308f94ab33f7f680bbd7918074f80aa779e6e43b4730cd75b",
       "description": "PWELL must have tap.",
       "id": "1.PWL.bad1",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": false,
-      "remaining": "원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 11
     },
     {
       "source_line": 525,
       "body_sha256": "ebc1162ad616a6a377af426d47b25f6b5fc756e7b1dd67d52845a27fe5534fce",
       "description": "PWELL must have not ntap.",
       "id": "1.PWL.bad2",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": false,
-      "remaining": "원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 7
     },
     {
       "source_line": 534,
@@ -780,26 +780,26 @@
       "body_sha256": "86d13fc77a31de70b92af47b12b780e718aeefddfcd9e44e43bc4dddd6b37c20",
       "description": "Minimum PWELL overlap of ACT(N-type) 1.4um",
       "id": "2.ACT.E4",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": false,
-      "remaining": "원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 10
     },
     {
       "source_line": 579,
       "body_sha256": "cc336f9bb1db8876d63e023c49b09ef5ef797b9d69d6c642a006d9900701e54f",
       "description": "Minimum PWELL overlap of ACT(N-type) 0.5um",
       "id": "2.ACT.E5",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": false,
-      "remaining": "원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 6
     },
     {
       "source_line": 585,
@@ -809,7 +809,7 @@
       "implementation": "unported",
       "assura_label": true,
       "converted_label": false,
-      "remaining": "원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요",
+      "remaining": "SIZE … INSIDE OF … STEP 0.3 TRUNCATE 0.3 BEVEL 4의 한 단계 성장 모양(팔각·16각·원)을 2026-11-28 fixture 26개가 가르지 못함(정사각형만 배제). 축·대각선 밖 방향과 꺾인 well 문턱의 Calibre 판정(C15) 필요(SPEC 0021 묶음 2 절)",
       "golden_compared": false,
       "legacy_coverage": "미실행",
       "fixture_definitions": 0
@@ -822,7 +822,7 @@
       "implementation": "unported",
       "assura_label": true,
       "converted_label": false,
-      "remaining": "원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요",
+      "remaining": "SIZE … INSIDE OF … STEP 0.3 TRUNCATE 0.3 BEVEL 4의 한 단계 성장 모양(팔각·16각·원)을 2026-11-28 fixture 26개가 가르지 못함(정사각형만 배제). 축·대각선 밖 방향과 꺾인 well 문턱의 Calibre 판정(C15) 필요(SPEC 0021 묶음 2 절)",
       "golden_compared": false,
       "legacy_coverage": "미실행",
       "fixture_definitions": 0
@@ -988,13 +988,13 @@
       "body_sha256": "87eb44f66741526ea06df42bb8dff2433a935265308de50d4f280756e9db2edb",
       "description": "Maximum ratio of field poly area to gate poly for a given transistor is 200 (antenna rule)",
       "id": "3.PL1.ANT",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": false,
-      "remaining": "전위·net 연결을 구분하는 추출과 원본 도구 기준 결과 필요",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 8
     },
     {
       "source_line": 686,

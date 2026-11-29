@@ -278,15 +278,16 @@ class SnapshotTests(unittest.TestCase):
     def test_working_tree_snapshot(self):
         head = baseline_guard.snapshot(ROOT, run_fixtures=True)
         verified = [r for r, s in head['rules'].items() if s == 'verified']
-        self.assertEqual(len(verified), 145+12)  # DRC deck rules + ANT deck RULECHECKs
-        self.assertEqual(len(head['fixtures']), 451+102+228+49+142+33+65)
+        self.assertEqual(len(verified), 153+12)  # DRC deck rules + ANT deck RULECHECKs
+        self.assertEqual(len(head['fixtures']), 451+102+228+49+142+33+65+56+11)
         self.assertEqual(set(head['fixture_rules'].values()), set(verified))
         # the mutation golden has no fixtures; the pending golden (857) does. Its 102 ANT entries, 228 batch-1,
         # 49 batch-4 and 142 batch-3 entries are the same case_sha256 as golden/ant-fixtures-20261128,
         # drc-fixtures-20261128c, drc-fixtures-20261128e and drc-fixtures-20261128d (moved, not edited), so they
         # count once. The 33 batch-3 C10 fixtures (golden/drc-fixtures-20261128f) are new; the other C10
         # fixtures add 65 verified (drc-fixtures-20261128g, ant-fixtures-20261128b) and 34 pending
-        # (drc-unported-20261128b) entries.
+        # (drc-unported-20261128b) entries. Batch 2's 56 C1a and 11 C10 entries (drc-fixtures-20261128h/i) are
+        # copies of pending entries, so they count once too.
         self.assertEqual(len(head['golden_fixtures']), 451+857+33+65+34)
         self.assertIn('verification/reliability/golden/drc-fixtures-20261128b/golden.json', head['golden'])
         self.assertIn('verification/reliability/golden/drc-mutations-20261128/golden.json', head['golden'])
@@ -307,7 +308,7 @@ class SnapshotTests(unittest.TestCase):
     def test_snapshot_at_reads_git(self):
         at = baseline_guard.snapshot_at('HEAD', ROOT, run_fixtures=True)
         self.assertEqual(at['rules'], baseline_guard.snapshot(ROOT)['rules'])
-        self.assertEqual(len(at['fixtures']), 451+102+228+49+142+33+65)
+        self.assertEqual(len(at['fixtures']), 451+102+228+49+142+33+65+56+11)
         self.assertIsNone(baseline_guard.snapshot_at('HEAD', ROOT)['fixtures'])  # data only by default
         with self.assertRaises(ValueError):
             baseline_guard.snapshot_at('no-such-ref-0019', ROOT)

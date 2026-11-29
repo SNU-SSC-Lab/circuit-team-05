@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import pya
 
+import drc_antenna
 from drc_ports import PORTS, DRAWN_LAYERS
 
 LAYERS = dict(CHIPBOUNDARY=0, KEY=1, NWELL=2, PWELL=3, HNWELL=4, HPWELL=5,
@@ -15,6 +16,12 @@ LAYERS = dict(CHIPBOUNDARY=0, KEY=1, NWELL=2, PWELL=3, HNWELL=4, HPWELL=5,
               PAD=37, RES=51, ESD=52, CAP=53, HVMS=54, HVMA=55, BJT=56,
               DIODE=57, NODRC=58, ESDD=59, LVSD=60)
 MASKED = set('NWELL HNWELL HPWELL DWELL DNWELL DPWELL ACT POLY1 POLY2 NSD PSD FVTN FVTP VTN VTP NHRI PHRI NPI PPI NDRIFT PDRIFT TGOX JISO TISO CONT MET1 VIA1 MET2 VIA2 MET3 PAD'.split())
+# Deck lines 425-437 in drc_antenna.py's form (a, b, by): the CONNECTs that make the nets of 1.NWL.S.1/S.2
+# (through SCONNECT NTAP NWELL BY CONT) and 3.PL1.ANT.
+DECK_CONNECT = [('MET3', 'MET2', 'VIA2'), ('MET2', 'MET1', 'VIA1'), ('MET1', 'NISD', 'CONT'),
+                ('MET1', 'PISD', 'CONT'), ('MET1', 'NTAP', 'CONT'), ('MET1', 'PTAP', 'CONT'),
+                ('MET1', 'PAREA', 'CONT'), ('MET1', 'NAREA', 'CONT'), ('PAREA', 'PGATE', None),
+                ('NAREA', 'NGATE', None)]
 
 def interacting_strict(region, other):
     """Calibre INTERACT as the C10 fixtures show it (2026-11-28): polygons sharing area or a boundary segment
@@ -159,7 +166,19 @@ def check(layout, top, selected=None, flags='error'):
         # not mean a clean layout, so there is no verdict.
         raise ValueError('no polygon on any deck layer number (datatype 0): nothing to check')
     reg = {name: (value-raw['NODRC'] if name in MASKED else value) for name, value in raw.items()}
-    bulk = pya.Region(top.bbox()).sized(scale(.01))
+    # Deck `BULK:1 = EXTENT`, `BULK = SIZE BULK:1 BY 0.01`. EXTENT spans the polygons of the layers Calibre
+    # reads (DRAWN_LAYERS), not the layers the deck leaves unread (C10 0033: far boxes on layer 63, not in the
+    # deck; 0034: on layer 42, declared but read by no rule; Calibre fires 2.ACT.E4 on both; top.bbox() counts
+    # them). A CHIPBOUNDARY (layer 0) frame is read (C10 0032, 0036: clean). Text labels are left out as well:
+    # an assumption no Calibre fixture covers yet (SPEC 0021 batch 2, limits).
+    extent = pya.Box()
+    for name in DRAWN_LAYERS:
+        extent = extent+raw[name].bbox()
+    if extent.empty():
+        # Only polygons on unread layers (FVTN 16): Calibre took EXTENT as the 1 x 1 um box at the origin
+        # (fixture 0168-OFFGRID_FVTN-source-does-not-check-layer-16: its 1.PWL.bad1 marker is -0.01..1.01).
+        extent = pya.Box(0, 0, scale(1), scale(1))
+    bulk = pya.Region(extent).sized(scale(.01))
     psub = bulk-(reg['NWELL'] | reg['HNWELL'] | reg['DNWELL'])-(raw['PWELL'] | reg['HPWELL'] | reg['DPWELL'])-reg['DWELL']
     reg['PWELL'] = (raw['PWELL'] | psub)-raw['NODRC']
     # After PWELL takes the substrate in: OFFGRID_PWELL reads that layer (drawn_flags compares with it).
@@ -274,6 +293,90 @@ def check(layout, top, selected=None, flags='error'):
     for imp in ('NSD', 'PSD'):
         reg[imp+'_HOLDER'] = ((reg['POLY1'] & reg['POLY2'] & reg[imp] & reg['CAP'])
                               | (reg['POLY2'] & reg[imp] & reg['RES']) | reg['ACT'])
+    # Batch 2 (SPEC 0021, batch 2): well, tap and poly-antenna rules. NOT INTERACT and INTERACT follow
+    # interacting_strict (C10: a vertex-only contact is apart). The NMOS/PTAP/NTAP of the deck are rebuilt that
+    # way here; the verified rules keep their own layers (NMOS, PTAP, NTAP above).
+    def bare(layer):
+        return reg[layer]-interacting_strict(reg[layer], reg['POLY1'])  # `layer NOT INTERACT POLY1`
+    # 1.NWL.bad2: `AND NWELL (((PACT NOT INTERACT POLY1) NOT BJT) NOT DIODE)`
+    reg['PACT_BARE_NO_DEVICE'] = (bare('PACT')-reg['BJT'])-reg['DIODE']
+    # 1.PWL.bad2: `A = (PWELL NOT BJT) NOT DIODE`, `AND A (NACT NOT INTERACT POLY1)`
+    reg['PWELL_NO_DEVICE'] = (reg['PWELL']-reg['BJT'])-reg['DIODE']
+    reg['NACT_BARE'] = bare('NACT')
+    nact_in_nwell, pact_out_nwell = reg['NACT'] & reg['NWELL'], reg['PACT']-reg['NWELL']
+    reg['NTAP_DECK'] = nact_in_nwell-interacting_strict(nact_in_nwell, reg['POLY1'])
+    reg['PTAP_DECK'] = pact_out_nwell-interacting_strict(pact_out_nwell, reg['POLY1'])
+    reg['NMOS_DECK'] = interacting_strict(reg['NACT'], reg['POLY1'])
+    # 1.PWL.bad1: `A = (PWELL NOT (BJT NOT INTERACT PNP_E)) NOT DIODE`, `B = PTAP INTERACT CONT`,
+    # `NOT INTERACT A B`. PNP_E = (BJT AND NWELL) AND ((ACT AND BJT) AND PSD).
+    pnp_e = reg['BJT'] & reg['NWELL'] & reg['ACT'] & reg['PSD']
+    reg['PWELL_TAP_AREA'] = (reg['PWELL']-(reg['BJT']-interacting_strict(reg['BJT'], pnp_e)))-reg['DIODE']
+    reg['PTAP_CONTACTED'] = interacting_strict(reg['PTAP_DECK'], reg['CONT'])
+    # PAREA = POLY1 INTERACT PGATE, NAREA = POLY1 INTERACT NGATE (a gate lies inside its poly)
+    reg['PAREA'], reg['NAREA'] = reg['POLY1'].overlapping(reg['PGATE']), reg['POLY1'].overlapping(reg['NGATE'])
+    lazy = {}
+
+    def apart(region, name):
+        """Polygons that meet at a vertex only: one polygon to KLayout's merge, two to Calibre (C10 0116). A
+        rule that asks which polygon holds something cannot be judged like the deck there: input error."""
+        if region.merged(True, 0).count() != region.merged().count():
+            raise ValueError(f'{name}: polygons that meet at a vertex only; no Calibre result fixes how the '
+                             'deck treats them for this rule')
+
+    def nets():
+        """The deck's CONNECT network (lines 425-437) as KLayout nets, joined like drc_antenna.py joins the ANT
+        deck's (SPEC 0020): an overlap joins; a CONT that only touches a MET1 does not (C10 0109-0112, and
+        here 0047-0049); any other touch of a `BY` pair, or a vertex-only touch of `CONNECT a b`, is an
+        input error. `CONNECT ESD_GATE ESD_ACT` joins only those two layers to each other, never to a net
+        with metal or a tap, so it is left out."""
+        if 'nets' not in lazy:
+            pieces = {}
+            for imp, gate in (('NACT', 'NGATE'), ('PACT', 'PGATE')):
+                sd = reg[imp]-reg[gate]
+                # NISD = (NACT NOT NGATE) TOUCH NGATE: no Calibre result for a piece meeting a gate at a vertex.
+                if not (sd.interacting(reg[gate])-interacting_strict(sd, reg[gate])).is_empty():
+                    raise ValueError(f'{imp} NOT {gate} meets {gate} at a vertex only: TOUCH not fixed by Calibre')
+                pieces[imp[0]+'ISD'] = interacting_strict(sd, reg[gate])
+            poly1 = reg['POLY1'].merged(True, 0)
+            # PAREA keeps a gate-less poly apart from a poly it meets at a vertex; a gate lies inside its poly, so
+            # INTERACT is overlap here
+            poly1.merged_semantics = False
+            layers = dict(MET1=reg['MET1'], MET2=reg['MET2'], MET3=reg['MET3'], VIA1=reg['VIA1'],
+                          VIA2=reg['VIA2'], CONT=reg['CONT'], NTAP=reg['NTAP_DECK'], PTAP=reg['PTAP_DECK'],
+                          PGATE=reg['PGATE'], NGATE=reg['NGATE'], PAREA=poly1.overlapping(reg['PGATE']),
+                          NAREA=poly1.overlapping(reg['NGATE']), **pieces)
+            layers = {name: region.merged(True, 0) for name, region in layers.items()}
+            linked = drc_antenna.touch_links(layers, DECK_CONNECT, layout.dbu)
+            lazy['nets'] = drc_antenna._Nets(layers, DECK_CONNECT, layout.dbu, linked, {})
+        return lazy['nets']
+
+    def nwell_potentials():
+        """NWELL polygons by potential: (groups, untapped). `SCONNECT NTAP NWELL BY CONT` gives an NWELL
+        polygon the net of an NTAP it holds through a CONT over that NTAP; NWELL passes nothing on, so two
+        NWELLs share a potential only through their taps' nets. An NWELL without such a tap is a net of its
+        own (C1a 0005, 0012: Calibre treats two untapped NWELLs as different). groups: one region per net that
+        reaches an NWELL. None when no two NWELL polygons are closer than 4 um (no pair to sort)."""
+        if 'nwell' not in lazy:
+            nwell = reg['NWELL']
+            apart(nwell, 'NWELL')
+            near = nwell.isolated_check(scale(4), False, pya.Region.Euclidian, None, None, None, False)
+            if near.is_empty():
+                lazy['nwell'] = None
+            else:
+                extraction, groups, assigned = nets(), [], pya.Region()
+                for net in extraction.nets:
+                    joint = extraction.shapes(net, 'NTAP') & reg['CONT']
+                    if joint.is_empty():
+                        continue
+                    wells = nwell.overlapping(joint)
+                    if not (wells & assigned).is_empty():
+                        box = (wells & assigned).bbox()
+                        raise ValueError('an NWELL holds contacted taps of two nets (SCONNECT ambiguous) near dbu '
+                                         f'{[box.left, box.bottom, box.right, box.top]}')
+                    groups.append(wells)
+                    assigned += wells
+                lazy['nwell'] = (groups, nwell-assigned)
+        return lazy['nwell']
     names = sorted(PORTS if selected is None else selected)
     rules = {}
     for name in names:
@@ -331,6 +434,19 @@ def check(layout, top, selected=None, flags='error'):
             for outer in regions[1:]:
                 crossing = inner.interacting(edges.inside_part(outer)).interacting(edges.outside_part(outer))
                 errors += [outer.enclosing_check(inner, scale(value)), crossing]
+        elif kind == 'enclosure_overlapping':
+            # 2.ACT.E4/E5 (deck `Enc_check NMOS PWELL`, `Enc_check PTAP PWELL`): enclosure as above, but only
+            # inner shapes that overlap the outer layer are measured. Calibre ENC does not measure an inner
+            # shape lying wholly outside the outer layer. KLayout's enclosing_check still pairs its edge with
+            # an outer edge beyond it: an NMOS wholly inside an NWELL that reaches the EXTENT faces the outer
+            # edge of the 0.01 um substrate band around that NWELL (mutation 0054-CLKBUFX4-v3 of
+            # drc-mutations-20261128: 0.52 < 1.4 in KLayout, Calibre 0). The plain enclosure kind is kept
+            # unchanged for the rules verified with it.
+            outer = regions[1]
+            inner = regions[0].overlapping(outer)
+            edges = inner.edges()
+            crossing = inner.interacting(edges.inside_part(outer)).interacting(edges.outside_part(outer))
+            errors = [outer.enclosing_check(inner, scale(value)), crossing]
         elif kind == 'not_interacting':
             errors = [regions[0].not_interacting(regions[1])]
         elif kind == 'interacting':
@@ -432,6 +548,58 @@ def check(layout, top, selected=None, flags='error'):
             # concave corner gets no corner square, as EXPAND EDGE gives none.
             implant, act = regions
             errors = [act.interacting(implant) & implant.edges().extended_in(scale(value))]
+        elif kind == 'not_interacting_apart':
+            # Deck NOT INTERACT (interacting_strict) on a layer whose polygons must each be judged: polygons that
+            # meet at a vertex only are an input error (apart()). 1.PWL.bad1: every PWELL piece needs a tap.
+            apart(regions[0], spec['layers'][0])
+            errors = [regions[0]-interacting_strict(regions[0], regions[1])]
+        elif kind in ('nwell_space_same_net', 'nwell_space_other_net'):
+            # 1.NWL.S.1 `EXT NWELL < 1.25 REGION SINGULAR CONNECTED`; 1.NWL.S.2 `EXT NWELL < 4 REGION NOT CONNECTED
+            # SINGULAR ABUT>0<90` and `OneSpace_check RESNW 4`. Unshielded, as the two-layer EXT ports. A notch
+            # of one polygon is on one net. NWELL polygons never meet (apart()), so ABUT does not arise between
+            # two of them.
+            potentials, d = nwell_potentials(), scale(value)
+            check_args = (False, pya.Region.Euclidian, None, None, None, False)
+            if kind == 'nwell_space_same_net':
+                errors = [regions[0].notch_check(d, *check_args)]
+                if potentials is not None:
+                    errors += [group.isolated_check(d, *check_args) for group in potentials[0]]
+            else:
+                if potentials is not None:
+                    groups, untapped = potentials
+                    errors = [group.separation_check(regions[0]-group, d, *check_args) for group in groups]
+                    errors.append(untapped.isolated_check(d, *check_args))
+                errors.append(regions[1].space_check(d))
+        elif kind == 'net_area_ratio':
+            # 3.PL1.ANT `NET AREA RATIO PAREA PGATE > 200` and the same for NAREA/NGATE, on the nets of the deck's
+            # CONNECTs (DECK_CONNECT). A gate lies in one poly polygon and joins only it, so a net's ratio
+            # (sum of poly / sum of gate over its polys) is at most the largest single-polygon ratio: when no
+            # polygon comes near the limit, no net can pass it, and the nets are not built.
+            for area_name, gate_name in (('PAREA', 'PGATE'), ('NAREA', 'NGATE')):
+                gate = reg[gate_name]
+                poly = reg['POLY1'].merged(True, 0)
+                poly.merged_semantics = False
+                near = False
+                # A poly polygon holds at least one whole gate piece (pieces apart at a vertex counted apart), so
+                # only one larger than (value-1) times the smallest gate piece can come near the limit.
+                smallest = min((piece.area() for piece in gate.merged(True, 0).each()), default=0)
+                for polygon in poly.overlapping(gate).with_area(int((value-1)*smallest), None, False).each():
+                    inside = (pya.Region(polygon) & gate).area()
+                    if polygon.area() > (value-1)*inside:
+                        near = True
+                        break
+                fired = pya.Region()
+                if near:
+                    extraction = nets()
+                    for net in extraction.nets:
+                        gate_area = extraction.shapes(net, gate_name).area()
+                        if gate_area:
+                            area = extraction.shapes(net, area_name)
+                            # as drc_antenna.user_units: dbu^2 / precision^2, the ratio in double precision
+                            units = round(1/layout.dbu)**2
+                            if (area.area()/units)/(gate_area/units) > value:
+                                fired += area
+                errors.append(fired)
         else:
             raise ValueError('unimplemented geometry operator: '+kind)
         boxes = []
@@ -452,7 +620,9 @@ def check(layout, top, selected=None, flags='error'):
                                 for name in sorted(MASKED) if raw[name].area() != reg[name].area()},
             'source_semantics_notes': ['NODRC subtraction follows the pinned source; no new waiver inserted',
                 'OFFGRID_FVTN checks FVTP as written; source naming disagreement remains',
-                'PWELL substrate extent uses top bbox + 0.01 um; golden EXTENT comparison pending',
+                'PWELL substrate is the polygon extent of the read layers (DRAWN_LAYERS) + 0.01 um, or the 1 um box '
+                'at the origin when those layers are empty (Calibre fixtures C10 0032-0036, 0168); text labels are '
+                'left out without Calibre evidence',
                 'FLAG NONSIMPLE (self-crossing), ACUTE and OFFGRID (a vertex no OFFGRID_* port reports) are input errors',
                 'marker counts can duplicate a physical problem; not unique defect counts']}
 

@@ -1,0 +1,163 @@
+{
+ "meta": {
+  "calibre_version": "v2023.4_17.10",
+  "run_date": "2026-11-28",
+  "fixture_tarball_sha256": "c10-fixtures.tar.gz 245189d6e12a77ea2414c6e105dd7e16638c7eba09906b3ddd68d9c831cecc67",
+  "deck_sha256": "6c01207311236d148dc183576fa8f5156e1a21d40a19609322c810fa919c4f0f",
+  "generator_commit": "none: 저장소 밖 C10 생성기(cases_c10.py, meta.definitions_sha256)에서 만든 정의. 이 기준점 커밋의 scripts/asic/drc_cases.py(C10 블록)와 drc_cases_pending_c10.py가 같은 case_sha256을 낸다",
+  "case_sha256_from": "drc_cases",
+  "group": "C10",
+  "manifest_sha256": "111613b43f4cf265436afec669153f124d90fbbc19c63f60eff8e8ffe566064d",
+  "definitions_sha256": {
+   "cases_c10.py": "0e451b09e22b3c5959cefc387dff81a8abf6d6b302e1a7309102e868e6bc7550",
+   "scripts/asic/drc_cases_pending_c10.py": "02ffc2ad16205498adb53331150d8209326159c490443aa9f2a6962c55ed4308"
+  },
+  "results_sha256": {
+   "drc/calibre_counts.csv": "9d0aa3bfccc0dd8cf12c68d15f3c21eebd2324257d71a7e9091f5d0792f09946",
+   "ant/calibre_counts.csv": "bb43bdf45e5d96534d97d6c7d8babb7760b23fda5d2df156dc082b7f950a6849",
+   "warnings.tsv": "301b0908f70a25006da5ff8073a4c788e868d3fe28367dae75f21bb7f9f5e8fa",
+   "refused.tsv": "d2381c165ef292683e1f10dc54d0cf5e04395b2dcc2486b4eb01db17d51579f0"
+  },
+  "header": "키트 drc_header.cal·ant_header.cal에서 TOPCELL만 fixture로 바꿈. DRC MAXIMUM RESULTS ALL. fixture GDS 하나마다 calibre -drc -hier 한 번",
+  "count": ".rep의 TOTAL Result Count 평면 값. ACUTE·OFFGRID·NONSIMPLE은 RULECHECK가 아니라서 .rep RUNTIME WARNINGS 중 그 플래그 줄 수",
+  "moved_from": "drc-unported-20261128b/golden.json",
+  "moved_from_sha256": "7130732538e3809434c851b450c3edcefa410ce042f761c201ac4573683d729a",
+  "moved": "DRC deck 묶음 2(SPEC 0021) 8개 규칙의 C10 항목 11개를 순서·내용 그대로 옮김(원본 파일은 고치지 않음)"
+ },
+ "fixtures": [
+  {
+   "group": "C10",
+   "gds": "0031-2.ACT.E4-b2-extent-nmos-at-shape-edge-no-frame.gds",
+   "rule": "2.ACT.E4",
+   "deck": "DRC",
+   "case_sha256": "fd5a92d0994de5f438385d0febe77c40978700dbef0d512f69873b384f831a5d",
+   "calibre": "fired",
+   "target_count": 1,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C10",
+   "gds": "0032-2.ACT.E4-b2-extent-nmos-chipboundary-frame.gds",
+   "rule": "2.ACT.E4",
+   "deck": "DRC",
+   "case_sha256": "1ec8b9cadd6ac1f9265fe52a87944de434de515742e20a8dedad23884235edd9",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C10",
+   "gds": "0033-2.ACT.E4-b2-extent-nmos-far-boxes-undeclared-layer-63.gds",
+   "rule": "2.ACT.E4",
+   "deck": "DRC",
+   "case_sha256": "07e2ec41f6429cdcead7e54cbc86d3546980c9b2fb52e312fc5fa06288b8d142",
+   "calibre": "fired",
+   "target_count": 1,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C10",
+   "gds": "0034-2.ACT.E4-b2-extent-nmos-far-boxes-unused-deck-layer-42.gds",
+   "rule": "2.ACT.E4",
+   "deck": "DRC",
+   "case_sha256": "11d47b51a2a7307188fbc1de647f9c6f40adf881a68c40380e14185910041fe4",
+   "calibre": "fired",
+   "target_count": 1,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C10",
+   "gds": "0035-2.ACT.E5-b2-extent-ptap-at-shape-edge-no-frame.gds",
+   "rule": "2.ACT.E5",
+   "deck": "DRC",
+   "case_sha256": "82724b8ba86225156c69de928c80fdfd6b684e9e9e6b17a68fdecc4792a4d606",
+   "calibre": "fired",
+   "target_count": 1,
+   "other_rules": {
+    "6.PSD.E": 1
+   },
+   "refused_reason": null
+  },
+  {
+   "group": "C10",
+   "gds": "0036-2.ACT.E5-b2-extent-ptap-chipboundary-frame.gds",
+   "rule": "2.ACT.E5",
+   "deck": "DRC",
+   "case_sha256": "c9bd5345a439c63436d92afda5ab7343f2761895560d4b2cac2bb526ecd83a95",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {
+    "6.PSD.E": 1
+   },
+   "refused_reason": null
+  },
+  {
+   "group": "C10",
+   "gds": "0037-1.PWL.bad1-b2-nwell-ring-is-extent-tap-inside.gds",
+   "rule": "1.PWL.bad1",
+   "deck": "DRC",
+   "case_sha256": "d7ba6510adb2b45af7062bf9276c8898805139bad6cb22da4c54193183e71671",
+   "calibre": "fired",
+   "target_count": 1,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C10",
+   "gds": "0038-1.PWL.bad1-b2-single-corner-ptap-large-substrate.gds",
+   "rule": "1.PWL.bad1",
+   "deck": "DRC",
+   "case_sha256": "eaf378210c28ec4cf72d9b8434c3296a11f73a30b3a348fc853aa75ac3534602",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {
+    "2.ACT.T2": 1
+   },
+   "refused_reason": null
+  },
+  {
+   "group": "C10",
+   "gds": "0047-1.NWL.S.1-b2-strap-abuts-contact-gap-1.24.gds",
+   "rule": "1.NWL.S.1",
+   "deck": "DRC",
+   "case_sha256": "83aeb4f85850cfdf2152aeb597eee55ec5a686a2b2264da8357538a68b7caaab",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {
+    "1.NWL.S.2": 1,
+    "7.CONT.bad1": 1
+   },
+   "refused_reason": null
+  },
+  {
+   "group": "C10",
+   "gds": "0048-1.NWL.S.2-b2-strap-abuts-contact-gap-1.24.gds",
+   "rule": "1.NWL.S.2",
+   "deck": "DRC",
+   "case_sha256": "fabc4523318484bd7b776d8a74e8d10fd31389e99c86527eb3ae31a79e111659",
+   "calibre": "fired",
+   "target_count": 1,
+   "other_rules": {
+    "7.CONT.bad1": 1
+   },
+   "refused_reason": null
+  },
+  {
+   "group": "C10",
+   "gds": "0049-1.NWL.S.2-b2-strap-abuts-contact-gap-3.99.gds",
+   "rule": "1.NWL.S.2",
+   "deck": "DRC",
+   "case_sha256": "93f1d9f10c66bb401433c924554cea8c3a25081333a528085251905cbe4b9ba6",
+   "calibre": "fired",
+   "target_count": 1,
+   "other_rules": {
+    "7.CONT.bad1": 1
+   },
+   "refused_reason": null
+  }
+ ]
+}

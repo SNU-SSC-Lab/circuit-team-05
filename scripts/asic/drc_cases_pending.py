@@ -40,6 +40,11 @@ tests/asic/test_drc_geometry.py compares KLayout's input check with their Calibr
 Batch 3 (SPEC 0021) moved the 21 front-end DRC deck rules the same way: 142 C1a fixtures, golden/drc-fixtures-
 20261128d. Their definitions stay in drc_cases_pending_c1a.py as the record of what Calibre ran; the 2.ACT.E4/E5
 fixtures of that file stay pending for batch 2.
+
+Batch 2 (SPEC 0021) moved 8 well, tap and poly-antenna rules the same way: 56 C1a fixtures (golden/drc-fixtures-
+20261128h) and 11 C10 fixtures (golden/drc-fixtures-20261128i, copied from the pending C10 golden). The
+2.ACT.T1/T2 fixtures (C1a 18, C10 8) stay pending: SIZE ... INSIDE OF ... STEP ... TRUNCATE ... BEVEL has no
+KLayout equivalent fixed by Calibre yet.
 """
 import json
 
@@ -66,6 +71,10 @@ MOVED_RULES = {'ANT_01', 'ANT_02_1', 'ANT_02_2', 'ANT_02_3', 'ANT_03_1', 'ANT_03
 MOVED_RULES |= {'2.ACT.W2', '2.ACT.E1', '2.ACT.bad1', '2.ACT.bad2', '2.ACT.bad3', '3.PL1.W2', '3.PL1.S1', '3.PL1.S2',
                 '3.PL1.S3', '3.PL1.S4', '3.PL1.O', '5.NSD.E', '5.NSD.bad1', '6.PSD.E', '6.PSD.bad1', '7.CONT.S3',
                 '7.CONT.S4', '7.CONT.S6', '7.CONT.S7', '7.CONT.S8', '7.CONT.E4'}
+# DRC deck batch 2 (SPEC 0021): C1a well/tap/antenna rules, golden/drc-fixtures-20261128h, and their C10
+# fixtures, golden/drc-fixtures-20261128i (2.ACT.T1/T2 stay pending)
+MOVED_RULES |= {'1.NWL.S.1', '1.NWL.S.2', '1.NWL.bad2', '1.PWL.bad1', '1.PWL.bad2', '2.ACT.E4', '2.ACT.E5',
+                '3.PL1.ANT'}
 
 # (group, GDS name Calibre ran) -> fields replaced by the Calibre verdict, and why. The ANT_06 equality
 # fixtures C1b 0315/0323 (fail=True, Calibre 124) moved with their rules to drc_cases.py.
