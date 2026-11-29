@@ -287,8 +287,9 @@ class SnapshotTests(unittest.TestCase):
         # count once. The 33 batch-3 C10 fixtures (golden/drc-fixtures-20261128f) are new; the other C10
         # fixtures add 65 verified (drc-fixtures-20261128g, ant-fixtures-20261128b) and 34 pending
         # (drc-unported-20261128b) entries. Batch 2's 56 C1a and 11 C10 entries (drc-fixtures-20261128h/i) are
-        # copies of pending entries, so they count once too.
-        self.assertEqual(len(head['golden_fixtures']), 451+857+33+65+34)
+        # copies of pending entries, so they count once too; so are the batch 2 close's 18 C1a and 8 C10
+        # 2.ACT.T1/T2 entries (drc-fixtures-20261129a/b). C15 adds 22 (drc-fixtures-20261129c).
+        self.assertEqual(len(head['golden_fixtures']), 451+857+33+65+34+22)
         self.assertIn('verification/reliability/golden/drc-fixtures-20261128b/golden.json', head['golden'])
         self.assertIn('verification/reliability/golden/drc-mutations-20261128/golden.json', head['golden'])
         self.assertIn('verification/reliability/golden/drc-fixtures-20261128/golden.json', head['golden'])

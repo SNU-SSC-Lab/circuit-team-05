@@ -450,6 +450,11 @@ KLayout(`tap_reach`)은 이 다각형(`BEVEL_QUADRANT`, 0.2 µm 단계는 비례
 | `TapDistanceTests`·`Batch2Tests` | 41 × 8, 74 × 8 모두 Calibre 판정(`0018` 돌린 것은 입력 오류), 입력 오류 세 경우 |
 | 칩 GDS 6개, T1·T2 | 17-pad 코어 `5d464abf…`·칩 `b0f6a841…`, 28-pad 코어 `fa6ab910…`·칩 `967bcad6…`, v2 두 판: 모두 0(Calibre 0). v2 seal ring 판의 `1.PWL.bad1` 1건은 그대로(Calibre도 1) |
 | `drc_audit.py` 시간(C13, 묶음 2 `63911bb`와 번갈아 두 번, 다른 작업으로 부하 약 3) | 코어 묶음 2 21.9·22.1초 / 이 브랜치 24.1·21.7초, 칩 78.0·80.7초 / 80.8·67.4초: 차이는 잡음 안. T1·T2만 따로 재면 칩에서 약 3초. 코어 결과 `incomplete` → `pass`(위반 가능 0, 표시층 없음 0), 칩은 `incomplete`(표시층 없음 16) |
+| 새 clone `f35a906`: `tests/asic` | 434 중 1 실패(`test_working_tree_snapshot`: C15 golden 22개만큼 수가 늘어남). 시험의 수를 고친 뒤 `test_baseline_guard` 93 OK |
+| 같은 clone: `drc_selftest` → `check`, `check-pending` | 위와 같음(1,185개, 167개 match / 277 + 614) |
+| 같은 clone: `run_asic.py --target chip --gate` | 종료 0, 상태 incomplete. unsupported는 허용된 3개(`asic-drc`: 코어 미이식 54 = 위반 불가 54, 칩 = 위반 불가 38 + 표시층 없음 16, 위반 가능 0 / `asic-chip-timing` / `asic-pinmap`). 칩 GDS `b0f6a841…`. 그 코어 `drc_audit.py` `pass`(7.9초), 칩 `incomplete`(27.1초) |
+| `baseline_guard.py --base origin/main` | 종료 1, 예상 위반 25건(묶음 2의 17건 + `2.ACT.T1`·`T2` unported → verified + 새 golden 폴더 셋의 README·golden.json) |
+| `tests/policy`(Windows), `check-docs`, `check-pr`(PR 본문 초안) | 통과(50 OK) |
 
 흐름 변경: 없음
 
