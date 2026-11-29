@@ -22,8 +22,8 @@
 | 판단할 수 없어 fail closed | 1개(`SKEW`, `DRAWN SKEW`) |
 | 17-pad SOP28 칩(흐름 출력 b0f6a841…)에서 미이식 64개(main b7cc6a3, 옮긴 규칙 145) | 위반 불가(소자 없음) 38개 · 표시층 없음(ESD, 열린 항목) 16개 · 위반 가능 10개 |
 | 코어(흐름 출력 5d464abf…)에서 미이식 64개 | 위반 불가 54개 · 표시층 없음 0개 · 위반 가능 10개 |
-| Calibre golden 대조 | 3,071개 실행, 규칙 발동 9,034쌍, 어긋남 0(간접 대조. 한계는 아래) |
-| 직접 증거 요청(wave6 C14, 서버 미전송) | 위반이 났던 fixture에서 층 하나만 지운 변형본 177개 |
+| Calibre golden 대조(간접) | 3,248개 실행(층 제거 변형본 177개 포함), 규칙 발동 9,791쌍, 어긋남 0 |
+| 직접 증거(C14, `golden/drc-vacuity-20261129`) | 층 하나를 지운 변형본 177개: 0 주장 111건 모두 Calibre 0, 칩 판정 54개 규칙 모두 근거 층을 지우면 Calibre 0. 약점 (규칙, 층) 196개 → 7개 |
 
 ## Why
 
@@ -124,9 +124,15 @@ flowchart TD
 | 칩 `chip-openflow-20261128`, `chip-openflow17-20261128`, `chip-v2-20261128`, `chip-openflow17b-20261129`(C13, 지금 흐름 출력) | 같은 파일의 층 확인. 파일 sha256이 golden과 같은 GDS만 | 8개 |
 
 - 규칙마다 Calibre가 낸 위반 수 대신 "발동 여부"를 본다. 대상 규칙과 `other_rules`(대상 밖 규칙)를 모두 쓴다. 209개 규칙 전부를 대조한다(옮긴 규칙의 조건도 같은 분석이다).
-- 결과: 발동 9,034쌍(규칙 209개, 즉 전부) 중 "위반 불가"(표시층 없음 포함)로 본 것 0. 분석이 "위반 불가"라 한 (GDS, 규칙) 쌍은 508,237개다. 저장소 밖에서 따로 대조했던 C10 fixture는 묶음 3과 함께 golden(`drc-fixtures-20261128f`)으로 들어와 이제 시험에 포함된다.
-- **이 대조의 한계.** 어긋남 0은 "Calibre가 위반을 낸 실행에서 분석도 위반 가능이라 했다"만 보여 준다. "층이 없으면 0"을 직접 증명하지는 않는다. 위반이 난 실행에 늘 함께 있는 층은 틀린 조건으로 들어가도 대조가 잡지 못한다. 2026-11-29 리뷰가 칩에서 위반 불가인 54개 규칙에 틀린 한 층 조건 2,251개를 넣어 보니 196개를 잡지 못했다(규칙당 발동 실행 1~39회, 거의 pending 한 묶음).
-- **직접 증거 요청(C14, 저장소 밖 `wave6/C14-vacuity/`, 아직 서버에 보내지 않음).** 위반이 났던 fixture에서 층 하나만 지운 변형본 177개다. (1) 54개 규칙 모두 표시층(CAP·BJT·DIODE·ESD)을 지운 변형본이 있고, 분석이 0이라 하는 (변형본, 규칙) 111건은 Calibre도 0이어야 한다. (2) 리뷰가 찾은 196건(대조가 못 잡는 (규칙, 층))은 그 층을 지워도 위반이 나는지 본다(probe 229개). 결과를 받으면 새 golden으로 넣고 시험이 0 주장을 Calibre와 직접 대조하게 한다.
+- 결과: 발동 9,791쌍(규칙 209개, 즉 전부) 중 "위반 불가"(표시층 없음 포함)로 본 것 0. 분석이 "위반 불가"라 한 (GDS, 규칙) 쌍은 536,734개다(층 제거 변형본 포함). C10 fixture는 묶음 3과 함께 golden(`drc-fixtures-20261128f`)으로 들어와 시험에 포함된다.
+- **간접 대조의 한계.** 어긋남 0은 "Calibre가 위반을 낸 실행에서 분석도 위반 가능이라 했다"만 보여 준다. "층이 없으면 0"을 직접 증명하지는 않는다. 위반이 난 실행에 늘 함께 있는 층은 틀린 조건으로 들어가도 이 대조가 잡지 못한다. 2026-11-29 리뷰가 칩에서 위반 불가인 54개 규칙에 틀린 한 층 조건 2,251개를 넣어 보니 196개를 잡지 못했다(규칙당 발동 실행 1~39회, 거의 pending 한 묶음).
+- **직접 증거(C14, `golden/drc-vacuity-20261129/vacuity.json`, 2026-11-29 Calibre).** 위반이 났던 fixture에서 GDS 층 하나의 도형을 모두 지운 변형본 177개를 한 번씩 돌렸다(거부 0). 변형본 정의는 `drc_vacuity.removed_layer_case()`가 저장소 정의에서 다시 만들고 `case_sha256`으로 golden에 묶는다(파일 이름이 `golden.json`이 아닌 것은 `reliability.py check`가 KLayout fixture와 1:1로 대조하는 파일과 섞이지 않게 하려는 것). 시험 `DirectEvidenceTests`가 고정하는 것:
+  - 분석이 0이라 한 (변형본, 규칙) 111건이 모두 Calibre 0이다(간접 대조와 같은 시험이 잡는다).
+  - 17-pad 칩에서 위반 불가·표시층 없음인 미이식 규칙(지금 54개) 모두, 원본에서 위반이 났고 칩의 근거 층(CAP 53·BJT 56·DIODE 57·ESD 52)을 지운 변형본에서 Calibre가 0을 낸 기록이 있다(`direct_evidence`).
+  - 약점 (규칙, 층)은 196개에서 7개로 줄었다(`weak_conditions`). probe 229개 중 218개는 층을 지워도 Calibre가 위반을 내 그 층이 조건이 아님을 보였다.
+- **남은 7개(not_refuted probe 11개).** `17.NPN.E1`·`17.NPN.W2` 없는 NWELLi, `19.IO.S1`·`19.IO.S2` 없는 NSDi, `19.IO.W1` 없는 POLY1i, `19.IO.W2` 없는 NSDi·POLY1i. 이 층을 지우면 Calibre도 0이다. 그 층이 실제 조건이거나(예: `19.IO.W1`은 POLY1이 없으면 ESD 게이트가 없어 `NET AREA RATIO`의 출력이 빈다. 분석은 이 연산을 넓게 봐서 POLY1만으로 빈다고 하지 않는다), 지운 뒤의 도형에서만 0인 경우다. 분석은 이 조건을 쓰지 않으므로 칩 판정을 넓히지 않는다. 하지만 누가 이 조건을 잘못 넣어도 어느 대조도 잡지 못한다. 그래서 시험이 이 7개를 그대로 고정한다(조건을 바꾸면 시험을 같이 고쳐야 한다).
+- **직접 증거의 범위.** 확인한 것은 시험한 fixture 도형(규칙당 한두 개)에서의 결과다. "표시층이 없으면 어떤 도형에서도 0"은 deck 식(표시층과 AND)에서 나온 판단이고, Calibre로는 그 도형들에서만 확인했다. 칩에 없는 다른 조건 층(예: `[ACTi]`)은 직접 시험 대상이 아니었다.
+- **집계 수정.** 서버 세션의 첫 집계는 refuted 178·not_refuted 51이었다. 집계 스크립트가 `Count = 1  (1)`(한 자리 수 앞 두 칸)을 0으로 읽었다. `.rep`은 그대로이고, 고친 스크립트로 다시 집계한 값(refuted 218·not_refuted 11, 0 주장 111건 유지)으로 golden을 만들었다.
 - **corpus 파일 확인 절차.** `drc-vacuity-corpus.json`의 층 목록은 우리 KLayout 결과이고, 해시는 GDS가 같다는 것만 묶는다. 층 목록 자체를 다시 확인하려면 기준점에서 아래 `corpus` 명령으로 다시 만들어 저장소 파일과 같은지 비교한다(다르면 기준점 PR로 고친다). 층을 더 넣는 변경은 대조를 약하게 하므로 CODEOWNERS 리뷰 대상이다.
 - 묶이지 않은 golden 항목이 하나라도 있으면 시험이 실패한다(층을 모르는 실행을 조용히 빼지 않는다).
 - `drc-vacuity-corpus.json`은 저장소 밖 GDS(변형본은 `--kit`으로 다시 만들 수 있다, 칩은 기준점 폴더)의 층 목록이다. golden이 아니라 우리 KLayout 결과이며, 해시로 golden에 묶인다. 다시 만드는 명령은 아래와 같다.
@@ -151,13 +157,13 @@ python scripts/asic/drc_vacuity.py gds --gds 칩.gds --top ternary8_sop28
 
 | 파일 | 내용 |
 | --- | --- |
-| `scripts/asic/drc_vacuity.py` | deck 분석, 판정, KLayout 층 확인, golden 대조, CLI |
+| `scripts/asic/drc_vacuity.py` | deck 분석, 판정, KLayout 층 확인, golden 대조(간접·직접 증거, 약점 계산), 층 제거 golden 가져오기(`import-direct`), CLI |
 | `scripts/asic/drc_audit.py` | 분석 확인, 층 확인, 미이식 규칙 판정, `pass` 상태, 요약 |
 | `scripts/asic/flow.py` | `asic-drc`를 코어·칩 감사로 판정(`drc_decision`, `run_drc_audits`) |
 | `verification/asic/drc-vacuity.json` | 분석 결과(생성물) |
 | `verification/asic/drc-vacuity-corpus.json` | 변형본·칩 GDS 층 목록(생성물) |
-| `verification/reliability/**` | 대응표 DRC 행, 미검증 `drc-unported-rules`, 새 열린 항목 `esd-marker-absent` |
-| `tests/asic/test_drc_vacuity.py` | 연산 규칙, 표시층 없음 분류, 항 수 상한, 분석 고정, Calibre 대조, 흐름 판정, KLayout 층 확인, `drc_audit.py` 끝까지 실행(키트·KLayout이 있을 때) |
+| `verification/reliability/**` | 대응표 DRC 행, 미검증 `drc-unported-rules`, 새 열린 항목 `esd-marker-absent`, 새 golden `golden/drc-vacuity-20261129/`(C14) |
+| `tests/asic/test_drc_vacuity.py` | 연산 규칙, 표시층 없음 분류, 항 수 상한, 분석 고정, Calibre 간접 대조, C14 직접 증거·남은 약점 7개, 흐름 판정, KLayout 층 확인, `drc_audit.py` 끝까지 실행(키트·KLayout이 있을 때) |
 | `.github/CODEOWNERS`, `docs/specs/*` | 새 파일 리뷰 요청, 이 SPEC |
 
 ## 합격 조건과 검증
@@ -174,8 +180,9 @@ python scripts/asic/drc_vacuity.py gds --gds 칩.gds --top ternary8_sop28
 | --- | --- |
 | `drc_vacuity.py analyze` | 209개 규칙. fail closed 1(`SKEW`), conservative 2(`3.PL1.ANT`, `19.IO.W1`). 미이식 중 늘 위반 가능은 `1.PWL.bad1` 하나 |
 | `drc_vacuity.py corpus` | 변형본 1,495개 모두 `geometry_sha256`이 golden과 같음, 칩 8개(C13 포함) 파일 sha256이 golden과 같음 |
-| `drc_vacuity.py cross-check` | 3,071 실행(fixture·pending 1,649, 변형본 1,414, 칩 8), 발동 9,034쌍, 209개 규칙 모두 발동, 어긋남 0, 묶이지 않은 항목 0 |
-| C10 fixture | 처음엔 저장소 밖에서 대조(실행 106개, 발동 306쌍, 어긋남 0). #22로 golden `drc-fixtures-20261128f`가 들어와 위 cross-check에 포함 |
+| `drc_vacuity.py cross-check` | 3,248 실행(fixture·pending 1,649, 변형본 1,414, 칩 8, 층 제거 177), 발동 9,791쌍, 209개 규칙 모두 발동, 어긋남 0, 묶이지 않은 항목 0 |
+| C14 직접 증거(`DirectEvidenceTests`) | 칩 판정 54개 규칙 모두 근거 층 제거 → Calibre 0, 약점 196 → 7 |
+| C10 fixture | #22로 golden `drc-fixtures-20261128f`가 들어와 위 cross-check에 포함. 처음 저장소 밖에서 따로 센 수(실행 106·발동 306)는 C14와 같은 집계 실수(한 자리 수를 0으로 읽음)로 발동을 낮게 셌다 |
 | `python -m unittest discover -s tests/asic`(키트 있음) | 389개 통과(건너뜀 2: #26의 칩 실행 폴더가 필요한 시험) |
 | `drc_selftest.py` → `reliability.py check`, `check-pending` | 통과(verified 157 = DRC 145 + ANT 12, 불일치 0), 통과(857 = 336 정의 + 521 moved, 제외 2) |
 | `run_asic.py --target chip --gate`(tools.json의 Yosys 0.33·OpenROAD를 PATH 앞에) | 종료 코드 0, 상태 incomplete. `asic-drc` unsupported(코어 위반 불가 54·표시층 없음 0·위반 가능 10, 칩 38·16·10), 감사 두 번 44초. 칩 GDS sha256 b0f6a841…(C13 Calibre 칩과 같은 파일) |
@@ -185,7 +192,7 @@ python scripts/asic/drc_vacuity.py gds --gds 칩.gds --top ternary8_sop28
 ## 한계
 
 - **deck 해석은 우리 판단이다.** 연산마다 "비는 조건"은 SVRF 연산의 뜻에서 정했다(위 표). Calibre 대조는 "Calibre가 발동했는데 분석이 위반 불가"인 오류만 잡는다. 분석이 너무 넓게 "위반 가능"이라 하는 것은 안전 쪽이라 잡지 않는다.
-- **대조가 덮지 못하는 조건.** 209개 규칙 모두 Calibre가 한 번 이상 위반을 냈지만, 그것은 "발동한 실행에서 조건이 너무 강하지 않음"만 확인한다. "이 층이 없으면 안 난다"는 Calibre로 직접 시험하지 않았다(리뷰 측정: 틀린 조건 2,251개 중 196개 통과). 직접 증거는 C14 결과를 받은 뒤다.
+- **대조가 덮지 못하는 조건.** 간접 대조는 "발동한 실행에서 조건이 너무 강하지 않음"만 확인한다. 직접 증거(C14)는 칩 판정 54개 규칙의 근거 층과 리뷰 약점 196개 중 189개를 덮는다. 남은 것은 7개 (규칙, 층)과, 시험한 도형 밖의 일반화(deck 식에 기댐)다.
 - **층 확인은 도형 유무만 본다.** 폭 0 PATH·면적 0 다각형도 "있음"으로 센다(안전 쪽). datatype을 가리지 않는다(deck과 같다).
 - **늘 위반 가능한 규칙.** PWELL은 PSUB(칩 전체 EXTENT)를 포함한다. 그래서 미이식 규칙 중 `1.PWL.bad1`은 `empty_when`이 비어 어느 GDS에서도 위반 불가가 되지 않는다. 옮겨야 한다(묶음 2).
 - **ESD 표시층.** 키트 설계규칙 v1.1 층 표에서 ESDI(26)는 ESD 이온주입 층, ESDD(59)는 ESD 소자 drain 전극, ESD(52)는 DRC에서만 쓰는 ESD 소자 영역 표시층이다(키트 layermap·tf·LVS·ANT·PEX deck, Assura도 같은 번호). 키트 GPIO에는 26번 도형 18개, ESDD 134개(모두 26번 안), 26번 안의 게이트 268개가 있고 52번은 0개다(2026-11-29 리뷰 측정). deck의 `EACT`·`ESD_*`는 모두 `AND ESD`이므로 Calibre도 우리 게이트도 GPIO의 ESD 소자에 `19.IO.*`·`20.LU.*` 16개를 적용하지 않는다. 같은 칩의 Calibre 0건은 이 규칙을 검사한 결과가 아니다. 17-pad 칩·28-pad 칩·v2 칩 두 판 모두 26·59는 있고 52는 없다. 그래서 이 16개는 소자가 없는 CAP·BJT·DIODE 규칙과 나눠 표시층 없음으로 보고, 열린 미검증 항목 `esd-marker-absent`로 남긴다(닫는 근거: 운영기관 답, 또는 52 표시층을 넣은 판의 Calibre 결과). 참고로 26번을 ESD로 보고 KLayout으로 비슷한 검사를 하면 GPIO에서 0건이었다(Calibre 근거 아님, 리뷰).

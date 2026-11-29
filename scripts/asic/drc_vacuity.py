@@ -648,7 +648,8 @@ def golden_runs(golden_dir=ROOT/'verification/reliability/golden', corpus=CORPUS
                 continue
             if case['rule'] not in drc_rules:
                 continue  # an ANT deck fixture: no DRC deck run
-            runs.append({'source': source, 'gds': entry['gds'], 'present': _fixture_layers(case), 'fired': fired})
+            runs.append({'source': source, 'gds': entry['gds'], 'present': _fixture_layers(case), 'fired': fired,
+                         'case_sha256': entry['case_sha256']})
         for entry in doc.get('mutations', []):
             if entry['calibre'] != 'ok':
                 continue
@@ -658,6 +659,20 @@ def golden_runs(golden_dir=ROOT/'verification/reliability/golden', corpus=CORPUS
                 unbound.append(f'{source}/{entry["gds"]}')
                 continue
             runs.append({'source': source, 'gds': entry['gds'], 'present': present(record), 'fired': fired})
+    for path in sorted(golden_dir.glob('*/vacuity.json')):
+        # Layer-removed fixtures (SPEC 0025 direct evidence): the repository definition minus one GDS layer.
+        for entry in json.loads(path.read_text(encoding='utf-8'))['fixtures']:
+            if entry['calibre'] == 'refused':
+                continue
+            case = removed_layer_case(definitions.get(entry['source_case_sha256']), entry)
+            if case is None or case_sha256(case) != entry['case_sha256']:
+                unbound.append(f'{path.parent.name}/{entry["gds"]}')
+                continue
+            fired = {entry['rule']} if entry['calibre'] == 'fired' else set()
+            fired |= {rule for rule, count in entry.get('other_rules', {}).items() if count}
+            runs.append({'source': path.parent.name, 'gds': entry['gds'], 'present': _fixture_layers(case),
+                         'fired': fired & drc_rules, 'source_case_sha256': entry['source_case_sha256'],
+                         'removed_layer': entry['removed_layer']})
     for path in sorted(golden_dir.glob('*/summary.json')):
         for name, digest, fired in _chip_runs(json.loads(path.read_text(encoding='utf-8')), drc_rules):
             record = by_hash.get(digest)
@@ -666,6 +681,75 @@ def golden_runs(golden_dir=ROOT/'verification/reliability/golden', corpus=CORPUS
                 continue
             runs.append({'source': path.parent.name, 'gds': name, 'present': present(record), 'fired': fired})
     return runs, unbound
+
+
+def removed_layer_case(source, entry):
+    """The layer-removed variant of a fixture definition as build_c14.py made it (its hash binds it to the golden)."""
+    if source is None:
+        return None
+    shapes = [shape for shape in source['shapes'] if int(shape[0]) != entry['removed_layer']]
+    return dict(rule=entry['rule'], label=entry['label'], shapes=shapes, fail=entry['fail'],
+                hierarchy=source['hierarchy'], dbu=source['dbu'], raises=False)
+
+
+def direct_evidence(analysis, runs, rule_ids=None):
+    """Per rule, the layer-removed runs where Calibre fired it on the source fixture and reported 0 once the layer
+    was gone, while the analysis says it is impossible there: [(gds, removed layer number)]. This is direct
+    Calibre evidence for the condition, unlike cross_check, which only shows conditions are not too strong."""
+    rule_ids = set(analysis['rules'] if rule_ids is None else rule_ids)
+    fired_by_case = {}
+    for run in runs:
+        if 'case_sha256' in run:
+            fired_by_case.setdefault(run['case_sha256'], set()).update(run['fired'])
+    evidence = {}
+    for run in runs:
+        if 'removed_layer' not in run:
+            continue
+        result = verdicts(analysis, sorted(rule_ids), run['present'])
+        claimed = set(result['impossible']) | set(result['marker_absent'])
+        for rule in sorted((fired_by_case.get(run['source_case_sha256'], set()) - run['fired']) & claimed):
+            evidence.setdefault(rule, []).append((run['gds'], run['removed_layer']))
+    return evidence
+
+
+def weak_conditions(analysis, runs, rule_ids):
+    """(rule, layer name) pairs the cross-check cannot refute: the layer is drawn in every run where Calibre fired
+    the rule, and [layer] is not already a condition of it. Such a wrong condition would pass unnoticed."""
+    numbers = analysis['layers']
+    weak = set()
+    for rule in rule_ids:
+        present_sets = [set(run['present']) for run in runs if rule in run['fired']]
+        if not present_sets:
+            continue
+        singles = {term[0] for term in analysis['rules'][rule]['empty_when'] if len(term) == 1}
+        common = set.intersection(*present_sets)
+        weak |= {(rule, name) for name, number in numbers.items() if number in common and name not in singles}
+    return weak
+
+
+def import_direct(manifest, counts_csv, meta):
+    """vacuity.json content from the C14 manifest (variant definitions) and Calibre's calibre_counts.csv."""
+    import csv
+    variants = {Path(v['gds']).name: v for v in json.loads(Path(manifest).read_text(encoding='utf-8'))['variants']}
+    fixtures = []
+    with open(counts_csv, newline='', encoding='utf-8') as stream:
+        for row in csv.DictReader(stream):
+            v = variants.pop(Path(row['gds']).name)
+            refused = row['status'] == 'refused'
+            count = 0 if refused else int(row['target_rule_count'])
+            other = {}
+            for item in filter(None, row['other_rules_fired'].split(';')):
+                name, value = item.rsplit(':', 1)
+                other[name] = int(value)
+            fixtures.append({'gds': Path(row['gds']).name, 'rule': v['case']['rule'], 'label': v['case']['label'],
+                             'fail': v['case']['fail'], 'case_sha256': v['case_sha256'],
+                             'source_case_sha256': v['source_case_sha256'], 'removed_layer': v['removed_layer'],
+                             'calibre': 'refused' if refused else 'fired' if count else 'clean',
+                             'target_count': count, 'other_rules': other,
+                             'calibre_exit': int(row['calibre_exit']) if row['calibre_exit'] else None})
+    if variants:
+        raise ValueError(f'{len(variants)} variants have no Calibre row')
+    return {'meta': meta, 'fixtures': fixtures}
 
 
 def _chip_runs(doc, drc_rules):
@@ -684,10 +768,10 @@ def _chip_runs(doc, drc_rules):
 def cross_check(analysis, runs, rule_ids=None):
     """Calibre fired a rule the analysis calls impossible on that GDS = an analysis error.
 
-    Limit: this only shows the conditions are not too strong where Calibre fired. It does not show directly
-    that a rule reports nothing once its layers are gone: a layer present in every fired run of a rule can be
-    wrongly named in its condition without any contradiction (the 2026-11-29 review planted such conditions:
-    196 of 2,251 on the rules impossible on the chip went unnoticed). Direct evidence: wave-6 C14 request."""
+    By itself this only shows the conditions are not too strong where Calibre fired: a layer present in every
+    fired run of a rule could be wrongly named in its condition without a contradiction (the 2026-11-29 review
+    planted such conditions: 196 of 2,251 on the chip-claimed rules went unnoticed). The layer-removed golden
+    (vacuity.json, C14) gives direct evidence (direct_evidence) and leaves 7 such pairs open (weak_conditions)."""
     rule_ids = sorted(analysis['rules']) if rule_ids is None else rule_ids
     contradictions, fired_pairs, impossible_pairs = [], 0, 0
     fired_rules = set()
@@ -723,6 +807,11 @@ def main(argv=None):
     one.add_argument('--mutations', action='append', default=[], metavar='GOLDEN=DIR')
     one.add_argument('--chip', action='append', default=[], metavar='GOLDEN=GDS[@TOP]')
     one.add_argument('--out', type=Path, default=CORPUS)
+    one = sub.add_parser('import-direct', help='golden vacuity.json from a layer-removed Calibre batch (C14)')
+    one.add_argument('--manifest', type=Path, required=True)
+    one.add_argument('--counts', type=Path, required=True)
+    one.add_argument('--meta', type=Path, required=True, help='JSON: calibre_version, deck_sha256, tarball sha256, ...')
+    one.add_argument('--out', type=Path, required=True)
     sub.add_parser('cross-check', help='Calibre goldens against the analysis (no KLayout)')
     args = parser.parse_args(argv)
     if args.command == 'analyze':
@@ -750,6 +839,12 @@ def main(argv=None):
             chips.append((golden, gds, top or None))
         write_corpus(build_corpus(mutations, chips), args.out)
         print(f'wrote {args.out}')
+    elif args.command == 'import-direct':
+        if args.out.exists():
+            raise SystemExit(f'{args.out} exists; golden files are never overwritten')
+        doc = import_direct(args.manifest, args.counts, json.loads(args.meta.read_text(encoding='utf-8')))
+        args.out.write_text(json.dumps(doc, indent=1, ensure_ascii=False)+'\n', encoding='utf-8', newline='\n')
+        print(f'wrote {args.out}: {len(doc["fixtures"])} entries')
     else:
         runs, unbound = golden_runs()
         result = cross_check(load(), runs)

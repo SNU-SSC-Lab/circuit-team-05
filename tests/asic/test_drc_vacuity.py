@@ -229,18 +229,17 @@ class CalibreCrossCheckTests(unittest.TestCase):
         for name in ['drc-fixtures-20261128', 'drc-fixtures-20261128b', 'drc-fixtures-20261128c',
                      'drc-fixtures-20261128e', 'drc-unported-20261128', 'drc-mutations-20261128',
                      'drc-mutations-20261128b', 'chip-openflow-20261128', 'chip-openflow17-20261128',
-                     'chip-v2-20261128', 'chip-openflow17b-20261129']:
+                     'chip-v2-20261128', 'chip-openflow17b-20261129', 'drc-vacuity-20261129']:
             self.assertIn(name, sources)
-        # Fixture DRC runs (ANT deck fixtures excluded) + Calibre-read mutations + chips.
-        self.assertGreaterEqual(len(self.runs), 2894)  # 2026-11-29: 1,474 + 1,414 + 6
+        # Fixture DRC runs (ANT deck fixtures excluded) + Calibre-read mutations + chips + layer-removed (C14).
+        self.assertGreaterEqual(len(self.runs), 3248)  # 2026-11-29: 1,649 + 1,414 + 8 + 177
 
     def test_no_contradiction_with_calibre(self):
         self.assertEqual(self.result['contradictions'], [])
-        self.assertGreaterEqual(self.result['fired_pairs'], 8765)
-        # Calibre fired every active rule somewhere. This shows only that no condition is too strong where Calibre
-        # fired; it does not prove "absent layers -> 0" (a layer present in every fired run of a rule can sit in its
-        # condition unnoticed: the 2026-11-29 review planted 2,251 wrong conditions on the 54 chip-impossible rules
-        # and 196 went through). Direct evidence: the wave-6 C14 Calibre request (layer-removed fixtures).
+        self.assertGreaterEqual(self.result['fired_pairs'], 9791)
+        # Calibre fired every active rule somewhere. By itself this shows only that no condition is too strong where
+        # Calibre fired; it does not prove "absent layers -> 0". DirectEvidenceTests below covers that with the C14
+        # layer-removed golden (drc-vacuity-20261129), and pins the few (rule, layer) pairs still open.
         self.assertEqual(self.result['fired_rules'], sorted(v.load()['rules']))
 
     def test_a_wrong_condition_is_caught(self):
@@ -248,6 +247,47 @@ class CalibreCrossCheckTests(unittest.TestCase):
         analysis['rules']['1.PWL.bad1']['empty_when'] = [['CAP']]    # claims: no CAP, no 1.PWL.bad1
         result = v.cross_check(analysis, self.runs, ['1.PWL.bad1'])
         self.assertTrue(result['contradictions'])
+
+
+class DirectEvidenceTests(unittest.TestCase):
+    """C14 (golden/drc-vacuity-20261129): fixtures where Calibre fired a rule, rerun with one GDS layer removed."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.analysis = v.load()
+        cls.runs, _ = v.golden_runs()
+        cls.c14 = [run for run in cls.runs if 'removed_layer' in run]
+        corpus = json.loads(v.CORPUS.read_text(encoding='utf-8'))
+        chip = next(r for r in corpus['gds'] if r['sha256'].startswith('b0f6a841'))  # the flow's 17-pad chip (C13)
+        verdict = v.verdicts(cls.analysis, v.unported(CATALOG), v.present(chip))
+        cls.claimed = dict(verdict['impossible'], **verdict['marker_absent'])
+
+    def test_every_layer_removed_run_is_bound(self):
+        self.assertEqual(len(self.c14), 177)   # all bound: the rebuilt definition has the golden's case_sha256
+
+    def test_each_chip_claim_was_confirmed_by_calibre(self):
+        """Every unported rule the chip calls impossible or marker-absent has a run where Calibre fired it on the
+        source fixture and reported 0 once the chip's reason layer (CAP/BJT/DIODE/ESD) was removed."""
+        evidence = v.direct_evidence(self.analysis, self.runs)
+        self.assertTrue(self.claimed)
+        for rule, reason in self.claimed.items():
+            layers = {int(item.split('(')[1].rstrip(')')) for item in reason}
+            with self.subTest(rule=rule):
+                self.assertTrue([gds for gds, layer in evidence.get(rule, []) if layer in layers], reason)
+        self.assertGreaterEqual(sum(len(found) for found in evidence.values()), 111)
+
+    def test_open_weak_conditions_are_pinned(self):
+        """(rule, layer) pairs a wrongly added condition [layer] could still hide in: 196 before C14, 7 after.
+        Calibre also reports 0 for these once the layer is removed (a real condition the analysis does not use,
+        or a geometry effect), so neither direct nor indirect evidence separates them. The analysis does not
+        claim them, so they cannot make a rule look impossible; a change that adds one would go unnoticed."""
+        rules = sorted(self.claimed)
+        before = v.weak_conditions(self.analysis, [r for r in self.runs if 'removed_layer' not in r], rules)
+        after = v.weak_conditions(self.analysis, self.runs, rules)
+        self.assertEqual(len(before), 196)
+        self.assertEqual(after, {('17.NPN.E1', 'NWELLi'), ('17.NPN.W2', 'NWELLi'), ('19.IO.S1', 'NSDi'),
+                                 ('19.IO.S2', 'NSDi'), ('19.IO.W1', 'POLY1i'), ('19.IO.W2', 'NSDi'),
+                                 ('19.IO.W2', 'POLY1i')})
 
 
 class FlowDecisionTests(unittest.TestCase):
