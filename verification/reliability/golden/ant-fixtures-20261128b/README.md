@@ -47,12 +47,12 @@ Calibre 결과대로 넷을 다시 만들었다.
 - 같은 층: 겹치거나 변을 공유하면 한 도체다. 꼭짓점만 닿으면 따로다.
 - `CONNECT MET1 x BY CONT`: CONT가 MET1과 넓이를 가지고 겹친 곳에서만 잇는다. 변·꼭짓점 맞닿음은 잇지 않는다.
 - `CONNECT a b`(BY 없음, `GATE POLY`·`VIA1 MET1`·`VIA2 MET2`): 겹치거나 변을 공유하면 잇는다.
-- KLayout 추출기는 맞닿은 도형을 모두 잇는다. 그래서 CONT–MET1은 겹침을 1 dbu 줄인 연결 도형으로만 잇는다. 꼭짓점만 닿은 도형이 있는 층은 그 층을 1 dbu 줄인 core로 이어, 그런 두 도형이 이어지지 않게 한다. 나머지는 그린 그대로 직접 잇는다.
+- KLayout 추출기는 맞닿은 도형을 모두 잇는다. 그래서 CONT가 MET1에 닿기만 한 곳이 있으면 CONT–MET1은 겹침을 1 dbu 줄인 연결 도형으로만 잇는다. 꼭짓점만 닿은 도형이 있는 층은 그 층을 1 dbu 줄인 core로 이어, 그런 두 도형이 이어지지 않게 한다. 나머지는 그린 그대로 직접 잇는다.
 
 아직 Calibre 근거가 없어 입력 오류로 남긴 것(fail closed):
 - CONT–MET1 밖 `BY` 쌍(VIA1–MET1·MET2, VIA2–MET2·MET3, CONT–POLY·ALL_SD·CONT_ANTENNA)의 변·꼭짓점 맞닿음. 근거는 CONT–MET1 세 개(`0109`·`0111`·`0112`)뿐이다.
 - `CONNECT a b`(BY 없음)에서 a와 b가 꼭짓점으로만 닿은 곳.
-- 너비 2 dbu보다 얇은 CONT–MET1 겹침, 꼭짓점 맞닿음이 있는 층에서 core를 끊거나 없애는 너비 2 dbu 이하 부분.
+- 연결 도형을 쓸 때 너비 2 dbu보다 얇은 CONT–MET1 겹침, 꼭짓점 맞닿음이 있는 층에서 core를 끊거나 없애는 너비 2 dbu 이하 부분.
 - deck 층 번호의 datatype 0이 아닌 도형(이전과 같음).
 
 ## KLayout 대조 (2026-11-28, KLayout 0.28.16)

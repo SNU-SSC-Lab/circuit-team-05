@@ -25,18 +25,19 @@ What joins a net. Calibre evidence (C10, golden/ant-fixtures-20261128b) and what
   edge, 0111 vertex). This is the only `BY` pair with Calibre evidence (CALIBRE_TOUCH).
 - `CONNECT a b` (no BY: GATE-POLY, VIA1-MET1, VIA2-MET2) joins where a and b overlap and also where they only
   share an edge (C10 0114: VIA1 abutting MET1).
-KLayout's extractor joins every touch, so CONT and MET1 are joined through link shapes (the overlap, shrunk
-by one dbu) instead of directly, and a layer with polygons that meet at a vertex only is joined within
-itself through its core (the layer shrunk by one dbu). Everything else is connected directly, as before
-C10 (`_Nets`).
+KLayout's extractor joins every touch, so where a CONT only touches a MET1, CONT and MET1 are joined through
+link shapes (the overlap, shrunk by one dbu) instead of directly, and a layer with polygons that meet at a
+vertex only is joined within itself through its core (the layer shrunk by one dbu). Everything else is
+connected directly, as before C10 (`_Nets`).
 
 Fail closed where KLayout and the deck could differ (the check raises AntennaInputError, the report gets
 `error` and the RULECHECKs are not judged):
 - A touch without overlap (edge or vertex) between the layers of any other `BY` pair (VIA1-MET1/MET2,
   VIA2-MET2/MET3, CONT-POLY/ALL_SD/CONT_ANTENNA): no Calibre result fixes whether that joins.
 - `CONNECT a b` with a and b touching at a vertex only: no Calibre result either.
-- A CONT-MET1 overlap narrower than two dbu, and, on a layer with polygons that meet at a vertex only, a
-  polygon part narrower than two dbu that cuts or removes its core (the one-dbu shrink would lose the join).
+- A CONT-MET1 overlap narrower than two dbu where CONT-MET1 is linked, and, on a layer with polygons that
+  meet at a vertex only, a polygon part narrower than two dbu that cuts or removes its core (the one-dbu
+  shrink would lose the join).
 - The deck's `LAYER MET1 32` reads every datatype; this port reads datatype 0. A shape of a deck layer on
   another datatype is reported instead of being left out silently.
 - The deck has `PRECISION 1000`; Calibre refuses a GDS of another dbu (golden 0169/0170), so this does too.
@@ -176,20 +177,22 @@ def connected_pairs(connections, direct=None):
     return pairs
 
 
-def touch_only(a, b):
+def touch_only(a, b, shared_edges=True):
     """Places where a shape of b touches a polygon of a (edge or vertex) without overlapping that polygon.
 
     - The part of b within 1 dbu outside a: a piece of it that does not touch an a-b overlap (a b shape that
       overlaps a and also touches it elsewhere is reported too).
     - Edges a and b share with a on one side and b on the other (not an edge of their overlap), which the
-      first test misses next to an overlap with another polygon of a.
+      first test misses next to an overlap with another polygon of a. The same for (a, b) and (b, a), so a
+      caller testing both directions passes shared_edges=False once.
     - Where polygons of a meet at a vertex only: a b shape that meets k of them but overlaps fewer than k
       (the first test misses a vertex touch next to an overlap with the other polygon)."""
     near = (a.sized(1) & b) - a
     found = near.not_interacting(a & b)
-    edges = (a.edges() & b.edges()) - (a & b).edges()
-    if not edges.is_empty():
-        found = found + b.interacting(edges)
+    if shared_edges:
+        edges = (a.edges() & b.edges()) - (a & b).edges()
+        if not edges.is_empty():
+            found = found + b.interacting(edges)
     groups = a.merged(False, 0)  # polygons that meet at a vertex only form one group here
     if groups.count() == a.count():
         return found
@@ -211,7 +214,7 @@ def vertex_touch(a, b):
     """Where a shape of b touches a shape of a at a vertex only (not along a shared edge, no overlap next to
     it). For `CONNECT a b` no Calibre result fixes whether that joins, so check() fails closed on it."""
     shared = (a.edges() & b.edges()).with_length(3, None, False).extended(-1, -1, 1, 1, False)
-    return touch_only(a, b).not_interacting(shared)
+    return touch_only(a, b, shared_edges=False).not_interacting(shared)
 
 
 def overlap_links(a, b):
@@ -253,8 +256,8 @@ class _Nets:
     The extractor joins shapes that only touch and splits large polygons into pieces. Layers are connected
     directly (as the deck joins overlaps and, for `CONNECT a b`, shared edges; check() has refused the touches
     no Calibre result covers), except:
-    - a pair in `linked` (CONT-MET1) joins only through overlap_links, so a CONT that only touches a MET1
-      stays apart from it;
+    - a pair in `linked` (CONT-MET1 where a CONT only touches a MET1 somewhere) joins only through
+      overlap_links, so such a CONT stays apart from the MET1;
     - a layer with polygons that meet at a vertex only is not connected to itself. Its core (the layer
       shrunk by one dbu, where such polygons do not touch) is, and the layer is connected to its core, which
       also joins the pieces the extractor cuts a polygon into. A polygon whose core falls apart or vanishes
@@ -385,11 +388,15 @@ def check(layout, top, selected=None):
     for name in names:
         direct |= connected_pairs(RULES[name]['connect'], direct=True)
         by |= connected_pairs(RULES[name]['connect'], direct=False)
-    linked = (by & CALIBRE_TOUCH) - direct  # Calibre: a CONT that only touches a MET1 does not join it
-    for a, b in sorted((direct | by) - linked):
+    linked = set()  # CONT-MET1 with a touch-only contact: Calibre does not join it (C10)
+    for a, b in sorted(direct | by):
         for one, other in ((a, b), (b, a)):
             if (a, b) in by:
-                found = touch_only(reg[one], reg[other])
+                found = touch_only(reg[one], reg[other], shared_edges=one == a)
+                if (a, b) in CALIBRE_TOUCH and (a, b) not in direct:
+                    if not found.is_empty():
+                        linked.add((a, b))
+                    continue
                 why = 'without overlapping', '`CONNECT ... BY` of this pair'
             else:
                 found = vertex_touch(reg[one], reg[other])

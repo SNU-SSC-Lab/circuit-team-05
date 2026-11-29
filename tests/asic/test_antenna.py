@@ -354,8 +354,11 @@ class TouchTests(unittest.TestCase):
             case('vias-on-and-abutting', GATE+on_wire+abutting, ['ANT_05_1']),       # C10 0114
             # a VIA1 meets the wire's end corner only: no Calibre result decides that join
             case('via-corner', GATE+on_wire+[[33, [1000, 5.5, 1000.8, 6.3]]], ['ANT_05_1']),
-            case('thin-overlap', GATE+DIODE+[[32, [21, 5, 23, 21.701]]]),           # 1 dbu over the CONT
-            # review I-1: BY pairs other than CONT-MET1 have no Calibre result for a touch (gate -> MET1 -> VIA1 -> MET2)
+            # 1 dbu over the CONT: an overlap joins; with a CONT only touching an M1 elsewhere, CONT-M1 is joined
+            # through links, and the one-dbu shrink would lose this overlap
+            case('thin-overlap', GATE+DIODE+[[32, [21, 5, 23, 21.701]]]),
+            case('thin-overlap-and-touch', GATE+DIODE+[[32, [21, 5, 23, 21.701]], [31, [30, 5.5, 30.6, 6.1]]]),
+            # review I-1: no Calibre result for a touch in BY pairs other than CONT-MET1 (gate-M1-VIA1-M2)
             case('by-overlap', STUB+[[34, [9, 3.5, 1000, 5.5]], [33, [9.1, 4, 9.9, 4.8]]], ['ANT_02_2']),
             case('by-via1-touches-met2', STUB+[[34, [10, 3.5, 1000, 5.5]], [33, [9.2, 4, 10, 4.8]]], ['ANT_02_2']),
             case('by-via1-touches-met1', STUB+[[34, [9, 3.5, 1000, 5.5]], [33, [10, 4, 10.8, 4.8]]], ['ANT_02_2']),
@@ -394,7 +397,9 @@ class TouchTests(unittest.TestCase):
 
     def test_fail_closed(self):
         self.assertIn('at a vertex only', self.result['via-corner'].get('error', ''), self.result['via-corner'])
-        self.assertIn('narrower than two dbu', self.result['thin-overlap'].get('error', ''), self.result['thin-overlap'])
+        self.assertEqual(self.result['thin-overlap']['ANT_02_1'][0], 0, self.result['thin-overlap'])
+        self.assertIn('narrower than two dbu', self.result['thin-overlap-and-touch'].get('error', ''),
+                      self.result['thin-overlap-and-touch'])
         self.assertIn('every datatype', self.result['wire-on-datatype-1'].get('error', ''))
         self.assertEqual(self.result['label-on-datatype-1']['ANT_02_1'], self.result['alone']['ANT_02_1'])
 
