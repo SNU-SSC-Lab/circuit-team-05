@@ -168,8 +168,9 @@ def check(layout, top, selected=None, flags='error'):
     reg = {name: (value-raw['NODRC'] if name in MASKED else value) for name, value in raw.items()}
     # Deck `BULK:1 = EXTENT`, `BULK = SIZE BULK:1 BY 0.01`. EXTENT spans the polygons of the layers Calibre
     # reads (DRAWN_LAYERS), not the layers the deck leaves unread (C10 0033: far boxes on layer 63, not in the
-    # deck; 0034: on layer 42, declared but read by no rule; Calibre fires 2.ACT.E4 on both) and not text
-    # labels (top.bbox() counts both). A CHIPBOUNDARY (layer 0) frame is read (C10 0032, 0036: clean).
+    # deck; 0034: on layer 42, declared but read by no rule; Calibre fires 2.ACT.E4 on both; top.bbox() counts
+    # them). A CHIPBOUNDARY (layer 0) frame is read (C10 0032, 0036: clean). Text labels are left out as well:
+    # an assumption no Calibre fixture covers yet (SPEC 0021 batch 2, limits).
     extent = pya.Box()
     for name in DRAWN_LAYERS:
         extent = extent+raw[name].bbox()
@@ -433,6 +434,19 @@ def check(layout, top, selected=None, flags='error'):
             for outer in regions[1:]:
                 crossing = inner.interacting(edges.inside_part(outer)).interacting(edges.outside_part(outer))
                 errors += [outer.enclosing_check(inner, scale(value)), crossing]
+        elif kind == 'enclosure_overlapping':
+            # 2.ACT.E4/E5 (deck `Enc_check NMOS PWELL`, `Enc_check PTAP PWELL`): enclosure as above, but only
+            # inner shapes that overlap the outer layer are measured. Calibre ENC does not measure an inner
+            # shape lying wholly outside the outer layer. KLayout's enclosing_check still pairs its edge with
+            # an outer edge beyond it: an NMOS wholly inside an NWELL that reaches the EXTENT faces the outer
+            # edge of the 0.01 um substrate band around that NWELL (mutation 0054-CLKBUFX4-v3 of
+            # drc-mutations-20261128: 0.52 < 1.4 in KLayout, Calibre 0). The plain enclosure kind is kept
+            # unchanged for the rules verified with it.
+            outer = regions[1]
+            inner = regions[0].overlapping(outer)
+            edges = inner.edges()
+            crossing = inner.interacting(edges.inside_part(outer)).interacting(edges.outside_part(outer))
+            errors = [outer.enclosing_check(inner, scale(value)), crossing]
         elif kind == 'not_interacting':
             errors = [regions[0].not_interacting(regions[1])]
         elif kind == 'interacting':
@@ -606,7 +620,9 @@ def check(layout, top, selected=None, flags='error'):
                                 for name in sorted(MASKED) if raw[name].area() != reg[name].area()},
             'source_semantics_notes': ['NODRC subtraction follows the pinned source; no new waiver inserted',
                 'OFFGRID_FVTN checks FVTP as written; source naming disagreement remains',
-                'PWELL substrate extent uses top bbox + 0.01 um; golden EXTENT comparison pending',
+                'PWELL substrate is the polygon extent of the read layers (DRAWN_LAYERS) + 0.01 um, or the 1 um box '
+                'at the origin when those layers are empty (Calibre fixtures C10 0032-0036, 0168); text labels are '
+                'left out without Calibre evidence',
                 'FLAG NONSIMPLE (self-crossing), ACUTE and OFFGRID (a vertex no OFFGRID_* port reports) are input errors',
                 'marker counts can duplicate a physical problem; not unique defect counts']}
 

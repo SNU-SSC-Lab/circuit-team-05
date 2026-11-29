@@ -618,6 +618,14 @@ class Batch2Tests(unittest.TestCase):
             dict(name='pwell-vertex', rules=['1.PWL.bad1'],
                  shapes=ptap+[[2, [10, 0, 30, 4]], [2, [10, 4, 14, 20]], [2, [10, 20, 30, 24]], [2, [26, 4, 30, 20]],
                               [2, [14, 12, 20, 20]], [2, [20, 4, 26, 12]]]),
+            # Mutation 0054-CLKBUFX4-v3 of drc-mutations-20261128, reduced: POLY1 moved up onto the N+ tap row,
+            # which is now an NMOS lying wholly in an NWELL that reaches the EXTENT on three sides. Calibre fired
+            # 2.ACT.bad2 and not 2.ACT.E4. The plain enclosure kind fired 2.ACT.E4 here (the NMOS edge against
+            # the outer edge of the 0.01 um substrate band, 0.52 < 1.4).
+            dict(name='e4-nmos-in-nwell', rules=['2.ACT.E4', '2.ACT.bad2'],
+                 shapes=[[2, [-1.31, 18, 33.3, 37.4]], [11, [-.8, 35.1, 32.8, 36.9]], [14, [-1.3, 34.6, 33.3, 37.4]],
+                         [12, [18.4, 20, 18.9, 35.4]], [11, [-.8, -.9, 32.8, .9]], [15, [-1.3, -1.4, 33.3, 1.4]],
+                         [31, [-.3, -.3, .3, .3]], [32, [-.9, -1, .9, 1]]]),
         ], BATCH2_BATCH)
 
     def test_every_orientation_gives_the_calibre_verdict(self):
@@ -630,6 +638,9 @@ class Batch2Tests(unittest.TestCase):
         self.assertGreater(self.result['extent-plain']['2.ACT.E4'], 0)
         self.assertEqual(self.result['extent-far-label'], self.result['extent-plain'])
         self.assertEqual(self.result['extent-frame']['2.ACT.E4'], 0)
+
+    def test_nmos_wholly_outside_pwell_is_not_measured(self):
+        self.assertEqual(self.result['e4-nmos-in-nwell'], {'2.ACT.E4': 0, '2.ACT.bad2': 1})
 
     def test_two_wells_are_judged(self):
         self.assertGreater(self.result['two-wells']['1.NWL.S.2'], 0)  # different nets 2 um apart
