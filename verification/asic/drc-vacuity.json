@@ -1,0 +1,5960 @@
+{
+ "version": 1,
+ "deck": {
+  "path": "Calibre/DRC/NSPL_0p5um_Analog_CMOS_2P3M_5V_V1.1_DRC.cal",
+  "sha256": "6c01207311236d148dc183576fa8f5156e1a21d40a19609322c810fa919c4f0f"
+ },
+ "generator": "scripts/asic/drc_vacuity.py analyze",
+ "note": "empty_when: if every layer of one list has no polygon in the GDS, the rule cannot fire there. [] = it can always fire. Layer names are the deck LAYER names; numbers in `layers`.",
+ "layers": {
+  "ACTi": 11,
+  "BJT": 56,
+  "CAP": 53,
+  "CHIPBOUNDARY": 0,
+  "CONTi": 31,
+  "DIODE": 57,
+  "DNWELLi": 7,
+  "DPWELLi": 8,
+  "DWELLi": 6,
+  "ESD": 52,
+  "ESDD": 59,
+  "ESDI": 26,
+  "FVTNi": 16,
+  "FVTPi": 17,
+  "HNWELLi": 4,
+  "HPWELLi": 5,
+  "HVMA": 55,
+  "HVMS": 54,
+  "JISOi": 28,
+  "KEY": 1,
+  "LVSD": 60,
+  "MET1TXT": 42,
+  "MET1i": 32,
+  "MET2TXT": 44,
+  "MET2i": 34,
+  "MET3TXT": 46,
+  "MET3i": 36,
+  "NDRIFTi": 24,
+  "NHRIi": 20,
+  "NODRC": 58,
+  "NPIi": 22,
+  "NSDi": 14,
+  "NWELLi": 2,
+  "PADi": 37,
+  "PDRIFTi": 25,
+  "PHRIi": 21,
+  "POLY1TXT": 41,
+  "POLY1i": 12,
+  "POLY2i": 13,
+  "PPIi": 23,
+  "PSDi": 15,
+  "PWELLi": 3,
+  "RES": 51,
+  "TGOXi": 27,
+  "TISOi": 29,
+  "VIA1i": 33,
+  "VIA2i": 35,
+  "VTNi": 18,
+  "VTPi": 19
+ },
+ "rules": {
+  "OFFGRID_CHIPBOUNDARY": {
+   "source_line": 71,
+   "empty_when": [
+    [
+     "CHIPBOUNDARY"
+    ]
+   ],
+   "deck_lines": [
+    71,
+    72,
+    207
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_KEY": {
+   "source_line": 75,
+   "empty_when": [
+    [
+     "KEY"
+    ]
+   ],
+   "deck_lines": [
+    75,
+    76,
+    208
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_NWELL": {
+   "source_line": 79,
+   "empty_when": [
+    [
+     "NWELLi"
+    ]
+   ],
+   "deck_lines": [
+    79,
+    80,
+    209,
+    253,
+    260
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_PWELL": {
+   "source_line": 83,
+   "empty_when": [],
+   "deck_lines": [
+    83,
+    84,
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215,
+    253,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262,
+    263,
+    264,
+    265,
+    266,
+    295,
+    296
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_HNWELL": {
+   "source_line": 86,
+   "empty_when": [
+    [
+     "HNWELLi"
+    ]
+   ],
+   "deck_lines": [
+    86,
+    87,
+    211,
+    253,
+    262
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_HPWELL": {
+   "source_line": 89,
+   "empty_when": [
+    [
+     "HPWELLi"
+    ]
+   ],
+   "deck_lines": [
+    89,
+    90,
+    212,
+    253,
+    263
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_DWELL": {
+   "source_line": 92,
+   "empty_when": [
+    [
+     "DWELLi"
+    ]
+   ],
+   "deck_lines": [
+    92,
+    93,
+    213,
+    253,
+    264
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_DNWELL": {
+   "source_line": 95,
+   "empty_when": [
+    [
+     "DNWELLi"
+    ]
+   ],
+   "deck_lines": [
+    95,
+    96,
+    214,
+    253,
+    265
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_DPWELL": {
+   "source_line": 98,
+   "empty_when": [
+    [
+     "DPWELLi"
+    ]
+   ],
+   "deck_lines": [
+    98,
+    99,
+    215,
+    253,
+    266
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_ACT": {
+   "source_line": 101,
+   "empty_when": [
+    [
+     "ACTi"
+    ]
+   ],
+   "deck_lines": [
+    101,
+    102,
+    216,
+    253,
+    267
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_POLY1": {
+   "source_line": 104,
+   "empty_when": [
+    [
+     "POLY1i"
+    ]
+   ],
+   "deck_lines": [
+    104,
+    105,
+    217,
+    253,
+    270
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_POLY2": {
+   "source_line": 107,
+   "empty_when": [
+    [
+     "POLY2i"
+    ]
+   ],
+   "deck_lines": [
+    107,
+    108,
+    218,
+    253,
+    271
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_NSD": {
+   "source_line": 110,
+   "empty_when": [
+    [
+     "NSDi"
+    ]
+   ],
+   "deck_lines": [
+    110,
+    111,
+    219,
+    253,
+    272
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_PSD": {
+   "source_line": 113,
+   "empty_when": [
+    [
+     "PSDi"
+    ]
+   ],
+   "deck_lines": [
+    113,
+    114,
+    220,
+    253,
+    273
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_FVTN": {
+   "source_line": 116,
+   "empty_when": [
+    [
+     "FVTPi"
+    ]
+   ],
+   "deck_lines": [
+    116,
+    117,
+    222,
+    253,
+    275
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_VTN": {
+   "source_line": 119,
+   "empty_when": [
+    [
+     "VTNi"
+    ]
+   ],
+   "deck_lines": [
+    119,
+    120,
+    223,
+    253,
+    276
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_VTP": {
+   "source_line": 122,
+   "empty_when": [
+    [
+     "VTPi"
+    ]
+   ],
+   "deck_lines": [
+    122,
+    123,
+    224,
+    253,
+    277
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_NHRI": {
+   "source_line": 125,
+   "empty_when": [
+    [
+     "NHRIi"
+    ]
+   ],
+   "deck_lines": [
+    125,
+    126,
+    225,
+    253,
+    278
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_NPI": {
+   "source_line": 128,
+   "empty_when": [
+    [
+     "NPIi"
+    ]
+   ],
+   "deck_lines": [
+    128,
+    129,
+    227,
+    253,
+    280
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_PPI": {
+   "source_line": 131,
+   "empty_when": [
+    [
+     "PPIi"
+    ]
+   ],
+   "deck_lines": [
+    131,
+    132,
+    228,
+    253,
+    281
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_NDRIFT": {
+   "source_line": 134,
+   "empty_when": [
+    [
+     "NDRIFTi"
+    ]
+   ],
+   "deck_lines": [
+    134,
+    135,
+    229,
+    253,
+    282
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_PDRIFT": {
+   "source_line": 137,
+   "empty_when": [
+    [
+     "PDRIFTi"
+    ]
+   ],
+   "deck_lines": [
+    137,
+    138,
+    230,
+    253,
+    283
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_TGOX": {
+   "source_line": 140,
+   "empty_when": [
+    [
+     "TGOXi"
+    ]
+   ],
+   "deck_lines": [
+    140,
+    141,
+    232,
+    253,
+    284
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_JISO": {
+   "source_line": 143,
+   "empty_when": [
+    [
+     "JISOi"
+    ]
+   ],
+   "deck_lines": [
+    143,
+    144,
+    233,
+    253,
+    285
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_TISO": {
+   "source_line": 146,
+   "empty_when": [
+    [
+     "TISOi"
+    ]
+   ],
+   "deck_lines": [
+    146,
+    147,
+    234,
+    253,
+    286
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_ESD": {
+   "source_line": 149,
+   "empty_when": [
+    [
+     "ESD"
+    ]
+   ],
+   "deck_lines": [
+    149,
+    150,
+    247
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_ESDI": {
+   "source_line": 152,
+   "empty_when": [
+    [
+     "ESDI"
+    ]
+   ],
+   "deck_lines": [
+    152,
+    153,
+    231
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_CONT": {
+   "source_line": 155,
+   "empty_when": [
+    [
+     "CONTi"
+    ]
+   ],
+   "deck_lines": [
+    155,
+    156,
+    235,
+    253,
+    287
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_MET1": {
+   "source_line": 158,
+   "empty_when": [
+    [
+     "MET1i"
+    ]
+   ],
+   "deck_lines": [
+    158,
+    159,
+    236,
+    253,
+    288
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_VIA1": {
+   "source_line": 161,
+   "empty_when": [
+    [
+     "VIA1i"
+    ]
+   ],
+   "deck_lines": [
+    161,
+    162,
+    237,
+    253,
+    289
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_MET2": {
+   "source_line": 164,
+   "empty_when": [
+    [
+     "MET2i"
+    ]
+   ],
+   "deck_lines": [
+    164,
+    165,
+    238,
+    253,
+    290
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_VIA2": {
+   "source_line": 167,
+   "empty_when": [
+    [
+     "VIA2i"
+    ]
+   ],
+   "deck_lines": [
+    167,
+    168,
+    239,
+    253,
+    291
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_MET3": {
+   "source_line": 170,
+   "empty_when": [
+    [
+     "MET3i"
+    ]
+   ],
+   "deck_lines": [
+    170,
+    171,
+    240,
+    253,
+    292
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_PAD": {
+   "source_line": 173,
+   "empty_when": [
+    [
+     "PADi"
+    ]
+   ],
+   "deck_lines": [
+    173,
+    174,
+    241,
+    253,
+    293
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_RES": {
+   "source_line": 176,
+   "empty_when": [
+    [
+     "RES"
+    ]
+   ],
+   "deck_lines": [
+    176,
+    177,
+    246
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_CAP": {
+   "source_line": 179,
+   "empty_when": [
+    [
+     "CAP"
+    ]
+   ],
+   "deck_lines": [
+    179,
+    180,
+    248
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_HVMS": {
+   "source_line": 182,
+   "empty_when": [
+    [
+     "HVMS"
+    ]
+   ],
+   "deck_lines": [
+    182,
+    183,
+    249
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_HVMA": {
+   "source_line": 185,
+   "empty_when": [
+    [
+     "HVMA"
+    ]
+   ],
+   "deck_lines": [
+    185,
+    186,
+    250
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_BJT": {
+   "source_line": 188,
+   "empty_when": [
+    [
+     "BJT"
+    ]
+   ],
+   "deck_lines": [
+    188,
+    189,
+    251
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_DIODE": {
+   "source_line": 191,
+   "empty_when": [
+    [
+     "DIODE"
+    ]
+   ],
+   "deck_lines": [
+    191,
+    192,
+    252
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_ESDD": {
+   "source_line": 194,
+   "empty_when": [
+    [
+     "ESDD"
+    ]
+   ],
+   "deck_lines": [
+    194,
+    195,
+    254
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "OFFGRID_LVSD": {
+   "source_line": 197,
+   "empty_when": [
+    [
+     "LVSD"
+    ]
+   ],
+   "deck_lines": [
+    197,
+    198,
+    255
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "SKEW": {
+   "source_line": 202,
+   "empty_when": [],
+   "deck_lines": [
+    202,
+    203
+   ],
+   "fail_closed": [
+    "line 203: DRAWN SKEW"
+   ],
+   "conservative": []
+  },
+  "1.NWL.W": {
+   "source_line": 486,
+   "empty_when": [
+    [
+     "NWELLi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    253,
+    260,
+    450,
+    486,
+    488
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "1.NWL.S.1": {
+   "source_line": 491,
+   "empty_when": [
+    [
+     "NWELLi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    253,
+    260,
+    491,
+    493
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "1.NWL.S.2": {
+   "source_line": 496,
+   "empty_when": [
+    [
+     "NWELLi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    246,
+    253,
+    260,
+    298,
+    454,
+    496,
+    498,
+    499
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "1.NWL.R": {
+   "source_line": 502,
+   "empty_when": [
+    [
+     "NWELLi"
+    ],
+    [
+     "RES"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    246,
+    253,
+    260,
+    298,
+    450,
+    502,
+    504
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "1.NWL.bad1": {
+   "source_line": 507,
+   "empty_when": [
+    [
+     "NWELLi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    217,
+    219,
+    235,
+    253,
+    260,
+    267,
+    270,
+    272,
+    287,
+    300,
+    303,
+    474,
+    507,
+    509,
+    510
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "1.NWL.bad2": {
+   "source_line": 513,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "NWELLi"
+    ],
+    [
+     "PSDi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    217,
+    220,
+    251,
+    252,
+    253,
+    260,
+    267,
+    270,
+    273,
+    301,
+    513,
+    515
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "1.PWL.bad1": {
+   "source_line": 518,
+   "empty_when": [],
+   "deck_lines": [
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    217,
+    220,
+    235,
+    251,
+    252,
+    253,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262,
+    263,
+    264,
+    265,
+    266,
+    267,
+    269,
+    270,
+    273,
+    287,
+    295,
+    296,
+    301,
+    304,
+    369,
+    373,
+    375,
+    474,
+    518,
+    520,
+    521,
+    522
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "1.PWL.bad2": {
+   "source_line": 525,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "NSDi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    217,
+    219,
+    251,
+    252,
+    253,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262,
+    263,
+    264,
+    265,
+    266,
+    267,
+    270,
+    272,
+    295,
+    296,
+    300,
+    525,
+    527,
+    528
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "2.ACT.W1": {
+   "source_line": 534,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "NSDi",
+     "PSDi"
+    ],
+    [
+     "POLY1i"
+    ]
+   ],
+   "deck_lines": [
+    216,
+    217,
+    219,
+    220,
+    253,
+    267,
+    270,
+    272,
+    273,
+    300,
+    301,
+    321,
+    322,
+    450,
+    534,
+    536,
+    537
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "2.ACT.W2": {
+   "source_line": 540,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "NSDi",
+     "NWELLi"
+    ],
+    [
+     "NSDi",
+     "PSDi"
+    ],
+    [
+     "POLY1i"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    217,
+    219,
+    220,
+    253,
+    260,
+    267,
+    270,
+    272,
+    273,
+    300,
+    301,
+    309,
+    310,
+    311,
+    316,
+    540,
+    542,
+    543,
+    544
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "2.ACT.W3": {
+   "source_line": 547,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "NSDi",
+     "PSDi"
+    ],
+    [
+     "NWELLi",
+     "PSDi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    217,
+    219,
+    220,
+    253,
+    260,
+    267,
+    270,
+    272,
+    273,
+    300,
+    301,
+    303,
+    304,
+    450,
+    547,
+    549,
+    550
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "2.ACT.S": {
+   "source_line": 553,
+   "empty_when": [
+    [
+     "ACTi"
+    ]
+   ],
+   "deck_lines": [
+    216,
+    253,
+    267,
+    454,
+    553,
+    555
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "2.ACT.E1": {
+   "source_line": 558,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "NSDi",
+     "NWELLi"
+    ],
+    [
+     "NSDi",
+     "PSDi"
+    ],
+    [
+     "POLY1i"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    217,
+    219,
+    220,
+    253,
+    260,
+    267,
+    270,
+    272,
+    273,
+    300,
+    301,
+    310,
+    311,
+    313,
+    314,
+    558,
+    560,
+    561
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "2.ACT.E2": {
+   "source_line": 564,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "NWELLi"
+    ],
+    [
+     "POLY1i"
+    ],
+    [
+     "PSDi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    217,
+    220,
+    253,
+    260,
+    267,
+    270,
+    273,
+    301,
+    322,
+    466,
+    564,
+    566
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "2.ACT.E3": {
+   "source_line": 569,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "NSDi"
+    ],
+    [
+     "NWELLi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    217,
+    219,
+    253,
+    260,
+    267,
+    270,
+    272,
+    300,
+    303,
+    466,
+    569,
+    571
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "2.ACT.E4": {
+   "source_line": 574,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "NSDi"
+    ],
+    [
+     "POLY1i"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    217,
+    219,
+    253,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262,
+    263,
+    264,
+    265,
+    266,
+    267,
+    270,
+    272,
+    295,
+    296,
+    300,
+    321,
+    466,
+    574,
+    576
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "2.ACT.E5": {
+   "source_line": 579,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "PSDi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    217,
+    220,
+    253,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262,
+    263,
+    264,
+    265,
+    266,
+    267,
+    270,
+    273,
+    295,
+    296,
+    301,
+    304,
+    466,
+    579,
+    581
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "2.ACT.T1": {
+   "source_line": 585,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "NWELLi"
+    ],
+    [
+     "POLY1i"
+    ],
+    [
+     "PSDi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    217,
+    219,
+    220,
+    253,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262,
+    263,
+    264,
+    265,
+    266,
+    267,
+    270,
+    272,
+    273,
+    295,
+    296,
+    300,
+    301,
+    311,
+    585,
+    587,
+    588,
+    589,
+    590,
+    591,
+    592
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "2.ACT.T2": {
+   "source_line": 595,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "NSDi"
+    ],
+    [
+     "POLY1i"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    217,
+    219,
+    220,
+    253,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262,
+    263,
+    264,
+    265,
+    266,
+    267,
+    270,
+    272,
+    273,
+    295,
+    296,
+    300,
+    301,
+    310,
+    311,
+    316,
+    595,
+    597,
+    598,
+    599,
+    600,
+    601,
+    602
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "2.ACT.bad1": {
+   "source_line": 605,
+   "empty_when": [
+    [
+     "ACTi"
+    ]
+   ],
+   "deck_lines": [
+    216,
+    219,
+    220,
+    253,
+    267,
+    272,
+    273,
+    300,
+    301,
+    478,
+    605,
+    608,
+    609
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "2.ACT.bad2": {
+   "source_line": 612,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "NSDi"
+    ],
+    [
+     "NWELLi"
+    ],
+    [
+     "POLY1i"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    217,
+    219,
+    253,
+    260,
+    267,
+    270,
+    272,
+    300,
+    321,
+    612,
+    614
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "2.ACT.bad3": {
+   "source_line": 617,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "POLY1i"
+    ],
+    [
+     "PSDi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    217,
+    220,
+    253,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262,
+    263,
+    264,
+    265,
+    266,
+    267,
+    270,
+    273,
+    295,
+    296,
+    301,
+    322,
+    617,
+    619
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "2.ACT.bad4": {
+   "source_line": 622,
+   "empty_when": [
+    [
+     "ACTi"
+    ]
+   ],
+   "deck_lines": [
+    216,
+    235,
+    253,
+    267,
+    287,
+    474,
+    622,
+    624
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "3.PL1.W1": {
+   "source_line": 630,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "POLY1i"
+    ]
+   ],
+   "deck_lines": [
+    216,
+    217,
+    253,
+    267,
+    270,
+    324,
+    450,
+    630,
+    632
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "3.PL1.W2": {
+   "source_line": 635,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "NSDi",
+     "NWELLi"
+    ],
+    [
+     "NSDi",
+     "PSDi"
+    ],
+    [
+     "POLY1i"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    217,
+    219,
+    220,
+    253,
+    260,
+    267,
+    270,
+    272,
+    273,
+    300,
+    301,
+    310,
+    311,
+    316,
+    635,
+    637,
+    638,
+    639
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "3.PL1.W3": {
+   "source_line": 642,
+   "empty_when": [
+    [
+     "POLY1i"
+    ]
+   ],
+   "deck_lines": [
+    216,
+    217,
+    253,
+    267,
+    270,
+    324,
+    325,
+    450,
+    642,
+    644
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "3.PL1.S1": {
+   "source_line": 647,
+   "empty_when": [
+    [
+     "POLY1i"
+    ]
+   ],
+   "deck_lines": [
+    216,
+    217,
+    253,
+    267,
+    270,
+    454,
+    647,
+    649,
+    650
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "3.PL1.S2": {
+   "source_line": 653,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "NSDi",
+     "NWELLi"
+    ],
+    [
+     "NSDi",
+     "PSDi"
+    ],
+    [
+     "POLY1i"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    217,
+    219,
+    220,
+    253,
+    260,
+    267,
+    270,
+    272,
+    273,
+    300,
+    301,
+    310,
+    311,
+    454,
+    653,
+    655,
+    656
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "3.PL1.S3": {
+   "source_line": 659,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "POLY1i"
+    ]
+   ],
+   "deck_lines": [
+    216,
+    217,
+    253,
+    267,
+    270,
+    458,
+    659,
+    661
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "3.PL1.S4": {
+   "source_line": 664,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "POLY1i"
+    ]
+   ],
+   "deck_lines": [
+    216,
+    217,
+    253,
+    267,
+    270,
+    458,
+    664,
+    666,
+    667,
+    668
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "3.PL1.O": {
+   "source_line": 671,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "POLY1i"
+    ]
+   ],
+   "deck_lines": [
+    216,
+    217,
+    253,
+    267,
+    270,
+    324,
+    671,
+    673,
+    674,
+    675
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "3.PL1.ANT": {
+   "source_line": 679,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "NSDi",
+     "NWELLi"
+    ],
+    [
+     "NSDi",
+     "PSDi"
+    ],
+    [
+     "POLY1i"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    217,
+    219,
+    220,
+    253,
+    260,
+    267,
+    270,
+    272,
+    273,
+    300,
+    301,
+    310,
+    311,
+    328,
+    329,
+    442,
+    679,
+    681,
+    682
+   ],
+   "fail_closed": [],
+   "conservative": [
+    "NET AREA RATIO: empty when every input layer is empty"
+   ]
+  },
+  "3.PL1.bad1": {
+   "source_line": 686,
+   "empty_when": [
+    [
+     "POLY1i"
+    ]
+   ],
+   "deck_lines": [
+    217,
+    218,
+    235,
+    253,
+    270,
+    271,
+    287,
+    474,
+    686,
+    688,
+    689
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "3.PL1.bad3": {
+   "source_line": 700,
+   "empty_when": [
+    [
+     "POLY1i"
+    ],
+    [
+     "POLY2i"
+    ]
+   ],
+   "deck_lines": [
+    217,
+    218,
+    248,
+    253,
+    270,
+    271,
+    700,
+    702
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "4.PL2.W": {
+   "source_line": 708,
+   "empty_when": [
+    [
+     "POLY2i"
+    ]
+   ],
+   "deck_lines": [
+    218,
+    253,
+    271,
+    450,
+    708,
+    710
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "4.PL2.S1": {
+   "source_line": 713,
+   "empty_when": [
+    [
+     "POLY2i"
+    ]
+   ],
+   "deck_lines": [
+    218,
+    253,
+    271,
+    454,
+    713,
+    715
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "4.PL2.S2": {
+   "source_line": 718,
+   "empty_when": [
+    [
+     "POLY1i"
+    ],
+    [
+     "POLY2i"
+    ]
+   ],
+   "deck_lines": [
+    217,
+    218,
+    253,
+    270,
+    271,
+    458,
+    718,
+    720
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "4.PL2.S3": {
+   "source_line": 723,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "POLY2i"
+    ]
+   ],
+   "deck_lines": [
+    216,
+    218,
+    253,
+    267,
+    271,
+    458,
+    723,
+    725
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "4.PL2.bad1": {
+   "source_line": 728,
+   "empty_when": [
+    [
+     "POLY2i"
+    ]
+   ],
+   "deck_lines": [
+    218,
+    235,
+    253,
+    271,
+    287,
+    474,
+    728,
+    730
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "4.PL2.bad2": {
+   "source_line": 733,
+   "empty_when": [
+    [
+     "POLY1i"
+    ],
+    [
+     "POLY2i"
+    ]
+   ],
+   "deck_lines": [
+    217,
+    218,
+    248,
+    253,
+    270,
+    271,
+    733,
+    735
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "5.NSD.W": {
+   "source_line": 741,
+   "empty_when": [
+    [
+     "NSDi"
+    ]
+   ],
+   "deck_lines": [
+    219,
+    253,
+    272,
+    450,
+    741,
+    743
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "5.NSD.S1": {
+   "source_line": 746,
+   "empty_when": [
+    [
+     "NSDi"
+    ]
+   ],
+   "deck_lines": [
+    219,
+    253,
+    272,
+    454,
+    746,
+    748
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "5.NSD.E": {
+   "source_line": 751,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "NSDi"
+    ]
+   ],
+   "deck_lines": [
+    216,
+    219,
+    253,
+    267,
+    272,
+    751,
+    753,
+    754,
+    755
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "5.NSD.O": {
+   "source_line": 758,
+   "empty_when": [
+    [
+     "NSDi"
+    ],
+    [
+     "PSDi"
+    ]
+   ],
+   "deck_lines": [
+    219,
+    220,
+    253,
+    272,
+    273,
+    758,
+    760
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "5.NSD.bad1": {
+   "source_line": 763,
+   "empty_when": [
+    [
+     "NSDi"
+    ]
+   ],
+   "deck_lines": [
+    216,
+    217,
+    218,
+    219,
+    246,
+    248,
+    253,
+    267,
+    270,
+    271,
+    272,
+    474,
+    763,
+    765,
+    766,
+    767,
+    768
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "6.PSD.W": {
+   "source_line": 774,
+   "empty_when": [
+    [
+     "PSDi"
+    ]
+   ],
+   "deck_lines": [
+    220,
+    253,
+    273,
+    450,
+    774,
+    776
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "6.PSD.S1": {
+   "source_line": 779,
+   "empty_when": [
+    [
+     "PSDi"
+    ]
+   ],
+   "deck_lines": [
+    220,
+    253,
+    273,
+    454,
+    779,
+    781
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "6.PSD.E": {
+   "source_line": 784,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "PSDi"
+    ]
+   ],
+   "deck_lines": [
+    216,
+    220,
+    253,
+    267,
+    273,
+    784,
+    786,
+    787,
+    788
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "6.PSD.O": {
+   "source_line": 791,
+   "empty_when": [
+    [
+     "NSDi"
+    ],
+    [
+     "PSDi"
+    ]
+   ],
+   "deck_lines": [
+    219,
+    220,
+    253,
+    272,
+    273,
+    791,
+    793
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "6.PSD.bad1": {
+   "source_line": 796,
+   "empty_when": [
+    [
+     "PSDi"
+    ]
+   ],
+   "deck_lines": [
+    216,
+    217,
+    218,
+    220,
+    246,
+    248,
+    253,
+    267,
+    270,
+    271,
+    273,
+    474,
+    796,
+    798,
+    799,
+    800,
+    801
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "7.CONT.W": {
+   "source_line": 807,
+   "empty_when": [
+    [
+     "CONTi"
+    ]
+   ],
+   "deck_lines": [
+    235,
+    253,
+    287,
+    807,
+    810,
+    811,
+    812
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "7.CONT.S1": {
+   "source_line": 815,
+   "empty_when": [
+    [
+     "CONTi"
+    ]
+   ],
+   "deck_lines": [
+    235,
+    253,
+    287,
+    454,
+    815,
+    817
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "7.CONT.S2": {
+   "source_line": 820,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "CONTi"
+    ],
+    [
+     "POLY1i"
+    ]
+   ],
+   "deck_lines": [
+    216,
+    217,
+    235,
+    253,
+    267,
+    270,
+    287,
+    332,
+    458,
+    820,
+    822
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "7.CONT.S3": {
+   "source_line": 825,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "CONTi"
+    ],
+    [
+     "NSDi",
+     "NWELLi"
+    ],
+    [
+     "NSDi",
+     "PSDi"
+    ],
+    [
+     "POLY1i"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    217,
+    219,
+    220,
+    235,
+    253,
+    260,
+    267,
+    270,
+    272,
+    273,
+    287,
+    300,
+    301,
+    310,
+    311,
+    331,
+    458,
+    825,
+    828,
+    829
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "7.CONT.S4": {
+   "source_line": 832,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "CONTi"
+    ],
+    [
+     "POLY1i"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    217,
+    219,
+    220,
+    235,
+    253,
+    260,
+    267,
+    270,
+    272,
+    273,
+    287,
+    300,
+    301,
+    310,
+    311,
+    316,
+    327,
+    331,
+    458,
+    832,
+    834
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "7.CONT.S5": {
+   "source_line": 837,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "CONTi"
+    ],
+    [
+     "POLY2i"
+    ]
+   ],
+   "deck_lines": [
+    216,
+    218,
+    235,
+    253,
+    267,
+    271,
+    287,
+    333,
+    458,
+    837,
+    839
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "7.CONT.S6": {
+   "source_line": 842,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "CONTi"
+    ],
+    [
+     "POLY2i"
+    ]
+   ],
+   "deck_lines": [
+    216,
+    218,
+    235,
+    253,
+    267,
+    271,
+    287,
+    331,
+    458,
+    842,
+    844
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "7.CONT.S7": {
+   "source_line": 847,
+   "empty_when": [
+    [
+     "CONTi"
+    ],
+    [
+     "LVSD"
+    ],
+    [
+     "POLY1i"
+    ],
+    [
+     "POLY2i"
+    ],
+    [
+     "RES"
+    ]
+   ],
+   "deck_lines": [
+    217,
+    218,
+    235,
+    246,
+    253,
+    255,
+    270,
+    271,
+    287,
+    332,
+    348,
+    349,
+    458,
+    847,
+    849
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "7.CONT.S8": {
+   "source_line": 852,
+   "empty_when": [
+    [
+     "CONTi"
+    ],
+    [
+     "POLY1i"
+    ],
+    [
+     "POLY2i"
+    ]
+   ],
+   "deck_lines": [
+    217,
+    218,
+    235,
+    253,
+    270,
+    271,
+    287,
+    458,
+    852,
+    854,
+    855,
+    856
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "7.CONT.E1": {
+   "source_line": 859,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "CONTi"
+    ]
+   ],
+   "deck_lines": [
+    216,
+    235,
+    253,
+    267,
+    287,
+    466,
+    859,
+    861
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "7.CONT.E2": {
+   "source_line": 864,
+   "empty_when": [
+    [
+     "CONTi"
+    ],
+    [
+     "POLY1i"
+    ]
+   ],
+   "deck_lines": [
+    217,
+    235,
+    253,
+    270,
+    287,
+    466,
+    864,
+    866
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "7.CONT.E3": {
+   "source_line": 869,
+   "empty_when": [
+    [
+     "CONTi"
+    ],
+    [
+     "MET1i"
+    ]
+   ],
+   "deck_lines": [
+    235,
+    236,
+    253,
+    287,
+    288,
+    466,
+    869,
+    871
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "7.CONT.E4": {
+   "source_line": 874,
+   "empty_when": [
+    [
+     "CONTi"
+    ],
+    [
+     "POLY2i"
+    ]
+   ],
+   "deck_lines": [
+    217,
+    218,
+    235,
+    246,
+    253,
+    270,
+    271,
+    287,
+    466,
+    874,
+    876,
+    877,
+    878
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "7.CONT.bad1": {
+   "source_line": 881,
+   "empty_when": [
+    [
+     "CONTi"
+    ]
+   ],
+   "deck_lines": [
+    235,
+    236,
+    253,
+    287,
+    288,
+    474,
+    881,
+    883,
+    884
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "7.CONT.bad2": {
+   "source_line": 887,
+   "empty_when": [
+    [
+     "CONTi"
+    ]
+   ],
+   "deck_lines": [
+    216,
+    217,
+    218,
+    235,
+    253,
+    267,
+    270,
+    271,
+    287,
+    474,
+    887,
+    889,
+    890
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "7.CONT.bad3": {
+   "source_line": 894,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "CONTi"
+    ],
+    [
+     "NSDi",
+     "NWELLi"
+    ],
+    [
+     "NSDi",
+     "PSDi"
+    ],
+    [
+     "POLY1i"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    217,
+    219,
+    220,
+    235,
+    253,
+    260,
+    267,
+    270,
+    272,
+    273,
+    287,
+    300,
+    301,
+    310,
+    311,
+    894,
+    896,
+    897
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "8.MET1.W": {
+   "source_line": 903,
+   "empty_when": [
+    [
+     "MET1i"
+    ]
+   ],
+   "deck_lines": [
+    236,
+    253,
+    288,
+    450,
+    903,
+    905
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "8.MET1.S1": {
+   "source_line": 908,
+   "empty_when": [
+    [
+     "MET1i"
+    ]
+   ],
+   "deck_lines": [
+    236,
+    253,
+    288,
+    415,
+    454,
+    908,
+    910
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "8.MET1.S2": {
+   "source_line": 913,
+   "empty_when": [
+    [
+     "MET1i"
+    ]
+   ],
+   "deck_lines": [
+    236,
+    253,
+    288,
+    416,
+    458,
+    913,
+    915
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "8.MET1.bad1": {
+   "source_line": 926,
+   "empty_when": [
+    [
+     "MET1i"
+    ]
+   ],
+   "deck_lines": [
+    235,
+    236,
+    237,
+    253,
+    287,
+    288,
+    289,
+    474,
+    926,
+    928,
+    929
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "9.VIA1.W": {
+   "source_line": 934,
+   "empty_when": [
+    [
+     "VIA1i"
+    ]
+   ],
+   "deck_lines": [
+    237,
+    253,
+    289,
+    462,
+    934,
+    937
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "9.VIA1.S1": {
+   "source_line": 940,
+   "empty_when": [
+    [
+     "VIA1i"
+    ]
+   ],
+   "deck_lines": [
+    237,
+    253,
+    289,
+    454,
+    940,
+    942
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "9.VIA1.S2": {
+   "source_line": 945,
+   "empty_when": [
+    [
+     "VIA1i"
+    ]
+   ],
+   "deck_lines": [
+    237,
+    253,
+    289,
+    454,
+    945,
+    947,
+    948,
+    949
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "9.VIA1.E1": {
+   "source_line": 952,
+   "empty_when": [
+    [
+     "MET1i"
+    ],
+    [
+     "VIA1i"
+    ]
+   ],
+   "deck_lines": [
+    236,
+    237,
+    253,
+    288,
+    289,
+    415,
+    466,
+    952,
+    954
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "9.VIA1.E2": {
+   "source_line": 957,
+   "empty_when": [
+    [
+     "MET1i"
+    ],
+    [
+     "VIA1i"
+    ]
+   ],
+   "deck_lines": [
+    236,
+    237,
+    253,
+    288,
+    289,
+    416,
+    466,
+    957,
+    959
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "9.VIA1.E3": {
+   "source_line": 962,
+   "empty_when": [
+    [
+     "MET2i"
+    ],
+    [
+     "VIA1i"
+    ]
+   ],
+   "deck_lines": [
+    237,
+    238,
+    253,
+    289,
+    290,
+    418,
+    466,
+    962,
+    964
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "9.VIA1.E4": {
+   "source_line": 967,
+   "empty_when": [
+    [
+     "MET2i"
+    ],
+    [
+     "VIA1i"
+    ]
+   ],
+   "deck_lines": [
+    237,
+    238,
+    253,
+    289,
+    290,
+    419,
+    466,
+    967,
+    969
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "9.VIA1.S": {
+   "source_line": 972,
+   "empty_when": [
+    [
+     "CONTi"
+    ],
+    [
+     "VIA1i"
+    ]
+   ],
+   "deck_lines": [
+    235,
+    237,
+    253,
+    287,
+    289,
+    458,
+    972,
+    975,
+    976
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "9.VIA1.bad1": {
+   "source_line": 979,
+   "empty_when": [
+    [
+     "VIA1i"
+    ]
+   ],
+   "deck_lines": [
+    236,
+    237,
+    238,
+    253,
+    288,
+    289,
+    290,
+    979,
+    981,
+    982
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "10.MET2.W": {
+   "source_line": 993,
+   "empty_when": [
+    [
+     "MET2i"
+    ]
+   ],
+   "deck_lines": [
+    238,
+    253,
+    290,
+    450,
+    993,
+    995
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "10.MET2.S1": {
+   "source_line": 998,
+   "empty_when": [
+    [
+     "MET2i"
+    ]
+   ],
+   "deck_lines": [
+    238,
+    253,
+    290,
+    418,
+    454,
+    998,
+    1000
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "10.MET2.S2": {
+   "source_line": 1003,
+   "empty_when": [
+    [
+     "MET2i"
+    ]
+   ],
+   "deck_lines": [
+    238,
+    253,
+    290,
+    419,
+    458,
+    1003,
+    1005
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "10.MET2.bad1": {
+   "source_line": 1016,
+   "empty_when": [
+    [
+     "MET2i"
+    ]
+   ],
+   "deck_lines": [
+    237,
+    238,
+    239,
+    253,
+    289,
+    290,
+    291,
+    474,
+    1016,
+    1018,
+    1019
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "11.VIA2.W": {
+   "source_line": 1024,
+   "empty_when": [
+    [
+     "VIA2i"
+    ]
+   ],
+   "deck_lines": [
+    239,
+    253,
+    291,
+    462,
+    1024,
+    1027
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "11.VIA2.S1": {
+   "source_line": 1030,
+   "empty_when": [
+    [
+     "VIA2i"
+    ]
+   ],
+   "deck_lines": [
+    239,
+    253,
+    291,
+    454,
+    1030,
+    1032
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "11.VIA2.S2": {
+   "source_line": 1035,
+   "empty_when": [
+    [
+     "VIA2i"
+    ]
+   ],
+   "deck_lines": [
+    239,
+    253,
+    291,
+    454,
+    1035,
+    1037,
+    1038,
+    1039
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "11.VIA2.E1": {
+   "source_line": 1042,
+   "empty_when": [
+    [
+     "MET2i"
+    ],
+    [
+     "VIA2i"
+    ]
+   ],
+   "deck_lines": [
+    238,
+    239,
+    253,
+    290,
+    291,
+    418,
+    466,
+    1042,
+    1044
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "11.VIA2.E2": {
+   "source_line": 1047,
+   "empty_when": [
+    [
+     "MET2i"
+    ],
+    [
+     "VIA2i"
+    ]
+   ],
+   "deck_lines": [
+    238,
+    239,
+    253,
+    290,
+    291,
+    419,
+    466,
+    1047,
+    1049
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "11.VIA2.E3": {
+   "source_line": 1052,
+   "empty_when": [
+    [
+     "MET3i"
+    ],
+    [
+     "VIA2i"
+    ]
+   ],
+   "deck_lines": [
+    239,
+    240,
+    253,
+    291,
+    292,
+    421,
+    466,
+    1052,
+    1054
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "11.VIA2.E4": {
+   "source_line": 1057,
+   "empty_when": [
+    [
+     "MET3i"
+    ],
+    [
+     "VIA2i"
+    ]
+   ],
+   "deck_lines": [
+    239,
+    240,
+    253,
+    291,
+    292,
+    422,
+    466,
+    1057,
+    1059
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "11.VIA2.S": {
+   "source_line": 1062,
+   "empty_when": [
+    [
+     "VIA1i"
+    ],
+    [
+     "VIA2i"
+    ]
+   ],
+   "deck_lines": [
+    237,
+    239,
+    253,
+    289,
+    291,
+    458,
+    1062,
+    1065,
+    1066
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "11.VIA2.bad1": {
+   "source_line": 1069,
+   "empty_when": [
+    [
+     "VIA2i"
+    ]
+   ],
+   "deck_lines": [
+    238,
+    239,
+    240,
+    253,
+    290,
+    291,
+    292,
+    474,
+    1069,
+    1071,
+    1072
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "12.MET3.W": {
+   "source_line": 1084,
+   "empty_when": [
+    [
+     "MET3i"
+    ]
+   ],
+   "deck_lines": [
+    240,
+    253,
+    292,
+    450,
+    1084,
+    1086
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "12.MET3.S1": {
+   "source_line": 1089,
+   "empty_when": [
+    [
+     "MET3i"
+    ]
+   ],
+   "deck_lines": [
+    240,
+    253,
+    292,
+    421,
+    454,
+    1089,
+    1091
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "12.MET3.S2": {
+   "source_line": 1094,
+   "empty_when": [
+    [
+     "MET3i"
+    ]
+   ],
+   "deck_lines": [
+    240,
+    253,
+    292,
+    422,
+    458,
+    1094,
+    1096
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "12.MET3.bad1": {
+   "source_line": 1107,
+   "empty_when": [
+    [
+     "MET3i"
+    ]
+   ],
+   "deck_lines": [
+    239,
+    240,
+    253,
+    291,
+    292,
+    474,
+    1107,
+    1109
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "13.PAD.P": {
+   "source_line": 1114,
+   "empty_when": [
+    [
+     "PADi"
+    ]
+   ],
+   "deck_lines": [
+    241,
+    253,
+    293,
+    1114,
+    1116,
+    1117,
+    1119
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "13.PAD.A": {
+   "source_line": 1122,
+   "empty_when": [
+    [
+     "PADi"
+    ]
+   ],
+   "deck_lines": [
+    241,
+    253,
+    293,
+    450,
+    1122,
+    1124
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "13.PAD.E": {
+   "source_line": 1127,
+   "empty_when": [
+    [
+     "MET1i",
+     "MET2i",
+     "MET3i"
+    ],
+    [
+     "PADi"
+    ]
+   ],
+   "deck_lines": [
+    236,
+    238,
+    240,
+    241,
+    253,
+    288,
+    290,
+    292,
+    293,
+    466,
+    1127,
+    1129,
+    1130,
+    1131
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "13.PAD.S": {
+   "source_line": 1134,
+   "empty_when": [
+    [
+     "PADi"
+    ]
+   ],
+   "deck_lines": [
+    241,
+    253,
+    293,
+    454,
+    1134,
+    1136
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "14.PL2PR.W": {
+   "source_line": 1143,
+   "empty_when": [
+    [
+     "LVSD"
+    ],
+    [
+     "POLY2i"
+    ],
+    [
+     "RES"
+    ]
+   ],
+   "deck_lines": [
+    218,
+    246,
+    253,
+    255,
+    271,
+    348,
+    1143,
+    1145
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "14.PL2PR.L": {
+   "source_line": 1148,
+   "empty_when": [
+    [
+     "LVSD"
+    ],
+    [
+     "POLY2i"
+    ],
+    [
+     "RES"
+    ]
+   ],
+   "deck_lines": [
+    218,
+    246,
+    253,
+    255,
+    271,
+    348,
+    1148,
+    1150,
+    1151,
+    1153,
+    1154,
+    1155,
+    1156
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "14.PL2PR.S1": {
+   "source_line": 1159,
+   "empty_when": [
+    [
+     "CONTi"
+    ],
+    [
+     "LVSD"
+    ],
+    [
+     "POLY2i"
+    ],
+    [
+     "RES"
+    ]
+   ],
+   "deck_lines": [
+    218,
+    235,
+    246,
+    253,
+    255,
+    271,
+    287,
+    333,
+    350,
+    351,
+    454,
+    1159,
+    1161,
+    1162,
+    1163
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "14.PL2PR.S2": {
+   "source_line": 1166,
+   "empty_when": [
+    [
+     "CONTi"
+    ],
+    [
+     "POLY2i"
+    ],
+    [
+     "RES"
+    ]
+   ],
+   "deck_lines": [
+    218,
+    235,
+    246,
+    253,
+    255,
+    271,
+    287,
+    333,
+    334,
+    350,
+    351,
+    1166,
+    1168,
+    1169,
+    1170,
+    1171
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "14.PL2PR.E1": {
+   "source_line": 1174,
+   "empty_when": [
+    [
+     "PHRIi"
+    ],
+    [
+     "POLY2i"
+    ],
+    [
+     "RES"
+    ]
+   ],
+   "deck_lines": [
+    218,
+    226,
+    246,
+    253,
+    271,
+    279,
+    466,
+    1174,
+    1176,
+    1177
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "14.PL2PR.E2": {
+   "source_line": 1180,
+   "empty_when": [
+    [
+     "CONTi"
+    ],
+    [
+     "LVSD"
+    ],
+    [
+     "POLY2i"
+    ],
+    [
+     "RES"
+    ]
+   ],
+   "deck_lines": [
+    218,
+    225,
+    235,
+    246,
+    253,
+    255,
+    271,
+    278,
+    287,
+    348,
+    349,
+    350,
+    351,
+    352,
+    353,
+    466,
+    1180,
+    1182,
+    1183
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "14.PL2PR.bad1": {
+   "source_line": 1186,
+   "empty_when": [
+    [
+     "LVSD"
+    ],
+    [
+     "POLY2i"
+    ],
+    [
+     "RES"
+    ]
+   ],
+   "deck_lines": [
+    218,
+    226,
+    246,
+    253,
+    255,
+    271,
+    279,
+    348,
+    349,
+    1186,
+    1188,
+    1189,
+    1190
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "14.PL2PR.bad2": {
+   "source_line": 1193,
+   "empty_when": [
+    [
+     "LVSD"
+    ],
+    [
+     "POLY1i"
+    ],
+    [
+     "RES"
+    ]
+   ],
+   "deck_lines": [
+    217,
+    225,
+    246,
+    253,
+    255,
+    270,
+    278,
+    350,
+    351,
+    352,
+    353,
+    1193,
+    1195
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "14.PL2PR.bad3": {
+   "source_line": 1198,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "LVSD"
+    ],
+    [
+     "RES"
+    ]
+   ],
+   "deck_lines": [
+    216,
+    225,
+    246,
+    253,
+    255,
+    267,
+    278,
+    350,
+    351,
+    352,
+    353,
+    1198,
+    1200
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "14.PL2PR.bad4": {
+   "source_line": 1203,
+   "empty_when": [
+    [
+     "NSDi",
+     "PSDi"
+    ],
+    [
+     "RES"
+    ]
+   ],
+   "deck_lines": [
+    219,
+    220,
+    246,
+    253,
+    272,
+    273,
+    1203,
+    1205
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "15.CAP.W1": {
+   "source_line": 1211,
+   "empty_when": [
+    [
+     "CAP"
+    ],
+    [
+     "POLY1i"
+    ]
+   ],
+   "deck_lines": [
+    217,
+    248,
+    253,
+    270,
+    344,
+    450,
+    1211,
+    1213
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "15.CAP.W2": {
+   "source_line": 1216,
+   "empty_when": [
+    [
+     "CAP"
+    ],
+    [
+     "POLY2i"
+    ]
+   ],
+   "deck_lines": [
+    218,
+    248,
+    253,
+    271,
+    346,
+    450,
+    1216,
+    1219,
+    1220,
+    1221
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "15.CAP.S1": {
+   "source_line": 1224,
+   "empty_when": [
+    [
+     "CAP"
+    ],
+    [
+     "CONTi"
+    ],
+    [
+     "POLY1i"
+    ],
+    [
+     "POLY2i"
+    ]
+   ],
+   "deck_lines": [
+    217,
+    218,
+    235,
+    248,
+    253,
+    270,
+    271,
+    287,
+    332,
+    346,
+    458,
+    1224,
+    1226,
+    1227
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "15.CAP.S2": {
+   "source_line": 1230,
+   "empty_when": [
+    [
+     "CAP"
+    ],
+    [
+     "LVSD"
+    ],
+    [
+     "POLY2i"
+    ],
+    [
+     "RES"
+    ]
+   ],
+   "deck_lines": [
+    218,
+    246,
+    248,
+    253,
+    255,
+    271,
+    346,
+    348,
+    349,
+    458,
+    1230,
+    1232
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "15.CAP.S3": {
+   "source_line": 1236,
+   "empty_when": [
+    [
+     "CAP"
+    ],
+    [
+     "POLY2i"
+    ]
+   ],
+   "deck_lines": [
+    218,
+    246,
+    248,
+    253,
+    271,
+    346,
+    458,
+    1236,
+    1238,
+    1239
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "15.CAP.S4": {
+   "source_line": 1242,
+   "empty_when": [
+    [
+     "CAP"
+    ],
+    [
+     "POLY1i"
+    ]
+   ],
+   "deck_lines": [
+    217,
+    247,
+    248,
+    253,
+    270,
+    344,
+    458,
+    1242,
+    1244,
+    1245
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "15.CAP.S5": {
+   "source_line": 1248,
+   "empty_when": [
+    [
+     "CAP"
+    ],
+    [
+     "POLY1i"
+    ]
+   ],
+   "deck_lines": [
+    217,
+    248,
+    253,
+    270,
+    344,
+    454,
+    1248,
+    1250
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "15.CAP.E1": {
+   "source_line": 1254,
+   "empty_when": [
+    [
+     "CAP"
+    ],
+    [
+     "CONTi"
+    ],
+    [
+     "POLY1i"
+    ]
+   ],
+   "deck_lines": [
+    217,
+    235,
+    248,
+    253,
+    270,
+    287,
+    344,
+    466,
+    1254,
+    1256
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "15.CAP.E2": {
+   "source_line": 1259,
+   "empty_when": [
+    [
+     "CAP"
+    ],
+    [
+     "CONTi"
+    ],
+    [
+     "POLY2i"
+    ]
+   ],
+   "deck_lines": [
+    218,
+    235,
+    248,
+    253,
+    271,
+    287,
+    346,
+    466,
+    1259,
+    1261
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "15.CAP.E3": {
+   "source_line": 1264,
+   "empty_when": [
+    [
+     "CAP"
+    ],
+    [
+     "POLY1i"
+    ],
+    [
+     "POLY2i"
+    ]
+   ],
+   "deck_lines": [
+    217,
+    218,
+    248,
+    253,
+    270,
+    271,
+    344,
+    346,
+    466,
+    1264,
+    1266
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "15.CAP.bad1": {
+   "source_line": 1269,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "CAP"
+    ]
+   ],
+   "deck_lines": [
+    216,
+    248,
+    253,
+    267,
+    1269,
+    1271
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "15.CAP.bad2": {
+   "source_line": 1274,
+   "empty_when": [
+    [
+     "CAP"
+    ],
+    [
+     "POLY1i",
+     "POLY2i"
+    ]
+   ],
+   "deck_lines": [
+    217,
+    218,
+    248,
+    253,
+    270,
+    271,
+    344,
+    346,
+    1274,
+    1276,
+    1277
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "15.CAP.bad3": {
+   "source_line": 1280,
+   "empty_when": [
+    [
+     "CAP"
+    ],
+    [
+     "LVSD"
+    ],
+    [
+     "POLY2i"
+    ]
+   ],
+   "deck_lines": [
+    218,
+    248,
+    253,
+    255,
+    271,
+    345,
+    346,
+    1280,
+    1282,
+    1283
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "15.CAP.bad4": {
+   "source_line": 1286,
+   "empty_when": [
+    [
+     "CAP"
+    ],
+    [
+     "LVSD"
+    ],
+    [
+     "POLY2i"
+    ]
+   ],
+   "deck_lines": [
+    218,
+    248,
+    253,
+    255,
+    271,
+    345,
+    346,
+    1286,
+    1288,
+    1289,
+    1290
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "15.CAP.bad5": {
+   "source_line": 1293,
+   "empty_when": [
+    [
+     "CAP"
+    ],
+    [
+     "LVSD"
+    ],
+    [
+     "POLY2i"
+    ]
+   ],
+   "deck_lines": [
+    218,
+    248,
+    253,
+    255,
+    271,
+    345,
+    346,
+    1293,
+    1295
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "16.PNP.W1": {
+   "source_line": 1302,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "BJT"
+    ],
+    [
+     "NWELLi"
+    ],
+    [
+     "PSDi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    220,
+    251,
+    253,
+    260,
+    269,
+    273,
+    369,
+    373,
+    375,
+    380,
+    381,
+    382,
+    383,
+    1302,
+    1304
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "16.PNP.W2": {
+   "source_line": 1307,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "BJT"
+    ],
+    [
+     "NWELLi"
+    ],
+    [
+     "PSDi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    219,
+    220,
+    251,
+    253,
+    260,
+    269,
+    272,
+    273,
+    369,
+    373,
+    374,
+    375,
+    376,
+    377,
+    378,
+    379,
+    1307,
+    1309,
+    1310
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "16.PNP.S": {
+   "source_line": 1313,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "BJT"
+    ],
+    [
+     "NWELLi"
+    ],
+    [
+     "PSDi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    219,
+    220,
+    251,
+    253,
+    260,
+    269,
+    272,
+    273,
+    369,
+    373,
+    374,
+    375,
+    376,
+    377,
+    1313,
+    1315,
+    1316
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "16.PNP.E1": {
+   "source_line": 1319,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "BJT"
+    ],
+    [
+     "NWELLi"
+    ],
+    [
+     "PSDi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    220,
+    251,
+    253,
+    260,
+    269,
+    273,
+    369,
+    373,
+    375,
+    378,
+    379,
+    1319,
+    1321
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "16.PNP.E2": {
+   "source_line": 1327,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "BJT"
+    ],
+    [
+     "NSDi"
+    ],
+    [
+     "NWELLi"
+    ],
+    [
+     "PSDi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    219,
+    220,
+    251,
+    253,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262,
+    263,
+    264,
+    265,
+    266,
+    269,
+    272,
+    273,
+    295,
+    296,
+    369,
+    370,
+    373,
+    374,
+    375,
+    376,
+    377,
+    378,
+    379,
+    1327,
+    1329,
+    1330,
+    1331,
+    1332
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "16.PNP.E3": {
+   "source_line": 1335,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "BJT"
+    ],
+    [
+     "NWELLi"
+    ],
+    [
+     "PSDi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    220,
+    251,
+    253,
+    260,
+    269,
+    273,
+    369,
+    373,
+    375,
+    378,
+    379,
+    1335,
+    1337,
+    1338,
+    1339,
+    1340,
+    1341
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "16.PNP.E4": {
+   "source_line": 1344,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "BJT"
+    ],
+    [
+     "NWELLi"
+    ],
+    [
+     "PSDi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    219,
+    220,
+    251,
+    253,
+    260,
+    269,
+    272,
+    273,
+    369,
+    371,
+    372,
+    373,
+    374,
+    375,
+    376,
+    377,
+    378,
+    379,
+    466,
+    1344,
+    1346,
+    1347,
+    1348,
+    1349,
+    1350,
+    1351
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "17.NPN.W1": {
+   "source_line": 1358,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "BJT"
+    ],
+    [
+     "NSDi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    219,
+    251,
+    253,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262,
+    263,
+    264,
+    265,
+    266,
+    269,
+    272,
+    295,
+    296,
+    374,
+    384,
+    385,
+    391,
+    392,
+    393,
+    394,
+    1358,
+    1360
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "17.NPN.W2": {
+   "source_line": 1363,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "BJT"
+    ],
+    [
+     "NSDi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    219,
+    220,
+    251,
+    253,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262,
+    263,
+    264,
+    265,
+    266,
+    267,
+    269,
+    272,
+    273,
+    295,
+    296,
+    300,
+    373,
+    374,
+    384,
+    385,
+    386,
+    387,
+    388,
+    389,
+    1363,
+    1365,
+    1366
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "17.NPN.S": {
+   "source_line": 1369,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "BJT"
+    ],
+    [
+     "NSDi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    219,
+    220,
+    251,
+    253,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262,
+    263,
+    264,
+    265,
+    266,
+    269,
+    272,
+    273,
+    295,
+    296,
+    373,
+    374,
+    384,
+    385,
+    386,
+    387,
+    1369,
+    1371,
+    1372
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "17.NPN.E1": {
+   "source_line": 1375,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "BJT"
+    ],
+    [
+     "NSDi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    219,
+    251,
+    253,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262,
+    263,
+    264,
+    265,
+    266,
+    267,
+    269,
+    272,
+    295,
+    296,
+    300,
+    374,
+    384,
+    385,
+    388,
+    389,
+    1375,
+    1377
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "17.NPN.E2": {
+   "source_line": 1383,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "BJT"
+    ],
+    [
+     "NSDi"
+    ],
+    [
+     "PSDi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    219,
+    220,
+    251,
+    253,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262,
+    263,
+    264,
+    265,
+    266,
+    267,
+    269,
+    272,
+    273,
+    295,
+    296,
+    300,
+    373,
+    374,
+    384,
+    385,
+    386,
+    387,
+    388,
+    389,
+    390,
+    1383,
+    1385,
+    1386,
+    1387,
+    1388
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "17.NPN.E3": {
+   "source_line": 1391,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "BJT"
+    ],
+    [
+     "NSDi"
+    ],
+    [
+     "NWELLi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    219,
+    251,
+    253,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262,
+    263,
+    264,
+    265,
+    266,
+    267,
+    269,
+    272,
+    295,
+    296,
+    300,
+    374,
+    384,
+    385,
+    388,
+    389,
+    390,
+    466,
+    1391,
+    1397
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "17.NPN.E4": {
+   "source_line": 1401,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "BJT"
+    ],
+    [
+     "NSDi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    219,
+    220,
+    251,
+    253,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262,
+    263,
+    264,
+    265,
+    266,
+    267,
+    269,
+    272,
+    273,
+    295,
+    296,
+    300,
+    371,
+    372,
+    373,
+    374,
+    384,
+    385,
+    386,
+    387,
+    388,
+    389,
+    466,
+    1401,
+    1403,
+    1404,
+    1405,
+    1406,
+    1407,
+    1408
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "19.IO.W1": {
+   "source_line": 1419,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "ESD"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    217,
+    219,
+    220,
+    247,
+    253,
+    260,
+    267,
+    270,
+    272,
+    273,
+    300,
+    301,
+    310,
+    311,
+    316,
+    397,
+    398,
+    399,
+    1419,
+    1421,
+    1422,
+    1423,
+    1424
+   ],
+   "fail_closed": [],
+   "conservative": [
+    "DFM PROPERTY: empty when every input layer is empty",
+    "NET AREA RATIO: empty when every input layer is empty"
+   ]
+  },
+  "19.IO.W2": {
+   "source_line": 1428,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "ESD"
+    ],
+    [
+     "NSDi",
+     "PSDi"
+    ]
+   ],
+   "deck_lines": [
+    216,
+    217,
+    219,
+    220,
+    247,
+    253,
+    268,
+    270,
+    272,
+    273,
+    400,
+    401,
+    1428,
+    1430,
+    1431,
+    1432,
+    1433
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "19.IO.W3": {
+   "source_line": 1436,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "ESD"
+    ],
+    [
+     "POLY1i"
+    ]
+   ],
+   "deck_lines": [
+    216,
+    217,
+    247,
+    253,
+    267,
+    270,
+    324,
+    450,
+    1436,
+    1438,
+    1439
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "19.IO.W4": {
+   "source_line": 1442,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "CONTi"
+    ],
+    [
+     "ESD"
+    ],
+    [
+     "ESDD"
+    ],
+    [
+     "MET1i"
+    ],
+    [
+     "NSDi",
+     "NWELLi"
+    ],
+    [
+     "NSDi",
+     "PSDi"
+    ],
+    [
+     "POLY1i"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    217,
+    219,
+    220,
+    235,
+    236,
+    247,
+    253,
+    254,
+    260,
+    267,
+    270,
+    272,
+    273,
+    287,
+    288,
+    300,
+    301,
+    310,
+    311,
+    316,
+    398,
+    399,
+    408,
+    450,
+    1442,
+    1444,
+    1445,
+    1446
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "19.IO.S1": {
+   "source_line": 1449,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "CONTi"
+    ],
+    [
+     "ESD"
+    ],
+    [
+     "ESDD"
+    ],
+    [
+     "NSDi",
+     "NWELLi"
+    ],
+    [
+     "NSDi",
+     "PSDi"
+    ],
+    [
+     "POLY1i"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    217,
+    219,
+    220,
+    235,
+    247,
+    253,
+    254,
+    260,
+    267,
+    270,
+    272,
+    273,
+    287,
+    300,
+    301,
+    310,
+    311,
+    316,
+    398,
+    399,
+    408,
+    458,
+    1449,
+    1451,
+    1452
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "19.IO.S2": {
+   "source_line": 1455,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "CONTi"
+    ],
+    [
+     "ESD"
+    ],
+    [
+     "NSDi",
+     "NWELLi"
+    ],
+    [
+     "NSDi",
+     "PSDi"
+    ],
+    [
+     "POLY1i"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    217,
+    219,
+    220,
+    235,
+    247,
+    253,
+    254,
+    260,
+    267,
+    270,
+    272,
+    273,
+    287,
+    300,
+    301,
+    310,
+    311,
+    316,
+    398,
+    399,
+    407,
+    458,
+    1455,
+    1457,
+    1458
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "19.IO.S3": {
+   "source_line": 1461,
+   "empty_when": [
+    [
+     "CONTi"
+    ],
+    [
+     "ESD"
+    ]
+   ],
+   "deck_lines": [
+    235,
+    247,
+    253,
+    287,
+    454,
+    1461,
+    1463,
+    1464
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "19.IO.E1": {
+   "source_line": 1468,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "CONTi"
+    ],
+    [
+     "ESD"
+    ],
+    [
+     "POLY1i"
+    ]
+   ],
+   "deck_lines": [
+    216,
+    217,
+    235,
+    247,
+    253,
+    267,
+    268,
+    270,
+    287,
+    331,
+    466,
+    1468,
+    1470,
+    1471,
+    1472
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "19.IO.E2": {
+   "source_line": 1476,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "ESD"
+    ],
+    [
+     "NSDi",
+     "PSDi"
+    ]
+   ],
+   "deck_lines": [
+    216,
+    219,
+    220,
+    247,
+    253,
+    267,
+    272,
+    273,
+    399,
+    466,
+    1476,
+    1478,
+    1479
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "20.LU.W1": {
+   "source_line": 1486,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "ESD"
+    ],
+    [
+     "NWELLi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    217,
+    247,
+    253,
+    260,
+    268,
+    270,
+    402,
+    403,
+    406,
+    1486,
+    1488
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "20.LU.W2": {
+   "source_line": 1491,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "ESD"
+    ]
+   ],
+   "deck_lines": [
+    216,
+    217,
+    247,
+    253,
+    268,
+    270,
+    403,
+    1491,
+    1493
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "20.LU.S1": {
+   "source_line": 1496,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "ESD"
+    ],
+    [
+     "NSDi"
+    ],
+    [
+     "NWELLi"
+    ],
+    [
+     "POLY1i"
+    ],
+    [
+     "PSDi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    217,
+    219,
+    220,
+    247,
+    253,
+    260,
+    267,
+    268,
+    270,
+    272,
+    273,
+    301,
+    311,
+    400,
+    401,
+    402,
+    403,
+    404,
+    405,
+    406,
+    458,
+    1496,
+    1498,
+    1499,
+    1500
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "20.LU.S2": {
+   "source_line": 1503,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "ESD"
+    ],
+    [
+     "NWELLi"
+    ],
+    [
+     "PSDi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    217,
+    219,
+    220,
+    247,
+    253,
+    260,
+    267,
+    268,
+    270,
+    272,
+    273,
+    300,
+    301,
+    310,
+    311,
+    316,
+    400,
+    402,
+    403,
+    404,
+    406,
+    458,
+    1503,
+    1505,
+    1506
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "20.LU.S3": {
+   "source_line": 1509,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "ESD"
+    ],
+    [
+     "NSDi"
+    ],
+    [
+     "PSDi"
+    ]
+   ],
+   "deck_lines": [
+    216,
+    217,
+    219,
+    220,
+    247,
+    253,
+    268,
+    270,
+    272,
+    273,
+    400,
+    401,
+    405,
+    458,
+    1509,
+    1511
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "20.LU.S4": {
+   "source_line": 1514,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "ESD"
+    ],
+    [
+     "NSDi"
+    ],
+    [
+     "PSDi"
+    ]
+   ],
+   "deck_lines": [
+    216,
+    217,
+    219,
+    220,
+    247,
+    253,
+    268,
+    270,
+    272,
+    273,
+    400,
+    401,
+    404,
+    458,
+    1514,
+    1516
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "20.LU.E1": {
+   "source_line": 1520,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "ESD"
+    ],
+    [
+     "NSDi"
+    ],
+    [
+     "NWELLi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    217,
+    219,
+    247,
+    253,
+    260,
+    268,
+    270,
+    272,
+    401,
+    402,
+    403,
+    405,
+    406,
+    466,
+    1520,
+    1522
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "20.LU.E2": {
+   "source_line": 1525,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "ESD"
+    ],
+    [
+     "NSDi"
+    ],
+    [
+     "NWELLi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    217,
+    219,
+    247,
+    253,
+    260,
+    268,
+    270,
+    272,
+    401,
+    402,
+    403,
+    405,
+    406,
+    466,
+    1525,
+    1527
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "22.PNW.W1": {
+   "source_line": 1534,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "DIODE"
+    ],
+    [
+     "NWELLi"
+    ],
+    [
+     "PSDi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    220,
+    252,
+    253,
+    260,
+    267,
+    273,
+    301,
+    357,
+    359,
+    1534,
+    1536,
+    1537,
+    1538,
+    1539
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "22.PNW.W2": {
+   "source_line": 1542,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "DIODE"
+    ],
+    [
+     "NSDi"
+    ],
+    [
+     "NWELLi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    219,
+    252,
+    253,
+    260,
+    267,
+    272,
+    300,
+    357,
+    358,
+    1542,
+    1544,
+    1545
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "22.PNW.S": {
+   "source_line": 1548,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "DIODE"
+    ],
+    [
+     "NWELLi"
+    ],
+    [
+     "PSDi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    219,
+    220,
+    252,
+    253,
+    260,
+    267,
+    272,
+    273,
+    300,
+    301,
+    357,
+    358,
+    359,
+    1548,
+    1550,
+    1551
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "22.PNW.E1": {
+   "source_line": 1554,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "DIODE"
+    ],
+    [
+     "NSDi"
+    ],
+    [
+     "NWELLi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    219,
+    252,
+    253,
+    260,
+    267,
+    272,
+    300,
+    357,
+    358,
+    1554,
+    1556,
+    1557,
+    1558,
+    1559,
+    1560
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "22.PNW.E2": {
+   "source_line": 1563,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "DIODE"
+    ],
+    [
+     "NWELLi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    219,
+    220,
+    252,
+    253,
+    260,
+    267,
+    272,
+    273,
+    365,
+    366,
+    367,
+    1563,
+    1565,
+    1568,
+    1569
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "22.PNW.bad1": {
+   "source_line": 1572,
+   "empty_when": [
+    [
+     "DIODE"
+    ],
+    [
+     "NWELLi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    252,
+    253,
+    260,
+    1572,
+    1574,
+    1575
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "23.NPW.W1": {
+   "source_line": 1580,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "DIODE"
+    ],
+    [
+     "NSDi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    219,
+    252,
+    253,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262,
+    263,
+    264,
+    265,
+    266,
+    267,
+    272,
+    295,
+    296,
+    300,
+    361,
+    363,
+    1580,
+    1582,
+    1583,
+    1584,
+    1585
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "23.NPW.W2": {
+   "source_line": 1588,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "DIODE"
+    ],
+    [
+     "PSDi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    220,
+    252,
+    253,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262,
+    263,
+    264,
+    265,
+    266,
+    267,
+    273,
+    295,
+    296,
+    301,
+    361,
+    362,
+    1588,
+    1590,
+    1591
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "23.NPW.S": {
+   "source_line": 1594,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "DIODE"
+    ],
+    [
+     "NSDi"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    219,
+    220,
+    252,
+    253,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262,
+    263,
+    264,
+    265,
+    266,
+    267,
+    272,
+    273,
+    295,
+    296,
+    300,
+    301,
+    361,
+    362,
+    363,
+    1594,
+    1596,
+    1597
+   ],
+   "fail_closed": [],
+   "conservative": []
+  },
+  "23.NPW.E": {
+   "source_line": 1600,
+   "empty_when": [
+    [
+     "ACTi"
+    ],
+    [
+     "DIODE"
+    ]
+   ],
+   "deck_lines": [
+    209,
+    216,
+    219,
+    220,
+    252,
+    253,
+    260,
+    267,
+    272,
+    273,
+    365,
+    366,
+    367,
+    1600,
+    1602,
+    1605,
+    1606
+   ],
+   "fail_closed": [],
+   "conservative": []
+  }
+ }
+}

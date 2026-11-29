@@ -138,6 +138,7 @@ Conformal LEC으로 RTL(golden) ↔ netlist(revised)를 대조한다. 키트 Lib
 - 2차(같은 날): 아직 KLayout에 없는 113개 규칙·전역 플래그·ANT deck 12개 검사의 fixture 857개 → `golden/drc-unported-20261128/`(ANT 102개는 KLayout 이식 뒤 `golden/ant-fixtures-20261128/`로, 금속·via·PAD 17개 규칙의 228개는 `golden/drc-fixtures-20261128c/`로, SKEW·POLY2 저항 11개 규칙의 49개는 `golden/drc-fixtures-20261128e/`로, active·poly·implant·contact 21개 규칙의 142개는 `golden/drc-fixtures-20261128d/`로 옮김), 코어·SOP28 칩·표준셀 34종·GPIO 9종 LVS → `golden/lvs-20261128/`, OpenSTA ↔ Tempus 타이밍 → `golden/sta-20261128/`, ngspice ↔ Spectre → `golden/spice-20261128/`, Calibre xRC 기준 자료(파일은 저장소 밖) → `golden/pex-reference-20261128/`, 같은 RTL의 Genus·Yosys netlist ↔ RTL 형식 증명(Genus netlist는 저장소 밖) → `golden/synth-20261128/`
 - 3차(같은 날, 서버 묶음 K4·L1): 흐름의 새 SDC를 Tempus가 읽은 기록 → `golden/sdc-tempus-20261128/`, Conformal LEC RTL ↔ Genus·Yosys 0.33·0.68 → `golden/synth-lec-20261128/`
 - 3차(같은 날, C10): 묶음 3 규칙의 추가 시험 도형 33개(꺾인·45° 게이트, 꼭짓점 맞닿음, 오목 implant 모서리 등) → `golden/drc-fixtures-20261128f/`(pending을 거치지 않고 `drc_cases.py`에 바로 넣음)
+- 4차(2026-11-29, C14): 층 부재 판정(SPEC 0025)의 직접 증거. 위반이 났던 fixture에서 GDS 층 하나를 지운 변형본 177개 → `golden/drc-vacuity-20261129/vacuity.json`(`reliability.py check`가 읽는 `golden.json`과 섞이지 않게 이름을 달리함). 집계 스크립트는 `TOTAL Result Count = N (M)`의 공백 수에 기대지 않게 쓴다(첫 집계가 `= 1  (1)`을 0으로 읽었다)
 
 ## 7. 2026-11-28 실행에서 배운 절차
 

@@ -106,8 +106,23 @@ write_verilog -remove_cells {FILLX4 FILLX3 FILLX2 FILLX1} final.v
 write_db final.odb
 stage asic-estimated-timing
 set_propagated_clock [all_clocks]
+# Layer and via RC from the kit MIPT (typical), SPEC 0026. Read after routing, so placement and CTS do not change.
+source layer_rc.tcl
 estimate_parasitics -global_routing -spef_file estimated.spef
 report_checks -path_delay min_max -format full_clock_expanded
+report_worst_slack -max -digits 3
+report_worst_slack -min -digits 3
+stage asic-pex
+# OpenRCX with rules built from the kit MIPT (verification/asic/rcx, SPEC 0026). -lef_res: wire R = sheet R x L / W
+# from the layer resistance set here (the rules' own R table ignores the wire width).
+set tech [ord::get_db_tech]
+foreach {layer ohm} $layer_ohm { [$tech findLayer $layer] setResistance $ohm }
+define_process_corner -ext_model_index 0 typical
+extract_parasitics -ext_model_file rcx_typical.rules -lef_res
+write_spef extracted.spef
+read_spef extracted.spef
+# asic-pex requires 0 unannotated and 0 partially unannotated drivers (a partly extracted SPEF fails).
+report_parasitic_annotation
 report_worst_slack -max -digits 3
 report_worst_slack -min -digits 3
 stage complete

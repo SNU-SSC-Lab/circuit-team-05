@@ -72,13 +72,170 @@ def exit_status(checks, error=None, target='core', allowed=frozenset()):
                    for name, c in checks.items()))
 
 
-def estimated_sta(log):
-    """asic-estimated-sta from the OpenROAD log: setup and hold worst slack must both be >= 0."""
-    slacks = [float(s) for s in re.findall(r'worst slack(?: max| min)?\s+(-?[\d.]+)', log)]
-    return {'status': 'pass' if len(slacks) == 2 and min(slacks) >= 0 else 'fail',
-            'slacks_ns': slacks, 'clock': 'propagated', 'corner': 'TT 5V 25C',
-            'derates': 'none; typical trial only',
-            'rc': 'uncalibrated global-route estimate; not qualified PEX'}
+RCX = ROOT/'verification/asic/rcx'
+
+
+def stage_log(log, stage):
+    """The part of the OpenROAD log between `SSC_STAGE stage` and the next SSC_STAGE line ('' if absent)."""
+    m = re.search(r'^SSC_STAGE '+re.escape(stage)+r' \d+\n(.*?)(?=^SSC_STAGE |\Z)', log, re.M | re.S)
+    return m[1] if m else ''
+
+
+def worst_slacks(log):
+    return [float(s) for s in re.findall(r'worst slack(?: max| min)?\s+(-?[\d.]+)', log)]
+
+
+def spef_rc(path):
+    """Totals of a SPEF: D_NET count, nets whose total C is 0 (and of those, nets that still have resistors, i.e.
+    a wire without C), total C, resistor count and sum (SPEF units)."""
+    nets = zero = zero_wired = res = 0
+    total = rsum = 0.0
+    section, cap, wired = None, None, False
+
+    def close():
+        nonlocal zero, zero_wired
+        if cap is not None and cap == 0:
+            zero += 1
+            zero_wired += wired
+    for line in Path(path).read_text(errors='replace').splitlines():
+        t = line.split()
+        if not t:
+            continue
+        if t[0] == '*D_NET':
+            close()
+            nets += 1
+            cap, wired, section = float(t[2]), False, None
+            total += cap
+        elif t[0] in ('*CONN', '*CAP', '*RES', '*END'):
+            section = t[0]
+        elif section == '*RES' and len(t) >= 4:
+            res += 1
+            wired = True
+            rsum += float(t[3])
+    close()
+    return {'d_nets': nets, 'zero_c_nets': zero, 'zero_c_wired_nets': zero_wired, 'total_c': round(total, 6),
+            'resistors': res, 'resistance_sum': round(rsum, 3)}
+
+
+def estimated_sta(log, spef=None):
+    """asic-estimated-sta from the OpenROAD log: setup and hold worst slack must both be >= 0.
+    With `spef` (estimated.spef), the estimate must also carry wire RC: total C and resistance above 0 and no net
+    with resistors but zero C (SPEC 0026)."""
+    slacks = worst_slacks(log)
+    check = {'status': 'pass' if len(slacks) == 2 and min(slacks) >= 0 else 'fail',
+             'slacks_ns': slacks, 'clock': 'propagated', 'corner': 'TT 5V 25C',
+             'derates': 'none; typical trial only',
+             'rc': 'global-route estimate with layer RC from the kit MIPT (verification/asic/rcx/layer_rc.tcl)'}
+    if spef is not None:
+        check['spef'] = spef_rc(spef)
+        rc = check['spef']
+        if not (rc['total_c'] > 0 and rc['resistance_sum'] > 0) or rc['zero_c_wired_nets']:
+            check.update(status='fail',
+                         detail=f"estimated.spef has no wire RC or {rc['zero_c_wired_nets']} wired nets without C")
+    return check
+
+
+def annotation(log):
+    """(unannotated, partially unannotated) driver counts from report_parasitic_annotation; None if not reported."""
+    full = re.findall(r'^Found (\d+) unannotated drivers', log, re.M)
+    part = re.findall(r'^Found (\d+) partially unannotated drivers', log, re.M)
+    return (int(full[-1]), int(part[-1])) if full and part else None
+
+
+def lef_widths(lef):
+    """Default WIDTH (um) of each routing layer in a LEF."""
+    out, layer, routing = {}, None, False
+    for line in Path(lef).read_text(errors='replace').splitlines():
+        t = line.replace(';', ' ').split()
+        if t[:1] == ['LAYER'] and len(t) == 2:
+            layer, routing = t[1], False
+        elif t[:2] == ['TYPE', 'ROUTING']:
+            routing = True
+        elif t[:1] == ['WIDTH'] and layer and routing and layer not in out:
+            out[layer] = float(t[1])
+        elif t[:1] == ['END'] and len(t) == 2 and t[1] == layer:
+            layer = None
+    return out
+
+
+# Widest special-net (power) wire in the core DEF compared with Calibre (MET1 followpins, MET2/MET3 ring: 2 um).
+PEX_SPECIAL_MAX_UM = 2.0
+
+
+def pex_scope(def_path, widths):
+    """Structures the OpenRCX rules were not shown to handle (SPEC 0026, unverified `pex`). Fail closed on any
+    non-default rule or taper rule, on a signal-net RECT wider than its layer's default width, and on a
+    special-net (power) wire wider than PEX_SPECIAL_MAX_UM: signal wires over a wide plane are where OpenRCX
+    was far off Calibre (patterns over a 21 um plane, up to +381 % C)."""
+    text = Path(def_path).read_text(errors='replace')
+    problems = []
+    m = re.search(r'^\s*NONDEFAULTRULES\s+(\d+)', text, re.M)
+    if m and int(m[1]):
+        problems.append(f'final.def has {m[1]} non-default rules')
+    nets = re.search(r'^\s*NETS\s+\d+\s*;(.*?)^\s*END NETS', text, re.M | re.S)
+    body = nets[1] if nets else ''
+    if re.search(r'\+\s*NONDEFAULTRULE\b|\bTAPERRULE\b', body):
+        problems.append('a signal net uses a non-default or taper rule')
+    dbu = re.search(r'^\s*UNITS DISTANCE MICRONS (\d+)', text, re.M)
+    dbu = int(dbu[1]) if dbu else 1000
+    wide = 0
+    for layer, x0, y0, x1, y1 in re.findall(
+            r'(\w+)\s+\(\s*-?\d+\s+-?\d+[^)]*\)\s+RECT\s+\(\s*(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)\s*\)', body):
+        side = min(abs(int(x1) - int(x0)), abs(int(y1) - int(y0))) / dbu
+        if side > widths.get(layer, 0) + 1e-9:
+            wide += 1
+    if wide:
+        problems.append(f'{wide} signal-net RECT shapes wider than the layer default width')
+    special = re.search(r'^\s*SPECIALNETS\s+\d+\s*;(.*?)^\s*END SPECIALNETS', text, re.M | re.S)
+    wide_power = [int(w) / dbu for w in re.findall(r'(?:ROUTED|NEW)\s+\w+\s+(\d+)', special[1] if special else '')
+                  if int(w) / dbu > PEX_SPECIAL_MAX_UM + 1e-9]
+    if wide_power:
+        problems.append(f'{len(wide_power)} special-net wires wider than {PEX_SPECIAL_MAX_UM} um '
+                        f'(widest {max(wide_power)} um): plane-like metal is outside the compared range')
+    return problems
+
+
+def pex_sta(log, spef, rules, def_path=None, widths=None, mipt=None):
+    """asic-pex: OpenRCX extraction with the MIPT rules (SPEC 0026). Pass when
+    - the kit MIPT at `mipt` is the one the rules were made from (verification/asic/rcx/manifest.json),
+    - final.def has no structure outside the rules' compared range (`pex_scope`),
+    - extracted.spef has nets, C and resistance (sum > 0) and no wired net without C,
+    - report_parasitic_annotation after read_spef finds 0 unannotated and 0 partially unannotated drivers,
+    - setup and hold worst slack on that SPEF are >= 0.
+    Accuracy against Calibre is recorded in verification/reliability/golden/pex-openrcx-20261129 and is not a gate
+    condition (SPEC 0019)."""
+    slacks = worst_slacks(log)
+    rc = spef_rc(spef) if Path(spef).is_file() else None
+    problems = []
+    if mipt is not None:
+        expect = json.loads((RCX/'manifest.json').read_text(encoding='utf-8'))['mipt_sha256']['typical']
+        if not Path(mipt).is_file():
+            problems.append(f'kit MIPT missing: {mipt}')
+        elif sha(mipt) != expect:
+            problems.append('kit MIPT differs from the one the rules were made from (manifest.json)')
+    if def_path is not None:
+        problems += pex_scope(def_path, widths or {})
+    if rc is None:
+        problems.append('extracted.spef missing')
+    elif (not rc['d_nets'] or rc['zero_c_wired_nets'] or not rc['resistors'] or rc['total_c'] <= 0
+          or rc['resistance_sum'] <= 0):
+        problems.append(f"extracted.spef: {rc['zero_c_wired_nets']} of {rc['d_nets']} wired nets without C, "
+                        f"{rc['resistors']} resistors, resistance sum {rc['resistance_sum']}")
+    found = annotation(log)
+    if found is None:
+        problems.append('parasitic annotation not reported')
+    elif any(found):
+        problems.append(f'{found[0]} unannotated and {found[1]} partially unannotated drivers after read_spef')
+    if len(slacks) != 2:
+        problems.append('worst setup/hold slack not reported')
+    elif min(slacks) < 0:
+        problems.append('negative slack')
+    check = {'status': 'fail' if problems else 'pass', 'slacks_ns': slacks, 'spef': rc, 'corner': 'typical',
+             'unannotated_drivers': found, 'rules': 'verification/asic/rcx/rcx_typical.rules',
+             'rules_sha256': sha(rules) if Path(rules).is_file() else None}
+    if problems:
+        check['detail'] = '; '.join(problems)
+    return check
 
 
 def synth_equivalence(netlist, lib, out):
@@ -98,6 +255,50 @@ def synth_equivalence(netlist, lib, out):
         detail += '; ' + '; '.join(r['problems'][:5])
     return {'status': r['status'], 'detail': detail[:600], 'pairs': equiv.get('cells'), 'proven': equiv.get('proven'),
             'summary': 'synth-equiv/summary.json', 'wall_seconds': round(time.perf_counter()-start, 3)}
+
+
+def drc_decision(audits):
+    """asic-drc from drc_audit.py results ({name: result.json}) of the core and, for a chip run, the chip GDS.
+
+    fail: a geometry violation or audit error on any GDS. pass: every GDS passed (implemented rules 0, all
+    ported rules verified, every unported rule impossible there for lack of its input layers, SPEC 0025).
+    unsupported: otherwise; the detail names the unported rules that can fire (unverified drc-unported-rules),
+    the rules only a missing ESD marker empties (esd-marker-absent) and ported rules not yet verified."""
+    failed = [f'{name}: {a.get("error") or str(a.get("errors")) + " violation markers"}'
+              for name, a in audits.items() if a.get('status') not in ('pass', 'incomplete')]
+    if not audits or failed:
+        return {'status': 'fail', 'detail': '; '.join(failed) or 'no DRC audit ran'}
+    possible = sorted({rule for a in audits.values() for rule in a.get('unported_possible', [])})
+    parts = [f'{name}: 미이식 {a["unported"]} = 위반 불가 {len(a["unported_impossible"])} + '
+             f'표시층 없음 {len(a.get("unported_marker_absent", {}))} + 위반 가능 {len(a["unported_possible"])}'
+             for name, a in audits.items()]
+    marker = sorted({rule for a in audits.values() for rule in a.get('unported_marker_absent', {})})
+    ported = {name: a['rule_states']['ported'] for name, a in audits.items() if a['rule_states']['ported']}
+    result = {'status': 'pass' if all(a['status'] == 'pass' for a in audits.values()) else 'unsupported',
+              'unported_possible': possible, 'unported_marker_absent': marker,
+              'audits': {name: f'drc-audit-{name}/summary.md' for name in audits}}
+    detail = '; '.join(parts)
+    if possible:
+        detail += '; 위반 가능(미검증): '+', '.join(possible)
+    if marker:
+        detail += '; ESD 표시층 없음(열린 항목 esd-marker-absent): '+', '.join(marker)
+    if ported:
+        detail += f'; 옮겼지만 Calibre 대조 전: {ported}'
+    result['detail'] = detail[:1500]
+    return result
+
+
+def run_drc_audits(pdk, targets, out):
+    """drc_audit.py on each (name, gds, top); returns {name: result.json}."""
+    audits = {}
+    for name, gds, top in targets:
+        folder = out/f'drc-audit-{name}'
+        with (out/f'asic-drc-{name}.log').open('w') as log:
+            subprocess.run([sys.executable, str(HERE/'drc_audit.py'), '--pdk', str(pdk), '--gds', str(gds),
+                            '--top', top, '--out', str(folder)], stdout=log, stderr=subprocess.STDOUT, timeout=1200)
+        path = folder/'result.json'
+        audits[name] = json.loads(path.read_text()) if path.is_file() else {'status': 'fail', 'error': 'no result.json'}
+    return audits
 
 
 def chip_level_lvs(out, top):
@@ -144,6 +345,7 @@ def run_core(args):
               'status': 'running', 'checks': checks, 'ready_for_submission': False}
     source_files = set(pdk.sources()) | set(HERE.glob('*.py')) | set(HERE.glob('*.tcl'))
     source_files |= set((ROOT/'verification/asic').glob('*')) | {ROOT/'scripts/pdk.py', ROOT/'scripts/run_physical.py'}
+    source_files |= set(RCX.glob('*'))
     source_files |= set((ROOT/'tests/rtl').glob('*.py')) | set(chip_lvs.PADS.glob('*.cdl'))
     source_files |= {ROOT/name for name in ['scripts/run_asic.py', 'scripts/run_rtl.py',
                      'requirements-ci.txt', 'verification/designs/ternary8.json',
@@ -233,6 +435,8 @@ def run_core(args):
         road.mkdir()
         for name in ['cells.lib', 'cells.lef', 'technology.lef']:
             shutil.copyfile(out/'technology'/name, road/name)
+        for name in ['layer_rc.tcl', 'rcx_typical.rules']:
+            shutil.copyfile(RCX/name, road/name)
         shutil.copyfile(netlist, road/'input.v')
         (road/'settings.tcl').write_text(f'set top {top}\nset dont_use {{{" ".join(restrictions["dont_use"])}}}\nset die {{0 0 {width+32} {height+72}}}\n'
                                         f'set core {{16 36 {width+16} {height+36}}}\n')
@@ -257,7 +461,10 @@ set_load 0.5 [all_outputs]
         else:
             checks['asic-route'] = {'status': 'pass', 'router_drc': 0}
         timing = (out/'asic-pnr.log').read_text()
-        checks['asic-estimated-sta'] = estimated_sta(timing)
+        checks['asic-estimated-sta'] = estimated_sta(stage_log(timing, 'asic-estimated-timing'), road/'estimated.spef')
+        checks['asic-pex'] = pex_sta(stage_log(timing, 'asic-pex'), road/'extracted.spef', road/'rcx_typical.rules',
+                                     road/'final.def', lef_widths(road/'technology.lef'),
+                                     args.pdk.resolve()/'Calibre/PEX/MIPT/typical.mipt')
         sink_counts = re.findall(r'Total number of Sinks:\s*(\d+)', timing)
         sinks = int(sink_counts[-1]) if sink_counts else None
         checks['asic-cts'] = {'status': 'pass' if sinks == checks['asic-synth']['flops'] else 'fail',
@@ -349,8 +556,19 @@ set_load 0.5 [all_outputs]
             print('asic-chip-lvs', checks['asic-chip-lvs']['status'], flush=True)
         checks['asic-gate'] = pdk.gate_level(road/'final.v', top, lib, out/'gate', 'pr')
         checks['asic-gate']['wall_seconds'] = checks['asic-gate'].get('seconds')
-        checks['asic-pex'] = {'status': 'unsupported', 'detail': 'NSPL calibrated RC rules unavailable; estimated.spef is a global-route estimate'}
-        checks['asic-drc'] = {'status': 'unsupported', 'detail': 'full NSPL rule coverage not yet qualified; router DRC is separate'}
+        # asic-drc (SPEC 0025): drc_audit.py on the core and the chip GDS; implemented rules plus the unported
+        # rules that this GDS's layers cannot trigger. Router DRC is asic-route.
+        before = time.perf_counter()
+        targets = [('core', out/(top+'.gds'), top)]
+        if args.target == 'chip':
+            targets.append(('chip', out/'ternary8_sop28.gds', 'ternary8_sop28'))
+        if all(gds.is_file() for _, gds, _ in targets):
+            checks['asic-drc'] = drc_decision(run_drc_audits(args.pdk.resolve(), targets, out))
+        else:
+            checks['asic-drc'] = {'status': 'not_run', 'detail': 'core or chip GDS missing'}
+        checks['asic-drc']['wall_seconds'] = round(time.perf_counter()-before, 3)
+        write()
+        print('asic-drc', checks['asic-drc']['status'], flush=True)
         result['artifacts'] = {str(p.relative_to(out)): sha(p) for p in out.rglob('*')
                                if p.is_file() and p.suffix in {'.gds', '.spice', '.spef', '.sdc', '.def', '.v', '.odb'}}
     except Exception as error:

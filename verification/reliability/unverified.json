@@ -4,11 +4,19 @@
   "items": [
     {
       "id": "drc-unported-rules",
-      "what": "Calibre DRC deck 활성 209개 중 KLayout으로 옮기지 않은 64개 규칙(drc-rules.json의 implementation이 unported인 규칙)",
-      "why": "well 전위·연결 조건, tap 거리, 기판 PWELL 둘러싸기, ESD·guard ring, 칩에 없는 소자(CAP·BJT·diode)처럼 단순 폭·간격으로 옮길 수 없는 규칙이 남아 있다. 옮긴 145개만 Calibre golden과 판정이 일치한다(넓은 금속의 조건부 간격·via 둘러싸기·via 배열·PAD 간격 17개와 active·poly·implant·contact의 edge 조건 21개는 2026-11-28 SPEC 0021, SKEW·POLY2 저항 11개는 SPEC 0023에서 옮김). 2026-11-28 남은 64개 규칙 모두 fixture의 Calibre 판정을 받았다(golden/drc-unported-20261128, 남은 DRC fixture 336개 중 ACUTE·NONSIMPLE 7개를 뺀 329개, 정의는 scripts/asic/drc_cases_pending.py). 2026-11-28 C10에서 묶음 2 규칙(EXTENT, NWELL strap, tap 거리) 7개의 해석 확인 fixture 19개를 더 받았다(golden/drc-unported-20261128b). Calibre EXTENT는 deck이 쓰지 않는 층(선언하지 않은 63층, 선언만 한 42층)을 넣지 않는다. KLayout 판정이 아직 없다.",
-      "exit_evidence": "남은 규칙을 모두 옮기고(ported) 기준점에서 그 fixture의 Calibre golden을 받아 모든 규칙이 verified가 된 기록",
+      "what": "Calibre DRC deck 활성 209개 중 KLayout으로 옮기지 않은 64개 규칙(drc-rules.json의 implementation이 unported인 규칙) 가운데, 검사하는 GDS에 입력 층이 있어 위반이 나올 수 있는 규칙(위반 가능). 17-pad 칩 ternary8_sop28과 코어 v_ternary8_top에서 각각 10개. 옮겼지만 Calibre 대조 전(ported)인 규칙이 생기면 그것도 이 항목이 asic-drc를 unsupported로 허용한다(지금 0개)",
+      "why": "well 전위·연결 조건, tap 거리, 기판 PWELL 둘러싸기, ESD·guard ring, 칩에 없는 소자(CAP·BJT·diode)처럼 단순 폭·간격으로 옮길 수 없는 규칙이 남아 있다. 옮긴 145개만 Calibre golden과 판정이 일치한다(넓은 금속의 조건부 간격·via 둘러싸기·via 배열·PAD 간격 17개와 active·poly·implant·contact의 edge 조건 21개는 2026-11-28 SPEC 0021, SKEW·POLY2 저항 11개는 SPEC 0023에서 옮김). 2026-11-28 남은 64개 규칙 모두 fixture의 Calibre 판정을 받았다(golden/drc-unported-20261128, 남은 DRC fixture 336개 중 ACUTE·NONSIMPLE 7개를 뺀 329개, 정의는 scripts/asic/drc_cases_pending.py). 2026-11-28 C10에서 묶음 2 규칙(EXTENT, NWELL strap, tap 거리) 7개의 해석 확인 fixture 19개를 더 받았다(golden/drc-unported-20261128b). Calibre EXTENT는 deck이 쓰지 않는 층(선언하지 않은 63층, 선언만 한 42층)을 넣지 않는다. KLayout 판정이 아직 없다. 2026-11-29 SPEC 0025: deck 식에서 규칙마다 \"이 층들이 없으면 출력이 빈다\"를 구해(verification/asic/drc-vacuity.json), GDS마다 없는 층으로 미이식 규칙을 나눈다. 17-pad 칩(흐름 출력 sha256 b0f6a841…, C11의 181d5a48…도 같음): 옮긴 규칙 145 + 위반 불가(소자 없음) 38(CAP 14·BJT 14·DIODE 10개 규칙) + 위반 불가(ESD 표시층 없음, 열린 항목 esd-marker-absent) 16 + 위반 가능 10(남은 일: 1.NWL.S.1·S.2·bad2, 1.PWL.bad1·bad2, 2.ACT.E4·E5·T1·T2, 3.PL1.ANT). 코어(5d464abf…·fde9f6f9…): 145 + 위반 불가(소자 없음) 54(ESD 소자 층도 없음) + 위반 가능 10. 위반 불가는 옮긴 것이 아니다. KLayout이 그 규칙을 판정하지 않고, 입력 층이 없다는 사실만 쓴다. 이 분석은 저장소의 Calibre golden 전부(fixture·변형본·칩, 실행 3,071개)에서 Calibre가 발동한 규칙을 위반 불가로 본 적이 없다(tests/asic/test_drc_vacuity.py). 대조의 범위: 간접 대조(어긋남 0)는 \"Calibre가 위반을 낸 실행에서 분석도 위반 가능이라 했다\"만 보여 준다. 직접 증거는 C14(golden/drc-vacuity-20261129, 2026-11-29)다. 위반이 났던 fixture에서 층 하나를 지운 변형본 177개에서 분석이 0이라 한 (변형본, 규칙) 111건이 모두 Calibre 0이었고, 칩에서 위반 불가·표시층 없음인 54개 규칙 모두 칩의 근거 층(CAP·BJT·DIODE·ESD)을 지우자 Calibre도 0이 됐다. 리뷰가 찾은 약점(틀린 한 층 조건이 간접 대조를 빠져나갈 수 있는 (규칙, 층)) 196개 중 189개는 층을 지워도 Calibre가 위반을 내 조건이 아님이 확인됐다. 남은 범위: (1) 7개(17.NPN.E1·W2의 NWELL, 19.IO.S1·S2의 NSD, 19.IO.W1의 POLY1, 19.IO.W2의 NSD·POLY1)는 Calibre도 그 층을 지우면 0이라 아직 가를 수 없다(분석은 이 조건을 쓰지 않음). (2) 직접 증거는 시험한 fixture 도형(규칙당 한두 개)에서의 결과다. \"표시층이 없으면 어떤 도형에서도 0\"은 deck 식(표시층과 AND)에서 나온 판단이다.",
+      "exit_evidence": "검사하는 코어·칩 GDS에서 위반 가능한 미이식 규칙을 모두 옮기고(ported) 기준점에서 그 fixture의 Calibre golden을 받아 verified가 된 기록. 그러면 asic-drc가 pass가 된다(SPEC 0025, esd-marker-absent도 닫혀야 함). 새 층을 쓰는 설계가 들어오면 그 층의 규칙이 다시 위반 가능이 된다",
       "allows_checks": ["asic-drc"],
-      "docs": ["docs/specs/0019-merge-gate.md", "docs/verification/nspl-drc-rule-audit.md", "verification/asic/drc-rules.json", "verification/reliability/golden/drc-unported-20261128/README.md", "verification/reliability/golden/drc-unported-20261128b/README.md"]
+      "docs": ["docs/specs/0019-merge-gate.md", "docs/specs/0025-drc-vacuity.md", "docs/verification/nspl-drc-rule-audit.md", "verification/asic/drc-rules.json", "verification/reliability/golden/drc-unported-20261128/README.md", "verification/reliability/golden/drc-unported-20261128b/README.md"]
+    },
+    {
+      "id": "esd-marker-absent",
+      "what": "ESD·latch-up 규칙 16개(19.IO.W1·W2·W4·S1·S2·S3·E1·E2, 20.LU.W1·W2·S1·S2·S3·S4·E1·E2): 칩의 키트 GPIO에 ESD 소자는 있으나 deck의 ESD 표시층(52)이 없어 Calibre도 우리 게이트도 이 규칙을 적용하지 않는다",
+      "why": "키트 설계규칙 v1.1 층 표에서 ESDI(26)는 ESD 이온주입 층, ESDD(59)는 ESD 소자 drain 전극, ESD(52)는 DRC에서만 쓰는 ESD 소자 영역 표시층이다(키트 layermap·tf·LVS·ANT·PEX deck, Assura도 같은 번호). deck의 EACT·ESD_* 유도층은 모두 ESD(52)와 AND이므로 52가 없으면 19.IO·20.LU의 출력이 빈다. 키트 GPIO(ETRI_NSPL_GPIO_250610.gds)에는 26번 도형 18개, ESDD(59) 134개(모두 26번 안), 26번 안의 게이트(ACT∧POLY1) 268개가 있고 52번은 0개다(2026-11-29 리뷰 측정). 17-pad 칩 두 판(C11·C13)·28-pad 칩·v2 칩 두 판 모두 26·59는 있고 52는 없다. 그래서 같은 칩의 Calibre 0건은 이 규칙들을 검사한 결과가 아니다. 층 부재 판정(SPEC 0025)은 이 16개를 소자가 없는 규칙(CAP·BJT·DIODE)과 나눠 marker_absent로 보고, asic-drc를 pass로 만들지 않는다. 참고: 26번을 ESD로 보고 KLayout으로 19.IO.W3·S3·S1·E2와 비슷한 검사를 하면 GPIO에서 0건이었다(Calibre 근거 아님)",
+      "exit_evidence": "운영기관(ETRI)의 답(키트 GPIO의 ESD 소자에 ESD 표시층 없이 제출해도 되는지, 또는 19.IO·20.LU를 적용하지 않는 이유), 또는 GPIO의 ESD 소자 영역에 52 표시층을 넣은 판의 Calibre DRC 결과",
+      "allows_checks": ["asic-drc"],
+      "docs": ["docs/specs/0025-drc-vacuity.md", "verification/asic/drc-vacuity.json"]
     },
     {
       "id": "pnr-sta-vs-innovus-tempus",
@@ -20,19 +28,11 @@
     },
     {
       "id": "pex",
-      "what": "PEX(배선 저항·용량 추출): OpenRCX와 상용 기준 Calibre xRC",
-      "why": "2026-11-28 Calibre xRC 기준 자료를 받았다(패턴 164종 DSPF·코어 SPEF, 3 corner; golden/pex-reference-20261128, 파일은 저장소 밖). OpenRCX는 아직 보정·대조하지 않았고, 흐름의 estimated.spef는 RC가 0이다(wire-rc-zero). Quantus는 키트 기술 파일에 셀 수준 자료가 없어 실행할 수 없다.",
-      "exit_evidence": "같은 패턴·코어 GDS/DEF에서 OpenRCX와 Calibre xRC 추출 결과(넷별 R·C)를 대조한 기록과 그 값으로 실행한 STA",
-      "allows_checks": ["asic-pex"],
-      "docs": ["docs/verification/drc-lvs-handoff.md", "docs/specs/0019-merge-gate.md", "verification/reliability/golden/pex-reference-20261128/README.md"]
-    },
-    {
-      "id": "wire-rc-zero",
-      "what": "흐름이 만드는 estimated.spef의 배선 R·C가 모두 0이다",
-      "why": "기술 LEF(technology.lef)에 층별 RC가 없어 OpenROAD estimate_parasitics가 0을 쓴다. D_NET 468개 모두 총 C 0, 저항 4373개 모두 0이다. 그래서 지금 흐름의 타이밍은 배선 RC 0인 분석(핀 용량만)이고, estimated.spef를 넣어도 SPEF 없이 돌린 것과 같다.",
-      "exit_evidence": "층별 RC를 넣어(Calibre xRC 기준 자료로 보정) estimated.spef에 0이 아닌 RC가 나오고, 그 SPEF의 STA가 Calibre SPEF STA와 비교된 기록",
-      "allows_checks": ["asic-pex"],
-      "docs": ["verification/reliability/golden/sta-20261128/README.md", "verification/reliability/golden/pex-reference-20261128/README.md"]
+      "what": "PEX R·C 값: OpenRCX(키트 MIPT로 만든 규칙)의 넷별 C·결합 C가 결과 전에 정한 기준(단위 길이 총 C ±5 %, 결합 ±10 %)으로 Calibre xRC와 맞지 않는다. 특히 직교 교차 결합, 넓은 금속 판과 겹친 선, 층마다 폭이 다른 넷(non-default rule)",
+      "why": "2026-11-29 같은 패턴·코어 DEF에서 Calibre xRC와 대조했다(golden/pex-openrcx-20261129, SPEC 0026). 단위 길이 R은 0.0 %로 맞는다. 단일·평행·세 선의 단위 길이 총 C는 최대 +7.3 %(typical)·+7.4 %(bestRC)·+10.6 %(worstRC), 같은 층 결합 C는 최대 +23 %, 교차 하나의 결합(Calibre 0.13~0.34 fF)은 OpenRCX에서 0이다(결합 문턱을 0.001 fF로 낮춰도 0, 원인 미확인: 모델 한계로 추정). 코어 넷 사이 결합 C 합은 −56 %, 판 위 선 총 C는 최대 +381 %다. 패턴 368개 넷은 모두 non-default rule 넷이라 넷별 총값은 그 영향을 받았다(OpenRCX 26Q2-1164에서 MET2·MET3 본선의 C가 폭·간격과 무관해짐). 끝점 slack 영향은 대응표 pex-sta 행(일치)에 따로 둔다. 흐름 asic-pex는 NDR·넓은 신호선이 있으면 실패하고(fail-closed), 그 밖에서는 실제 판정을 한다(미실행 허용 없음).",
+      "exit_evidence": "팀이 정한 허용 오차 안에서 OpenRCX(규칙·설정·판을 바꾼 뒤)의 넷별 총 C·결합 C(교차 결합 포함)가 같은 패턴·코어의 Calibre xRC와 맞는 기록. 판 위 선·NDR 넷은 그 구조의 패턴으로 맞추거나 흐름이 그런 구조를 만들지 않는다는 검사로 대신한다. 지금 asic-pex의 pex_scope는 NDR·TAPERRULE·기본 폭보다 넓은 신호선·2 µm보다 넓은 전원(special) 선만 실패로 막고, 전원이 아닌 넓은 비신호 금속은 보지 않는다",
+      "allows_checks": [],
+      "docs": ["docs/specs/0026-pex-openrcx.md", "verification/reliability/golden/pex-openrcx-20261129/README.md", "verification/reliability/golden/pex-reference-20261128/README.md"]
     },
     {
       "id": "pinmap-25",
