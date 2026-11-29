@@ -99,7 +99,7 @@ KLayout 구현이 없는 규칙의 fixture golden이다. 항목 형식은 DRC fi
 - verified 규칙의 fixture는 `drc_cases.py` 끝에 같은 정의를 만드는 코드로 넣고(해시 같음), 새 fixture golden 폴더(`golden/drc-fixtures-20261128g/`, `golden/ant-fixtures-20261128b/`)로 바로 import한다. pending을 거치지 않는다. 가설과 다른 Calibre 판정은 정의를 고치고 `run_case_sha256`·`correction`을 남긴다(`0072`, `0114`).
 - 미구현 규칙과 전역 플래그의 fixture는 새 pending golden(`golden/drc-unported-20261128b/`)으로 넣고 `drc_cases_pending.records()`의 새 그룹(`C10`)으로 정의를 묶는다.
 - 다른 작업자가 맡은 묶음(묶음 3)의 fixture 33개는 그 묶음의 PR이 가져갔다(`golden/drc-fixtures-20261128f/`, `MOVED_RULES`라 `C10` 그룹에서 빠짐).
-- 묶음 2는 `C10` 그룹의 자기 규칙 fixture 11개를 pending golden에서 새 폴더로 옮겼다(`golden/drc-fixtures-20261128i/`). `2.ACT.T1`·`T2`의 8개와 전역 플래그 15개는 남는다.
+- 묶음 2는 `C10` 그룹의 자기 규칙 fixture 11개를 pending golden에서 새 폴더로 옮겼다(`golden/drc-fixtures-20261128i/`). `2.ACT.T1`·`T2`의 8개와 전역 플래그 15개는 남는다. 묶음 2 마무리(C15)가 그 8개를 `golden/drc-fixtures-20261129b/`로, C1a의 T1·T2 18개를 `-20261129a/`로 옮겼고, C15 22개는 새 폴더 `-20261129c/`에 넣었다. `C10` 그룹에는 전역 플래그 15개만 남는다.
 처음 대조에서 KLayout이 Calibre와 다르면(놓침 2개, 더 잡음 1개, 맞닿음 입력 오류 4개) KLayout 쪽을 고친 뒤 golden과 함께 넣는다. 정의를 고쳐 맞추지 않는다.
 - 해석 결과는 fixture가 물은 범위까지만 일반화한다. C10의 `BY` 맞닿음 근거는 CONT–MET1뿐이므로 다른 `BY` 쌍의 맞닿음은 antenna 입력 오류로 남긴다(2026-11-29 리뷰 I-1). 다음 Calibre 묶음 후보: VIA1이 MET1·MET2에, VIA2가 MET2·MET3에, CONT가 POLY·ALL_SD·CONT_ANTENNA에 변·꼭짓점만 닿은 경우를 쌍마다 하나씩(나머지 연결은 겹침).
 
@@ -128,7 +128,7 @@ Conformal LEC으로 RTL(golden) ↔ netlist(revised)를 대조한다. 키트 Lib
 
 2026-11-28 실행이 첫 기준점이다. Calibre `v2023.4_17.10`, 키트 deck 무수정으로 다음을 받았다.
 
-- DRC fixture 427개(첫 묶음 기록): 425 일치, 2개 Calibre 거부(dbu). 아래 둘러싸기 묶음과 합치면 451개 중 449개 일치, 2개 제외(금속·via·PAD 묶음 228개, SKEW·POLY2 저항 묶음 49개, active·poly·implant·contact 묶음 142개와 그 추가 시험 33개를 더한 지금은 903개 중 901개 일치, 2개 제외. 2026-11-29 well·tap·poly antenna 묶음 67개를 더해 970개 중 968개). 입력 묶음 sha256 `a125b25350f984c46dde3d9c73f172bd085508ac540eddb35b86709e18a394d8`, 생성 커밋 `303bcb6` → `golden/drc-fixtures-20261128/`
+- DRC fixture 427개(첫 묶음 기록): 425 일치, 2개 Calibre 거부(dbu). 아래 둘러싸기 묶음과 합치면 451개 중 449개 일치, 2개 제외(금속·via·PAD 묶음 228개, SKEW·POLY2 저항 묶음 49개, active·poly·implant·contact 묶음 142개와 그 추가 시험 33개를 더한 지금은 903개 중 901개 일치, 2개 제외. 2026-11-29 well·tap·poly antenna 묶음 67개를 더해 970개 중 968개, 묶음 2 마무리의 tap 거리 26개와 C15 22개를 더해 1,018개 중 1,016개). 입력 묶음 sha256 `a125b25350f984c46dde3d9c73f172bd085508ac540eddb35b86709e18a394d8`, 생성 커밋 `303bcb6` → `golden/drc-fixtures-20261128/`
 - 둘러싸기 경계 fixture 24개(`0427`~`0450`): 24개 모두 정의의 기대값과 같음 → `golden/drc-fixtures-20261128b/`. 두 묶음을 합쳐 fixture 451개 중 449개 일치, 2개 제외(2026-11-28 첫 기준점 기록)
 - 키트 셀 변형본 695개(1차, `mutate.py`): 81개 Calibre 거부(자기 교차) → `golden/drc-mutations-20261128/`
 - 키트 셀 604개 + 코어 창 196개 변형본 800개(2차, `mutate_v2.py`): Calibre 거부 0 → `golden/drc-mutations-20261128b/`

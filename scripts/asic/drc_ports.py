@@ -129,3 +129,6 @@ add('2.ACT.E5', 'enclosure_overlapping', 'PTAP_DECK PWELL', .5)
 add('1.NWL.S.1', 'nwell_space_same_net', 'NWELL', 1.25)
 add('1.NWL.S.2', 'nwell_space_other_net', 'NWELL RESNW', 4)
 add('3.PL1.ANT', 'net_area_ratio', 'PAREA PGATE NAREA NGATE', 200)
+# 2.ACT.T1/T2 (SPEC 0021, batch 2, C15): the tap distance by the deck's stepped, bevelled growth (tap_reach).
+add('2.ACT.T1', 'tap_distance', 'NTAP_A NWELL SD_PMOS')
+add('2.ACT.T2', 'tap_distance', 'PTAP_A PWELL SD_NMOS')

@@ -77,6 +77,85 @@ def inside_wholly(edge, region):
     return edge.length() > 0 and pya.Edges([edge]).inside_part(region).length() == edge.length()
 
 
+
+# 2.ACT.T1/T2 (`SIZE ... INSIDE OF WELL STEP 0.3 TRUNCATE 0.3 BEVEL 4`, three times, 60 um in all: 198 steps of
+# 0.3 um and three of 0.2 um). Each step grows the region by one polygon (Minkowski sum) and cuts it back to the
+# well. The polygon is a 0.3 um square whose corners are cut by four bevel faces (BEVEL 4): in the first
+# quadrant its vertices are BEVEL_QUADRANT (dbu, for a 300 dbu step). Calibre's markers give it (C15): the
+# free growth's edges have the slopes of its faces (0001, 0004: 409/2000 = 18/88; 0002: 472/703, about 66/98)
+# and its vertex in 0002 lies 200 x (282, 118) dbu from the tap corner; this growth's markers are within 0.005
+# um of Calibre's there. Reach in free space: 60.00 um on the axes, 61.14 at 22.7 degrees, 61.10 at 45.
+# Around a well corner Calibre reaches further than this growth (marker 0011: about 0.5 um, 0013: 0.04 um,
+# with the same face slopes), which no tested construction explains; there this growth can report a
+# violation Calibre does not, and in 0011 and 0013 its uncovered piece holds Calibre's.
+BEVEL_QUADRANT = ((300, 30), (282, 118), (216, 216), (118, 282), (30, 300))
+
+
+def bevel_polygon(step):
+    """The growth of one step of `step` dbu: BEVEL_QUADRANT scaled to the step (rounded to the grid) and
+    mirrored into the other quadrants."""
+    quarter = [(round(x*step/300), round(y*step/300)) for x, y in BEVEL_QUADRANT]
+    points = quarter+[(-x, y) for x, y in reversed(quarter)]
+    points += [(-x, -y) for x, y in points]
+    return pya.Polygon([pya.Point(x, y) for x, y in points])
+
+
+def tap_reach(taps, well, sd, scale):
+    """SD_ACT NOT A_3 for 2.ACT.T1/T2. The deck's growth (bevel_polygon per step) is exact but slow on a chip, so
+    it runs only where two fast bounds disagree. The bevel polygon holds the disc of 0.2998 um and lies in the
+    disc of 0.3057 um (its vertex (282, 118)). KLayout's octagon sizing (mode 1) at 0.70 of a step reaches at
+    most 0.70/cos 45 = 0.99 of a step from the region, which gives the inner bound; any sizing by 1.03 of a
+    step covers the disc of 1.019 steps, which gives the outer bound. Both bounds size only the newest ring
+    (enough for disc sums). An SD piece the inner growth covers is covered; one the outer growth misses is a
+    violation; the rest are grown exactly, on the well polygons that hold them (and any a step can reach)."""
+    steps = []
+    for total in (2.0, 29.0, 29.0):
+        count, rest = divmod(scale(total), scale(.3))
+        steps += [scale(.3)]*count+([rest] if rest else [])
+    seed = taps & well
+
+    def grow(start, region, targets, size, whole=False):
+        """Step growth inside region until targets are covered or it stops. The bounds size only the last
+        step's new ring (fast on a chip); the exact growth sizes the whole region, since the Minkowski sum of a
+        ring gathers thousands of rounding jogs over 200 steps (100 s on one fixture)."""
+        grown = start
+        front = start
+        for step in steps:
+            if (targets-grown).is_empty():
+                break
+            new = (size(grown if whole else front, step) & region)-grown
+            if new.is_empty():
+                break
+            grown = grown+new
+            grown.merge()
+            if whole:
+                # clipping to the well rounds the crossings to the grid; the jogs (under 1 dbu) would stay
+                # on the boundary and pile up (15,000 vertices, 200 s on C10 0045)
+                grown = grown.smoothed(1)
+            front = new
+        return grown
+    sizing = (lambda factor, mode: (lambda front, step: front.sized(int(step*factor), int(step*factor), mode)))
+    inner = grow(seed, well, sd, sizing(.70, 1))
+    left = sd-inner
+    if left.is_empty():
+        return left
+    outer = grow(seed, well, left, sizing(1.03, 1))
+    missed = left-outer
+    unsure = left-missed
+    if unsure.is_empty():
+        return missed
+    # exact growth on the well polygons that hold the unsure pieces, and the ones a step can reach from them
+    near = well.interacting(unsure)
+    while True:
+        wider = well.interacting(near.sized(scale(.31)))
+        if wider.count() == near.count():
+            break
+        near = wider
+    shapes = {}
+    exact = grow(seed & near, near, unsure, lambda grown, step: grown.minkowski_sum(
+        shapes.setdefault(step, bevel_polygon(step))), whole=True)
+    return missed+(unsure-exact)
+
 def drawn_flags(layout, top, reg):
     """The deck's global input flags (FLAG NONSIMPLE/OFFGRID/ACUTE YES, lines 66-68) on the drawn shapes of
     DRAWN_LAYERS (datatype 0, before NODRC and merging): {flag: {count, first_points_um}}.
@@ -312,16 +391,33 @@ def check(layout, top, selected=None, flags='error'):
     pnp_e = reg['BJT'] & reg['NWELL'] & reg['ACT'] & reg['PSD']
     reg['PWELL_TAP_AREA'] = (reg['PWELL']-(reg['BJT']-interacting_strict(reg['BJT'], pnp_e)))-reg['DIODE']
     reg['PTAP_CONTACTED'] = interacting_strict(reg['PTAP_DECK'], reg['CONT'])
+    # 2.ACT.T1: NTAP_A = (NACT NOT PWELL) NOT INTERACT PWELL, SD_ACT = (PACT INTERACT PGATE) AND NWELL.
+    # 2.ACT.T2: PTAP_A = (PACT NOT NWELL) NOT INTERACT NWELL, SD_ACT = (NACT INTERACT ALLGATE) AND PWELL.
+    n_out, p_out = reg['NACT']-reg['PWELL'], reg['PACT']-reg['NWELL']
+    reg['NTAP_A'] = n_out-interacting_strict(n_out, reg['PWELL'])
+    reg['PTAP_A'] = p_out-interacting_strict(p_out, reg['NWELL'])
+    reg['SD_PMOS'] = interacting_strict(reg['PACT'], reg['PGATE']) & reg['NWELL']
+    reg['SD_NMOS'] = interacting_strict(reg['NACT'], reg['ALLGATE']) & reg['PWELL']
     # PAREA = POLY1 INTERACT PGATE, NAREA = POLY1 INTERACT NGATE (a gate lies inside its poly)
     reg['PAREA'], reg['NAREA'] = reg['POLY1'].overlapping(reg['PGATE']), reg['POLY1'].overlapping(reg['NGATE'])
     lazy = {}
 
-    def apart(region, name):
-        """Polygons that meet at a vertex only: one polygon to KLayout's merge, two to Calibre (C10 0116). A
-        rule that asks which polygon holds something cannot be judged like the deck there: input error."""
-        if region.merged(True, 0).count() != region.merged().count():
-            raise ValueError(f'{name}: polygons that meet at a vertex only; no Calibre result fixes how the '
-                             'deck treats them for this rule')
+    def polygons_of(region):
+        """region's polygons, kept apart where they meet at a vertex only: Calibre treats them as two polygons
+        (C10 0116; C15 0015-0017: two NWELLs, or two PWELL pieces, meeting at a vertex are two, and the space
+        between them is 0). Minimum coherence, no re-merge."""
+        polygons = region.merged(True, 0)
+        polygons.min_coherence = True
+        polygons.merged_semantics = False
+        return polygons
+
+    def region_of(polygons):
+        result = pya.Region()
+        for polygon in polygons:
+            result.insert(polygon)
+        result.min_coherence = True
+        result.merged_semantics = False
+        return result
 
     def nets():
         """The deck's CONNECT network (lines 425-437) as KLayout nets, joined like drc_antenna.py joins the ANT
@@ -346,36 +442,92 @@ def check(layout, top, selected=None, flags='error'):
                           PGATE=reg['PGATE'], NGATE=reg['NGATE'], PAREA=poly1.overlapping(reg['PGATE']),
                           NAREA=poly1.overlapping(reg['NGATE']), **pieces)
             layers = {name: region.merged(True, 0) for name, region in layers.items()}
-            linked = drc_antenna.touch_links(layers, DECK_CONNECT, layout.dbu)
+            # CONT-NTAP: a CONT sharing an edge with an N+ tap does not join it (C15 0019); no Calibre result
+            # for a CONT meeting a tap at a vertex only
+            for one, other in (('NTAP', 'CONT'), ('CONT', 'NTAP')):
+                found = drc_antenna.vertex_touch(layers[one], layers[other])
+                if not found.is_empty():
+                    box = found.bbox()
+                    raise ValueError(f'{other} meets {one} at a vertex only near dbu '
+                                     f'{[box.left, box.bottom, box.right, box.top]}: no Calibre result fixes '
+                                     'whether the contact joins there')
+            linked = drc_antenna.touch_links(layers, DECK_CONNECT, layout.dbu,
+                                             drc_antenna.CALIBRE_TOUCH | {('CONT', 'NTAP')})
             lazy['nets'] = drc_antenna._Nets(layers, DECK_CONNECT, layout.dbu, linked, {})
         return lazy['nets']
 
     def nwell_potentials():
-        """NWELL polygons by potential: (groups, untapped). `SCONNECT NTAP NWELL BY CONT` gives an NWELL
-        polygon the net of an NTAP it holds through a CONT over that NTAP; NWELL passes nothing on, so two
-        NWELLs share a potential only through their taps' nets. An NWELL without such a tap is a net of its
-        own (C1a 0005, 0012: Calibre treats two untapped NWELLs as different). groups: one region per net that
-        reaches an NWELL. None when no two NWELL polygons are closer than 4 um (no pair to sort)."""
+        """NWELL polygons by potential. `SCONNECT NTAP NWELL BY CONT` gives an NWELL polygon the net of an NTAP
+        it holds through a CONT over that NTAP; NWELL passes nothing on, so two NWELLs share a potential only
+        through their taps' nets. An NWELL without such a tap is a net of its own (C1a 0005, 0012: Calibre
+        treats two untapped NWELLs as different). Polygons meeting at a vertex only are two (polygons_of).
+
+        An NWELL holding contacted taps of two or more nets: C15 0018 (taps of nets X and Y, X's lower and
+        further left, a neighbour on X) is clean, which two readings explain: the NWELL takes the net of its
+        lowest, then leftmost tap (the same as leftmost, then lowest, there), or it is on all of its taps'
+        nets. A pair with such an NWELL is judged only where those readings agree; elsewhere, and when two
+        such NWELLs are within 4 um of each other, it is an input error.
+
+        Returns None when no two NWELL polygons are closer than 4 um (no pair to sort), else a dict: groups
+        (one region per net, NWELLs on one net only), others (for each group, the single-net and untapped
+        NWELLs not in it), untapped, and pairs: (A, B, connected) for the pairs with a many-net NWELL A."""
         if 'nwell' not in lazy:
-            nwell = reg['NWELL']
-            apart(nwell, 'NWELL')
-            near = nwell.isolated_check(scale(4), False, pya.Region.Euclidian, None, None, None, False)
-            if near.is_empty():
+            nwell = polygons_of(reg['NWELL'])
+            check_args = (False, pya.Region.Euclidian, None, None, None, False)
+            if nwell.isolated_check(scale(4), *check_args).is_empty():
                 lazy['nwell'] = None
-            else:
-                extraction, groups, assigned = nets(), [], pya.Region()
-                for net in extraction.nets:
-                    joint = extraction.shapes(net, 'NTAP') & reg['CONT']
-                    if joint.is_empty():
+                return None
+            extraction, owners, count = nets(), {}, 0
+            for net in extraction.nets:
+                joint = extraction.shapes(net, 'NTAP') & reg['CONT']
+                if joint.is_empty():
+                    continue
+                for polygon in nwell.overlapping(joint).each():
+                    boxes = [piece.bbox() for piece in (joint & region_of([polygon])).each()]
+                    owners.setdefault(polygon.to_s(), (polygon, {}))[1][count] = (
+                        min((box.bottom, box.left) for box in boxes), min((box.left, box.bottom) for box in boxes))
+                count += 1
+            groups = [[] for _ in range(count)]
+            nets_of, many = {}, []
+            for key, (polygon, found) in owners.items():
+                nets_of[key] = set(found)
+                if len(found) == 1:
+                    groups[next(iter(found))].append(polygon)
+                    continue
+                low = min(found, key=lambda net: found[net][0])
+                left = min(found, key=lambda net: found[net][1])
+                if low != left:
+                    box = polygon.bbox()
+                    raise ValueError('an NWELL holds contacted taps of two nets and its lowest and leftmost taps are '
+                                     f'on different nets near dbu {[box.left, box.bottom, box.right, box.top]}: '
+                                     'no Calibre result fixes which net SCONNECT gives it')
+                many.append((polygon, set(found), low))
+            untapped = [polygon for polygon in nwell.each() if polygon.to_s() not in owners]
+            single = [(polygon, index) for index, members in enumerate(groups) for polygon in members]
+            pairs, many_keys = [], {polygon.to_s() for polygon, _, _ in many}
+            for polygon, found, pick in many:
+                one = region_of([polygon])
+                for other in nwell.interacting(one.sized(scale(4))).each():
+                    key = other.to_s()
+                    if key == polygon.to_s():
                         continue
-                    wells = nwell.overlapping(joint)
-                    if not (wells & assigned).is_empty():
-                        box = (wells & assigned).bbox()
-                        raise ValueError('an NWELL holds contacted taps of two nets (SCONNECT ambiguous) near dbu '
-                                         f'{[box.left, box.bottom, box.right, box.top]}')
-                    groups.append(wells)
-                    assigned += wells
-                lazy['nwell'] = (groups, nwell-assigned)
+                    box = polygon.bbox()
+                    where = [box.left, box.bottom, box.right, box.top]
+                    if key in many_keys:
+                        raise ValueError('two NWELLs that each hold contacted taps of two nets are within 4 um near '
+                                         f'dbu {where}: no Calibre result fixes their nets')
+                    theirs = nets_of.get(key, set())
+                    by_pick, by_all = pick in theirs, bool(found & theirs)
+                    if by_pick != by_all:
+                        raise ValueError(f'an NWELL holds contacted taps of two nets near dbu {where} and a '
+                                         'neighbour shares one of them other than its lowest tap\'s: no Calibre '
+                                         'result fixes whether they are connected')
+                    pairs.append((one, region_of([other]), by_pick))
+            lazy['nwell'] = dict(
+                groups=[region_of(members) for members in groups if members],
+                others=[region_of([p for p, i in single if i != index]+untapped)
+                        for index, members in enumerate(groups) if members],
+                untapped=region_of(untapped), pairs=pairs)
         return lazy['nwell']
     names = sorted(PORTS if selected is None else selected)
     rules = {}
@@ -549,26 +701,30 @@ def check(layout, top, selected=None, flags='error'):
             implant, act = regions
             errors = [act.interacting(implant) & implant.edges().extended_in(scale(value))]
         elif kind == 'not_interacting_apart':
-            # Deck NOT INTERACT (interacting_strict) on a layer whose polygons must each be judged: polygons that
-            # meet at a vertex only are an input error (apart()). 1.PWL.bad1: every PWELL piece needs a tap.
-            apart(regions[0], spec['layers'][0])
-            errors = [regions[0]-interacting_strict(regions[0], regions[1])]
+            # Deck NOT INTERACT (interacting_strict), polygon by polygon; polygons meeting at a vertex only are
+            # two (polygons_of; C15 0017). 1.PWL.bad1: every PWELL piece needs a tap.
+            pieces = polygons_of(regions[0])
+            errors = [pieces-interacting_strict(pieces, regions[1])]
         elif kind in ('nwell_space_same_net', 'nwell_space_other_net'):
             # 1.NWL.S.1 `EXT NWELL < 1.25 REGION SINGULAR CONNECTED`; 1.NWL.S.2 `EXT NWELL < 4 REGION NOT CONNECTED
             # SINGULAR ABUT>0<90` and `OneSpace_check RESNW 4`. Unshielded, as the two-layer EXT ports. A notch
-            # of one polygon is on one net. NWELL polygons never meet (apart()), so ABUT does not arise between
-            # two of them.
+            # of one polygon is on one net. Two NWELLs meeting at a vertex only are two polygons 0 apart, and
+            # both rules fire there (C15 0015, 0016: ABUT>0<90 does not spare it).
             potentials, d = nwell_potentials(), scale(value)
             check_args = (False, pya.Region.Euclidian, None, None, None, False)
             if kind == 'nwell_space_same_net':
-                errors = [regions[0].notch_check(d, *check_args)]
+                errors = [polygons_of(regions[0]).notch_check(d, *check_args)]
                 if potentials is not None:
-                    errors += [group.isolated_check(d, *check_args) for group in potentials[0]]
+                    errors += [group.isolated_check(d, *check_args) for group in potentials['groups']]
+                    errors += [a.separation_check(b, d, *check_args) for a, b, joined in potentials['pairs'] if joined]
             else:
+                errors = []
                 if potentials is not None:
-                    groups, untapped = potentials
-                    errors = [group.separation_check(regions[0]-group, d, *check_args) for group in groups]
-                    errors.append(untapped.isolated_check(d, *check_args))
+                    errors += [group.separation_check(others, d, *check_args)
+                               for group, others in zip(potentials['groups'], potentials['others'])]
+                    errors.append(potentials['untapped'].isolated_check(d, *check_args))
+                    errors += [a.separation_check(b, d, *check_args) for a, b, joined in potentials['pairs']
+                               if not joined]
                 errors.append(regions[1].space_check(d))
         elif kind == 'net_area_ratio':
             # 3.PL1.ANT `NET AREA RATIO PAREA PGATE > 200` and the same for NAREA/NGATE, on the nets of the deck's
@@ -600,6 +756,10 @@ def check(layout, top, selected=None, flags='error'):
                             if (area.area()/units)/(gate_area/units) > value:
                                 fired += area
                 errors.append(fired)
+        elif kind == 'tap_distance':
+            # 2.ACT.T1/T2: `SIZE TAP BY 2.0 / 29.0 / 29.0 INSIDE OF WELL STEP 0.3 TRUNCATE 0.3 BEVEL 4`, then
+            # `SD_ACT NOT A_3` (tap_reach()).
+            errors = [tap_reach(*regions, scale)]
         else:
             raise ValueError('unimplemented geometry operator: '+kind)
         boxes = []
