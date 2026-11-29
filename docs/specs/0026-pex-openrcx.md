@@ -1,0 +1,242 @@
+# SPEC 0026 키트 공정 단면으로 만든 OpenRCX 규칙과 Calibre xRC 대조
+
+- 상태: 구현·로컬 검증. `main`(16c6f59) 위의 `feat/pex-openrcx`.
+- 작성일: 2026-11-29.
+- 관련 규약: RFC 0001 HW01~HW06, RFC 0002 DOC01~DOC04·PR01·AUTO01.
+- 번호: 같은 날 DRC·핀맵·GPIO LVS 작업이 따로 진행되어 0024·0025를 비워 두었다.
+
+## What
+
+흐름의 배선 저항·용량(RC)을 키트 공정 단면에서 만든다. 지금까지 `estimated.spef`는 R·C가 모두 0이었고(미검증 `wire-rc-zero`), OpenRCX 규칙은 없었다(미검증 `pex`).
+
+| 결과 | 내용 |
+| --- | --- |
+| OpenRCX 규칙 | `verification/asic/rcx/rcx_{typical,bestRC,worstRC}.rules`. 키트 `Calibre/PEX/MIPT/<corner>.mipt`의 층 두께·유전율·면저항에서 2-D 전기장 계산(`scripts/asic/rcx_rules.py`)으로 OpenRCX bench 단면을 풀고, OpenRCX `bench_read_spef`·`write_rules`로 규칙을 만든다. Calibre 값으로 계수를 맞추지 않았다 |
+| 전역 배선 추정 RC | `verification/asic/rcx/layer_rc.tcl`(typical). `estimate_parasitics`가 쓰는 층별·via RC. `estimated.spef`에 0이 아닌 RC가 나온다 |
+| 흐름 | `core_flow.tcl` 배선 뒤 단계에 `asic-pex`를 더한다. OpenRCX로 `extracted.spef`를 쓰고 그 SPEF로 STA를 한 번 더 한다. `asic-pex`는 `unsupported`에서 실제 판정(pass/fail)이 된다 |
+| Calibre 대조 | 아래 "결과". 대응표는 두 행: `pex-sta`(끝점 slack 영향) 일치, `pex`(R·C 값) 결과 전 기준 대비 불일치. 허용 오차는 판정에 쓰지 않는다(SPEC 0019) |
+| 미검증 목록 | `wire-rc-zero` 닫음. `pex`는 "R·C 값이 결과 전 기준과 맞지 않음"으로 다시 적음(`allows_checks` 없음) |
+
+## Why
+
+PR마다 도는 `asic-gate`의 타이밍(`asic-estimated-sta`)은 배선 RC 0인 분석이었다. 핀 용량만 보고 slack을 냈다. Calibre xRC 기준 자료(2026-11-28, `golden/pex-reference-20261128/`)를 받았으므로, 오픈소스 쪽 RC 모델을 만들고 같은 입력에서 Calibre와 맞대 볼 수 있다.
+
+Quantus는 키트 기술 파일에 셀 수준 자료가 없어 돌지 않았다. 그래서 OpenRCX 규칙을 상용 bench 추출로 만드는 표준 경로(bench DEF → 상용 SPEF → `write_rules`)를 쓸 수 없다. 대신 키트 MIPT(Calibre xRC가 쓰는 공정 단면, 평문)를 직접 풀었다. Calibre 결과는 만든 규칙을 검증하는 데만 쓴다.
+
+## How
+
+### 1. 공정 단면 (키트 MIPT 그대로)
+
+`rcx_rules.py`는 MIPT의 블록을 파일 순서대로 쌓는다. 유전체는 앞 유전체 위에 놓이고, `measured_from X` + `thickness_type = relative`이면 윗면이 X 윗면 + 두께다. 도체는 직전 유전체 윗면에 놓인다. conformal 유전체(`ref_layer`, `swthk`, `topthk`)는 기준 도체를 옆으로 `swthk`, 위로 `topthk`만큼 감싼다. 기판(z ≤ 0)이 접지다.
+
+typical에서 나온 도체 높이는 키트 Assura ICT(`Assura/QRC/typical/*.ict`)의 `height`와 같다.
+
+| 층 | 아래면–윗면 (µm) | 면저항 (Ω/□) | 근거 줄(MIPT typical) |
+| --- | --- | --- | --- |
+| MET1 | 0.90–1.50 | 0.08 | ILD3 `measured_from FOX_B2` 0.75 (FOX_B2 윗면 0.15), MET1 `thickness 0.6`·`r_sheet 0.08` |
+| MET2 | 2.00–2.68 | 0.08 | IMD1_3 `measured_from ILD3` 1.1, MET2 `thickness 0.68` |
+| MET3 | 3.10–3.98 | 0.05 | IMD2_3 `measured_from IMD1_3` 1.1, MET3 `thickness 0.88` |
+| 유전체 | ε 4.0, MET3 위 PASS1 ε 4.0(위 0.3·옆 0.15), PASS2 ε 7.0(위 0.6·옆 0.3), 공기 | | |
+
+bestRC·worstRC는 같은 방식으로 각 MIPT에서 읽는다(두께·ε·면저항이 corner마다 다르다).
+
+via 저항은 MIPT의 via1 2 Ω, via2 1.5 Ω(typical)이 그 corner 최소 cut(`min_width` typical 0.6, bestRC 0.66, worstRC 0.54 µm) 값이다. LEF cut은 0.8 × 0.8 µm라서 같은 비저항으로 넓이만큼 나눠(× (min_width/0.8)²) typical 1.125 Ω, 0.844 Ω을 쓴다. 처음에는 세 corner 모두 0.6으로 나눠 worstRC via 사슬 R이 +28 %였다. 이 Calibre 결과를 보고 corner별 `min_width` 환산으로 바꿨고, 바꾼 뒤 +6 %다. 두 해석 모두 MIPT 값에서 나오지만 둘 중 하나를 Calibre 결과로 골랐다. 그래서 via 사슬 6개는 독립 확인이 아니라 **보정에 쓴 자료**다. MIPT `resistance`의 정의(최소 cut 하나의 저항인지)를 Calibre xRC 문서로 확인하지는 못했다.
+
+### 2. 2-D 전기장 계산
+
+`rcx_rules.py`의 `solve`는 단면을 직사각형 격자로 나눈 유한체적 라플라스 풀이다. 모든 도체·유전체 경계가 격자선이고, 가장자리 0.01 µm에서 1.2배씩 넓어진다. 기판은 0 V, 나머지 벽은 전속 0. 도체 하나에 1 V를 걸어 각 도체의 전하로 Maxwell 용량 행렬을 얻는다(fF/µm).
+
+| 확인 | 결과 |
+| --- | --- |
+| 격자 | 가장자리 간격 0.04 → 0.02 → 0.01 µm에서 MET1 단일선 0.1351 → 0.1348 → 0.1346 fF/µm (0.3 %) |
+| Sakurai–Tamaru 식 | MET1 폭 1.0 단일선 0.1359 fF/µm, 계산 0.1346 (−1.0 %) |
+| 넓은 판 | 폭 100 µm에서 단위 넓이 용량이 평행판 + 양 끝 fringe |
+
+### 3. OpenRCX 규칙 (OpenRCX 표준 보정 흐름, 기준 추출기만 바꿈)
+
+```
+bench_wires -len 100 -all -w_list "1 1.25 2 4 8 25"      # bench.lef: MET1 폭·간격 0.8, MET2 간격 1.0 (DRC 최소)
+rcx_rules.py bench-spef --mipt <corner>.mipt ...          # 단면마다 용량 행렬 → 기준 SPEF
+bench_read_spef <corner>.spef ; write_rules -file rcx_<corner>.rules
+```
+
+- bench DEF는 같은 OpenROAD(26Q2-1164)로 만든다. bench 전용 LEF는 팀 `technology.lef`에서 MET1 기본 폭·간격과 MET2 간격만 키트 DRC 최소(8.MET1.W·S1 0.8, 10.MET2.S1 1.0)로 바꾼 사본이다. 표가 가장 작은 합법 값부터 시작하게 하려는 것이다.
+- bench의 문맥선(`cntxM*`, 아래·위 금속을 대신하는 직교선)은 같은 범위의 꽉 찬 접지 판으로 풀었다. `write_rules`는 어차피 문맥선과의 결합을 접지로 더한다.
+- 폭 배수가 1보다 작으면(`-w_list 0.8`) 이 판의 bench 생성기가 대각 패턴 대상선을 길이 0.8 µm 토막으로 쓴다. 그래서 배수는 1 이상만 쓴다.
+- 처음 시도(폭 배수 "1 1.25 2 4", 팀 LEF 간격)에서는 MET1 간격 0.8과 폭 21 µm 판이 표 밖이었다. 위 목록은 그 결과를 보고 표 범위를 넓힌 것이다(계수를 바꾼 것이 아니라 표가 덮는 폭·간격을 늘림).
+
+### 4. OpenRCX 실행 방법
+
+`extract_parasitics -ext_model_file rcx_<corner>.rules -lef_res`. `-lef_res`가 없으면 OpenRCX는 규칙의 저항 표를 층 기본 폭으로만 읽어, 폭이 다른 선의 R이 틀린다(MET1 폭 0.8 선이 1.0 선과 같은 R). `-lef_res`면 R = 면저항 × 길이 / 폭이고, 면저항은 흐름이 MIPT 값으로 `dbTechLayer setResistance`한다. 팀 `technology.lef`는 바꾸지 않는다.
+
+### 5. 흐름 변경
+
+배선(`asic-route`) 뒤의 타이밍 단계만 바뀐다. 이름은 `core_flow.tcl`의 단계(`stage`)와 `flow.py`의 검사 이름이다.
+
+### 변경 전
+
+```mermaid
+flowchart LR
+  R[asic-route<br/>final.def·final.v] --> E[asic-estimated-timing<br/>estimate_parasitics -global_routing<br/>층 RC 없음 → estimated.spef R·C 0]
+  E --> S1[asic-estimated-sta<br/>setup·hold slack ≥ 0]
+  P[asic-pex<br/>unsupported, 미검증 허용]
+```
+
+### 변경 후
+
+```mermaid
+flowchart LR
+  R[asic-route<br/>final.def·final.v] --> E[asic-estimated-timing<br/>+ source layer_rc.tcl MIPT typical<br/>estimate_parasitics → estimated.spef]
+  E --> S1[asic-estimated-sta<br/>slack ≥ 0, + estimated.spef C·R > 0]
+  E --> X[+ asic-pex 단계<br/>setResistance 면저항·via<br/>extract_parasitics rcx_typical.rules -lef_res<br/>write_spef / read_spef extracted.spef]
+  X --> S2[+ asic-pex 판정<br/>배선 있는 넷 C > 0, slack ≥ 0]
+```
+
+핵심 코드 차이(`scripts/asic/core_flow.tcl`):
+
+```diff
+@@ -79,8 +79,21 @@ write_verilog -remove_cells {FILLX4 FILLX3 FILLX2 FILLX1} final.v
+ write_db final.odb
+ stage asic-estimated-timing
+ set_propagated_clock [all_clocks]
++# Layer and via RC from the kit MIPT (typical), SPEC 0026. Read after routing, so placement and CTS do not change.
++source layer_rc.tcl
+ estimate_parasitics -global_routing -spef_file estimated.spef
+ report_checks -path_delay min_max -format full_clock_expanded
+ report_worst_slack -max -digits 3
+ report_worst_slack -min -digits 3
++stage asic-pex
++# OpenRCX with rules built from the kit MIPT (verification/asic/rcx, SPEC 0026). -lef_res: wire R = sheet R x L / W
++# from the layer resistance set here (the rules' own R table ignores the wire width).
++set tech [ord::get_db_tech]
++foreach {layer ohm} $layer_ohm { [$tech findLayer $layer] setResistance $ohm }
++define_process_corner -ext_model_index 0 typical
++extract_parasitics -ext_model_file rcx_typical.rules -lef_res
++write_spef extracted.spef
++read_spef extracted.spef
++report_worst_slack -max -digits 3
++report_worst_slack -min -digits 3
+ stage complete
+```
+
+- RC 설정은 배선이 끝난 뒤에 읽는다. 배치·CTS·배선과 GDS는 바뀌지 않는다. 배치 단계의 `set_wire_rc`(보정 전 값)는 이 PR에서 배치·CTS를 바꾸지 않으려고 그대로 두었다(아래 "한계").
+- `asic-estimated-sta`: setup·hold 최악 slack ≥ 0에 더해 `estimated.spef`의 총 C와 저항 합이 0보다 크고, 저항이 있는(배선 있는) 넷이 모두 C > 0이어야 pass다(`wire-rc-zero`가 다시 생기면 실패).
+- `asic-pex`: 아래를 모두 만족하면 pass(2026-11-29 리뷰 I1·I2·M3로 강화).
+  - 키트 `Calibre/PEX/MIPT/typical.mipt`의 sha256이 `manifest.json`과 같다(다른 키트면 실패).
+  - `final.def`에 non-default rule·TAPERRULE이 없고, 신호 넷의 RECT가 그 층 기본 폭보다 넓지 않고, 전원(special) 선이 2 µm(Calibre 대조 코어의 가장 넓은 전원선)보다 넓지 않다(규칙이 맞는지 보이지 못한 구조는 실패, fail-closed). 전원이 아닌 넓은 비신호 금속은 검사하지 않는다.
+  - `extracted.spef`에 넷·C가 있고 저항 합 > 0, 저항이 있는 넷이 모두 C > 0.
+  - `read_spef` 뒤 `report_parasitic_annotation`의 기생값 없는 driver 0개, 일부만 있는 driver 0개(일부만 추출된 SPEF는 실패).
+  - 그 SPEF의 setup·hold 최악 slack ≥ 0.
+  규칙 파일 sha256을 결과에 남긴다. Calibre와의 오차는 판정에 쓰지 않는다.
+
+### 파일
+
+| 파일 | 내용 |
+| --- | --- |
+| `scripts/asic/rcx_rules.py` | MIPT 읽기, 2-D 풀이, bench 기준 SPEF, `layer-rc`(오프라인, numpy·scipy 필요) |
+| `scripts/asic/pex_compare.py` | DSPF·SPEF 읽기, 패턴·코어·slack 대조(오프라인, numpy 필요) |
+| `verification/asic/rcx/` | 규칙 3개, `layer_rc.tcl`, `manifest.json`(입력 sha256·명령·값) |
+| `scripts/asic/core_flow.tcl`, `scripts/asic/flow.py` | 위 흐름 변경, `stage_log`·`spef_rc`·`pex_sta` |
+| `tests/asic/test_pex.py` | 흐름 판정(리뷰 반례 포함), `pex_scope`, 키트 MIPT 해시, 규칙 파일·`layer_rc.tcl`과 manifest 일치, 풀이 시험(Sakurai–Tamaru·격자 수렴) |
+| `requirements-ci.txt` | numpy·scipy 고정(풀이 시험을 CI에서 돌리려고) |
+| `verification/reliability/**` | `golden/pex-openrcx-20261129/`(대조 기록), 대응표 `pex`·`pnr-sta` 행, 미검증 `pex`·`wire-rc-zero` |
+| 문서 | 이 SPEC, `docs/verification/rtl-to-gds-guide.md`·`drc-lvs-handoff.md`의 RC 설명 |
+
+## 결과
+
+전체 수치와 넷별 값은 `verification/reliability/golden/pex-openrcx-20261129/`(README·`summary.json`·CSV)에 있다. 요약(오차 = (OpenRCX − Calibre) / Calibre, "중앙"은 절댓값의 중앙값):
+
+| 대상 | typical | bestRC | worstRC |
+| --- | --- | --- | --- |
+| 코어 넷 468개 총 C 중앙 / 최악 | 12.4 % / +57.4 % | 10.9 % / +52.8 % | 14.3 % / +62.8 % |
+| 코어 총 C 합 | +11.5 % | +9.9 % | +13.5 % |
+| 코어 최대 단자 쌍 R 중앙 / 최악 | 5.3 % / +30.7 % | 6.1 % / +27.8 % | 5.3 % / +30.3 % |
+| 끝점 72개 slack 차 최대 setup / hold (ns) | 0.166 / 0.113 | 0.116 / 0.090 | 0.192 / 0.147 |
+| 최악 slack setup Calibre → OpenRCX (ns) | 48.316 → 48.162 | 48.423 → 48.354 | 48.150 → 47.982 |
+| 패턴 넷 368개 총 C 중앙 / 최악 | 11.2 % / +381.4 % | 11.3 % / +363.3 % | 11.1 % / +401.3 % |
+| 패턴 넷 272개 R 중앙 / 최악 | 5.8 % / +20.4 % | 6.1 % / +20.4 % | 5.8 % / +20.4 % |
+| 패턴 단위 길이 총 C, 단일·평행·세 선(본선 DEF) 중앙 / 최악 | 0.4~5.4 % / 최대 7.3 % | 0.7~6.8 % / 최대 7.4 % | 0.4~4.2 % / 최대 10.6 % |
+| 패턴 단위 길이 R | 0.0 % | 0.0 % | 0.0 % |
+
+- 최악 hold 끝점(`_819_/D`)은 모든 corner에서, 최악 setup 끝점(`_769_/D`)은 typical·worstRC에서 Calibre SPEF 결과와 같다. bestRC setup은 Calibre `_822_/D`(48.4225 ns), OpenRCX `_769_/D`다(Calibre에서 `_769_/D`는 36 ps 위, 5번째).
+- 같은 층 결합 C는 단위 길이에서 OpenRCX가 8~14 % 크다. Calibre 교차 결합은 0.13~0.34 fF/교차다. 교차 1개당 결합은 OpenRCX에서 0이다. `-coupling_threshold`를 기본 0.1 fF에서 0.001 fF로 낮춰도 0이었다(2026-11-29 리뷰와 재실행). 그래서 원인은 결합 문턱이 아니다. 원인은 확인하지 못했다(OpenRCX 26Q2-1164 규칙 모델이 다른 층 교차를 결합이 아니라 접지로 계산하는 것으로 추정). 코어 결합 C 합이 Calibre의 절반 이하(−56 %)인 것도 이 결과와 같은 방향이다.
+- 넓은 판과 겹친 선(판 위 패턴)과 층마다 폭이 다른 넷(패턴 DEF의 non-default rule)에서는 OpenRCX가 크게 틀린다(golden README "주어진 DEF의 OpenRCX 문제").
+- 흐름의 전역 배선 추정(같은 코어 DEF, typical): 총 C 합 +3.9 %, 넷별 중앙 25.3 %, 끝점 slack 차 setup 최대 0.147 ns, hold 0.064 ns.
+
+흐름(PR마다, main 16c6f59의 코어, 로컬 `run_asic --gate`):
+
+| 검사 | main (배선 RC 0) | 이 브랜치 |
+| --- | --- | --- |
+| `asic-estimated-sta` setup / hold (ns) | 49.257 / 1.482 | 48.165 / 1.507 |
+| `asic-pex` setup / hold (ns) | `unsupported` | 48.329 / 1.501 |
+| 실행 시간 | 153 s | 162 s |
+
+배치배선(`final.def`)과 칩 GDS는 main과 같다. 종료 코드는 둘 다 0이고, `unsupported`로 남은 것은 `asic-drc`·`asic-chip-lvs`·`asic-chip-timing`·`asic-pinmap`이다.
+
+### 합격 조건과 검증
+
+1. `estimated.spef`의 총 C·저항이 0보다 크다(흐름 `asic-estimated-sta`).
+2. `extracted.spef`의 배선 있는 넷이 모두 C > 0이고 그 SPEF의 setup·hold slack ≥ 0(흐름 `asic-pex`).
+3. 같은 패턴·코어 DEF에서 OpenRCX와 Calibre의 넷별 R·C, 같은 netlist·Liberty·SDC의 끝점 slack을 3 corner 모두 기록(golden `pex-openrcx-20261129`).
+4. 규칙 파일과 `layer_rc.tcl`이 `manifest.json`과 같고, `layer_rc.tcl` 값이 manifest의 MIPT 값에서 나온다(`tests/asic/test_pex.py`).
+5. 대응표·미검증 목록을 바꾸므로 `baseline-guard`가 실패한다(기준점 PR, 도재겸 우회 머지).
+
+## 판정 기준 (팀 결정 전, 게이트에 쓰지 않음)
+
+### 결과 전에 정한 기준과 비교
+
+결과를 보기 전에 적은 기준은 C5 계획(`pex-reference-20261128` 준비 단계, PLAN 4절)의 처음 제안 하나다: typical 단위 길이 접지 C·총 C ±5 %, 결합 C(0.5 fF 이상) ±10 %, R ±3 %. 이 기준으로 보면 **R만 맞고 C는 불일치다**. 대응표 `pex` 행(PEX R·C 값)의 "불일치"는 이 비교다.
+
+| 항목 | 사전 기준 | typical | bestRC | worstRC | 판정 |
+| --- | --- | --- | --- | --- | --- |
+| 단위 길이 R | ±3 % | 0.0 % | 0.0 % | 0.0 % | 맞음 |
+| 단위 길이 총 C(단일·평행·세 선) 최악 | ±5 % | +7.3 % | +7.4 % | +10.6 % | 넘음 |
+| 단위 길이 같은 층 결합 C 최악 | ±10 % | +23.1 % | +22.4 % | +24.5 % | 넘음 |
+| 교차 결합 | ±10 % | −100 % | −100 % | −100 % | 넘음 |
+| 코어 넷 사이 결합 C 합(참고, 사전 기준 없음) | - | −56 % | −54 % | −57 % | - |
+
+패턴 368개 넷은 모두 non-default rule이 붙은 넷이다(끝의 via 탑 폭이 본선과 다름). 넷별 총값은 그 영향을 받았고, 단위 길이 값은 본선만 남긴 DEF로 뽑았다.
+
+### 관측 뒤에 만든 제안
+
+아래는 **결과를 본 뒤에** 팀이 허용 오차를 정할 때 출발점으로 쓰도록 적은 제안이다. 관측값 바로 위에 놓였으므로 이 제안으로 "일치"를 주장하지 않는다. 지금 게이트에는 넣지 않는다(SPEC 0019).
+
+| 항목 | 관측 뒤 제안 | typical | bestRC | worstRC |
+| --- | --- | --- | --- | --- |
+| 끝점 slack 차(같은 STA, SPEF만 다름) | setup·hold 각각 0.25 ns 이하 | 0.166 / 0.113 ns | 0.116 / 0.090 ns | 0.192 / 0.147 ns |
+| 코어 총 C 합 | ±15 % | +11.5 % | +9.9 % | +13.5 % |
+| 패턴 단위 길이 R | ±3 % | 0.0 % | 0.0 % | 0.0 % |
+| 패턴 단위 길이 총 C(단일·평행·세 선) | ±10 % | 최대 7.3 % | 최대 7.4 % | **최대 10.6 %(제안도 넘음, triple/MET3)** |
+| 패턴 단위 길이 같은 층 결합 C | ±25 % | 최대 +23.1 % | 최대 +22.4 % | 최대 +24.5 % |
+| 판 위·교차 결합 | 기준 없음(미검증 `pex`) | 판 위 최대 +381 %, 교차 0 | 같음 | 같음 |
+
+0.25 ns는 같은 Calibre SPEF에서 OpenSTA ↔ Tempus 차(setup 0.253 ns, `sta-20261128`)와 같은 크기다. 비율 제안은 위 사전 기준보다 넓고, worstRC 단위 길이 총 C는 이 넓은 제안(±10 %)도 넘는다.
+
+## 한계
+
+- **판 위 선과 교차 결합.** OpenRCX(26Q2-1164)는 넓은 판과 겹친 선의 결합을 판 폭 전체로 계산해 판 위 총 C가 최대 +381 %다. 교차 1개당 결합은 OpenRCX에서 0이다. `-coupling_threshold`를 기본 0.1 fF에서 0.001 fF로 낮춰도 0이었다(2026-11-29 리뷰와 재실행). 그래서 원인은 결합 문턱이 아니다. 원인은 확인하지 못했다(OpenRCX 26Q2-1164 규칙 모델이 다른 층 교차를 결합이 아니라 접지로 계산하는 것으로 추정). 코어 결합 C 합이 Calibre의 절반 이하인 것도 같은 방향이다. 미검증 `pex`에 남긴다.
+- **층마다 폭이 다른 넷.** non-default rule(또는 TAPERRULE)이 붙고 MET2·MET3 본선과 다른 폭의 via 탑이 섞인 넷에서 OpenRCX 총 C가 폭·간격과 무관해진다. 흐름 코어에는 non-default rule이 없다(CTS `-apply_ndr none`). 앞으로 NDR이나 넓은 신호선, 2 µm보다 넓은 전원선이 생기면 `asic-pex`가 실패한다(fail-closed, `pex_scope`). 전원이 아닌 넓은 비신호 금속은 보지 않는다. 미검증 `pex`에 남긴다.
+- **typical만 판정.** 흐름은 typical 규칙과 TT Liberty만 쓴다. bestRC·worstRC 규칙과 대조 수치는 있지만 PR 판정에는 쓰지 않는다.
+- **배치 단계 RC.** 배치·CTS 단계의 `set_wire_rc -signal -resistance 0.08 -capacitance 0.0002`(`core_flow.tcl`)는 바꾸지 않았다. 이 PR에서 배치·CTS를 바꾸지 않으려는 결정이다. 이 값은 kΩ/µm 단위라 80 Ω/µm로, MIPT MET1(0.08 Ω/□, 폭 1 µm → 0.08 Ω/µm)보다 약 1000배 크다. 이 값이 배치·CTS에 계속 쓰인다. 다음 작업에서 `set_wire_rc -layer`로 바꾸는 것을 제안한다. 또한 게이트의 slack은 Calibre로 직접 대조한 코어(11-28 코어, `final.def` `77e823d0…`)가 아니라 main 16c6f59 코어(`final.def` `7d4972d4…`)의 값이다.
+- **조립 배선.** GPIO와 코어 사이 조립 배선(KLayout에서 추가)은 추출하지 않는다. 칩 단위 타이밍은 미검증 `pnr-sta-vs-innovus-tempus`다.
+- **2-D 해석.** 규칙은 긴 평행선의 단면(2-D)으로 만든다. 끝·모서리·교차의 3-D 효과는 OpenRCX가 자체 모델로 더한다. bench 문맥선(직교선)은 꽉 찬 판으로 바꿔 풀었다(구현 판단).
+- **흐름 재현성.** 규칙 생성(`rcx_rules.py`)은 오프라인 도구라 CI에서 다시 만들지 않는다. CI는 커밋된 규칙 파일이 manifest와 같은지 본다. 2026-11-29 `requirements-ci.txt`에 numpy·scipy를 고정해 넣어, 풀이 시험(Sakurai–Tamaru, 격자 수렴 < 0.5 %)이 CI에서도 돈다. 리뷰에서 보관한 `mkrules.tcl`로 `write_rules`를 다시 돌리면 OpenROAD가 `bench_read_spef` 뒤에 Signal 11로 죽었다는 보고가 있었다. 같은 날 `bench.lef`·`typical.spef`가 있는 폴더에서 `SPEF=typical.spef RULES=rcx_typical.rules openroad -no_init -exit mkrules.tcl`로 다시 돌려 종료 0, 규칙 파일 sha256 `c0757fc3…`(저장소 파일과 같음)을 얻었다. 재검토에서 원인도 확인됐다: `SPEF`·`RULES`를 `/mnt/c` 절대 경로로 주면 Signal 11로 죽고, 작업 폴더 상대 경로로 주면 종료 0에 같은 해시가 나온다.
+
+## 2026-11-29 리뷰 반영
+
+독립 리뷰(수정 필요, Critical 1·Important 4)를 받고 다음을 고쳤다.
+
+| 지적 | 고친 것 |
+| --- | --- |
+| C1 "일치"가 근거보다 강함 | 대응표 행을 둘로 나눔: `pex-sta`(PEX 끝점 slack 영향, 일치), `pex`(PEX R·C 값, 사전 기준 대비 불일치). 관측 뒤 제안은 "판정 기준" 절에 따로 표시 |
+| I1 일부 추출·R 0 통과 | `report_parasitic_annotation` 기생값 없는 driver 0, 저항 합 > 0. `estimated.spef`도 배선 있는 넷 C > 0 |
+| I2 NDR·넓은 판 통과 | `pex_scope`: NDR·TAPERRULE·기본 폭보다 넓은 신호 RECT가 있으면 `asic-pex` 실패. 재검토(R1-I1) 뒤 2 µm(Calibre 대조 코어의 가장 넓은 전원선)보다 넓은 전원(special) 선도 실패로 더함. 전원이 아닌 넓은 비신호 금속은 검사하지 않음 |
+| I3 교차 결합 0의 원인 | "0.1 fF 문턱" 설명을 지움. 0.001 fF로도 0, 원인 미확인 |
+| I4 via 해석 선택 | via 사슬은 보정에 쓴 자료로 분류 |
+| M1~M6 | `set_wire_rc` 이유, 키트 MIPT 해시 검사, 문서 불일치, 대문자 이름 충돌 오류, 격자 수렴 시험·CI scipy |
+
+## RFC 확인
+
+RFC 0001의 연산·통신·오류·리셋 규칙과 정답 모델은 바꾸지 않는다. RTL과 배치·배선 결과(GDS)를 바꾸지 않고, 배선 뒤 RC 계산과 검사만 더한다.
+
+RFC 0002 DOC01~DOC04에 따라 이 문서는 구현 계획과 결과 기록이며 제작 규약을 정하지 않는다. OpenRCX 규칙은 키트 MIPT에서 만든 것이고 Calibre 대조 수치는 기록일 뿐, 제출 승인이나 허용 오차 결정이 아니다. 사실(Calibre·OpenRCX 출력 수치)과 구현 판단(MIPT 해석, via 넓이 환산, bench 문맥선을 판으로 푼 것)을 나눠 적었다. PR01·AUTO01에 따라 기능 브랜치에서 PR로 검토받고, 대응표·미검증 목록 변경은 SPEC 0019대로 도재겸이 근거를 확인한 뒤 우회 머지한다. 에이전트는 머지하지 않는다.

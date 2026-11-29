@@ -1,0 +1,84 @@
+{
+ "spec": "docs/specs/0026-pex-openrcx.md",
+ "made": "2026-11-29",
+ "source": "kit Calibre/PEX/MIPT/<corner>.mipt (public NSPL archive sha256 2e49115a08f6af96c1f8433130ad4316551b5eba9001a3133905b544166af954). No Calibre output was used to make these files.",
+ "mipt_sha256": {
+  "typical": "19aaf1d6909956f11762196d904d04317c88fb2317b6673bb915c219e3196207",
+  "bestRC": "fbd2fab60fe61350607f3431313a910db146150543502317d51f2453933973ba",
+  "worstRC": "2ae0987ff887e5f6ab745b5ab398ee970a60d82aa2127a5684a98313935bc669"
+ },
+ "openroad": "26Q2-1164-g08f67ee5ec",
+ "bench": {
+  "lef": "team technology.lef with MET1 WIDTH 0.8, MET1 SPACING 0.8, MET2 SPACING 1.0 (kit DRC 8.MET1.W, 8.MET1.S1, 10.MET2.S1)",
+  "lef_sha256": "71d7f37874bf91ed314323f2c18f9c255e88a17e06c146d113b92f4663fd7da0",
+  "commands": [
+   "bench_wires -len 100 -all -w_list \"1 1.25 2 4 8 25\"",
+   "python scripts/asic/rcx_rules.py bench-spef --mipt <corner>.mipt --lef bench.lef --def bench.def --out <corner>.spef",
+   "bench_read_spef <corner>.spef",
+   "write_rules -file rcx_<corner>.rules"
+  ],
+  "solver": "rcx_rules.solve hmin 0.01 um, ratio 1.2; context lines replaced by a solid grounded plane"
+ },
+ "files": {
+  "rcx_typical.rules": "c0757fc3a8c4f8dd51e1936d15639560f8b96ce9340abde2cef5668dbbd6dc19",
+  "rcx_bestRC.rules": "5d0132b5c796ce9c87532cfd34d54ce3bb358c49b2c74de2d4bd9d0e2a1818c1",
+  "rcx_worstRC.rules": "56ef52b503e24605bbf2b707221ebf552e3d85792112fe90d40990577378359c",
+  "layer_rc.tcl": "b2eb811571d93e5379b2fa07da2b06d5e2bddae4a03a277c0cb8d076bc9a537d"
+ },
+ "layer_rc": {
+  "typical": {
+   "MET1": {
+    "width_um": 1.0,
+    "pitch_um": 3.0,
+    "r_sheet": 0.08,
+    "c_ff_per_um": 0.14304
+   },
+   "MET2": {
+    "width_um": 1.0,
+    "pitch_um": 3.2,
+    "r_sheet": 0.08,
+    "c_ff_per_um": 0.11092
+   },
+   "MET3": {
+    "width_um": 1.2,
+    "pitch_um": 3.0,
+    "r_sheet": 0.05,
+    "c_ff_per_um": 0.12066
+   }
+  }
+ },
+ "layer_rc_command": "python scripts/asic/rcx_rules.py layer-rc --mipt typical.mipt",
+ "via_ohm": {
+  "typical": {
+   "VIA1": 1.125,
+   "VIA2": 0.84375
+  },
+  "bestRC": {
+   "VIA1": 0.68063,
+   "VIA2": 0.34031
+  },
+  "worstRC": {
+   "VIA1": 1.36688,
+   "VIA2": 1.13906
+  }
+ },
+ "via_ohm_basis": "MIPT via resistance is for the corner minimum cut (min_width 0.6 typical, 0.66 bestRC, 0.54 worstRC um); the LEF cut is 0.8 um square: R x (min_width/0.8)^2",
+ "sheet_ohm": {
+  "typical": {
+   "MET1": 0.08,
+   "MET2": 0.08,
+   "MET3": 0.05
+  },
+  "bestRC": {
+   "MET1": 0.06,
+   "MET2": 0.06,
+   "MET3": 0.03
+  },
+  "worstRC": {
+   "MET1": 0.1,
+   "MET2": 0.1,
+   "MET3": 0.06
+  }
+ },
+ "extract": "extract_parasitics -ext_model_file rcx_<corner>.rules -lef_res, after dbTechLayer setResistance of sheet_ohm and via_ohm"
+}

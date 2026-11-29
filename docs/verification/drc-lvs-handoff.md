@@ -9,7 +9,7 @@
 | DRC | 원본 활성 209개 대조, 구현한 기하 검사 145개에서 코어·패드 포함 GDS 오류 0건. DRC 도형 시험 903개 통과, 145개 규칙의 판정이 Calibre golden과 일치(2026-11-28, `verification/reliability/`, 금속·via·PAD 17개와 active·poly·implant·contact 21개는 SPEC 0021, SKEW·POLY2 저항 11개는 SPEC 0023). 전역 입력 플래그(자기 교차·예각·grid 밖 꼭짓점)는 입력 오류(SPEC 0023). 키트 ANT deck 12개 검사도 옮겨 fixture 102개가 Calibre와 일치, 코어·칩 0건(SPEC 0020) | 64개 규칙 이식, 규칙 없는 층의 전역 OFFGRID Calibre 대조 |
 | LVS | 내적 코어, 그리고 GPIO·ESD를 포함한 전체 칩의 GDS 추출 회로와 독립 기준 CDL 일치(칩은 SPEC 0024, 2026-11-29) | 키트 deck의 PIPCAP·BJT·P2HRES 추출(칩에 없음) |
 | 기능 | 최종 netlist의 6개 시험·42,907작업 회귀 통과 | 실제 제작 칩·보드 시험 |
-| RC·PEX | 추정 배선 RC와 탐색용 SPEF 생성 | 공정에 맞춘 RC 모델·정밀 추출·정확도 대조 |
+| RC·PEX | 키트 MIPT 공정 단면으로 만든 OpenRCX 규칙과 층별 RC. 흐름이 `estimated.spef`(전역 배선 추정)와 `extracted.spef`(OpenRCX)를 만들고 둘 다 STA에 씀. 같은 패턴·코어에서 Calibre xRC와 넷별 R·C, 끝점 slack을 대조(SPEC 0026) | 허용 오차 결정, bestRC·worstRC를 흐름 판정에 넣기, 조립 배선(코어 밖) RC |
 
 1~8절은 실행 방법, 9~12절은 전체 검증 CI를 완성하지 못한 경위와 R&D를 이어갈 지점이다. 아래 실측은 11월 24일 로컬 기록이며 이번 문서 보완에서 ASIC 전체를 다시 실행한 결과는 아니다.
 
@@ -73,7 +73,8 @@ python -m json.tool "$TEAM05_OUT/result.json"
 | `lvs/schematic.spice` + `cells.spice` | 최종 netlist와 원본 셀 CDL로 만든 독립 기준 회로 |
 | `lvs/lvs.log`, `lvs.json` | 핀·연결·W/L 비교 근거. 성공 문구 하나만 보고 판단하지 않기 |
 | `pnr/final.v`, `v_ternary8_top.gds` | 같은 실행의 최종 netlist·코어 GDS |
-| `pnr/estimated.spef` | 보정 전 전역 배선 추정값. 정밀 PEX 결과가 아님 |
+| `pnr/estimated.spef` | 키트 MIPT 층별 RC로 계산한 전역 배선 추정값 |
+| `pnr/extracted.spef` | 상세 배선의 OpenRCX 추출(typical, SPEC 0026) |
 
 ## 5. 생성한 GDS에 확장 DRC 적용(2026-11-28 기준 145개 규칙)
 
@@ -187,7 +188,7 @@ python scripts/run_physical.py report --result "$HOME/ssc-team05-runs/magic-prac
 
 ### 공정 RC·PEX
 
-키트에 ITF·ICT·TLUplus·QRC·MIPT와 셀 PEX 예제가 있다. 부족한 것은 **우리 배선과 도구에 적용해 정확도를 확인한 추출 설정 및 기준 결과 대조**다. 현재 `core_flow.tcl`은 보정되지 않은 `set_wire_rc`와 전역 배선 추정으로 `estimated.spef`를 만든다. 아직 상세 배선 GDS의 정밀 PEX를 끝내고 그 값을 STA에 연결한 경로가 아니다.
+키트에 ITF·ICT·TLUplus·QRC·MIPT와 셀 PEX 예제가 있다. 부족한 것은 **우리 배선과 도구에 적용해 정확도를 확인한 추출 설정 및 기준 결과 대조**다. 2026-11-29부터 `core_flow.tcl`은 배선 뒤에 키트 MIPT(typical)에서 만든 층별 RC로 `estimated.spef`를 만들고, 같은 MIPT에서 만든 OpenRCX 규칙으로 `extracted.spef`를 추출해 STA를 한 번 더 한다(SPEC 0026). 규칙은 Calibre 값에 맞춘 것이 아니라 공정 단면을 2-D로 풀어 만든 것이고, Calibre xRC와의 차이는 기록만 한다(`verification/reliability/golden/pex-openrcx-20261129/`). 배치 단계의 `set_wire_rc`는 아직 보정 전 값이다.
 
 먼저 작은 배선 패턴 하나에서 공정·corner·층·폭·간격·길이를 고정한다. 기존 QRC 자료의 형식·단위·패턴 대응을 확인하거나, 호환되는 기준 추출 환경에서 같은 패턴의 R·접지 C·결합 C를 얻는다. 후보 Magic/OpenRCX 경로의 결과와 비교한 뒤 다른 길이·간격에서도 차이를 확인하는 순서로 연구할 수 있다. 허용 오차는 기준 도구·비교 조건과 함께 팀이 정해야 하며 아직 확정된 수치는 없다.
 
