@@ -1499,5 +1499,7 @@
 {"name":"v_ternary8_top","golden":"chip-openflow17-20261128","binding":"file_sha256","sha256":"fde9f6f9c6d7609247f595d57c7986976f6241c8a0f10af5f447aed8ffbd40bd","top":"v_ternary8_top","layers":[2,11,12,14,15,31,32,33,34,35,36,235]},
 {"name":"ternary8_sop28","golden":"chip-openflow17-20261128","binding":"file_sha256","sha256":"181d5a48001abd5f8b6714801cd13adba307440432a55f390d7024de38fb7f28","top":"ternary8_sop28","layers":[2,11,12,13,14,15,26,31,32,33,34,35,36,37,48,51,59,60,235]},
 {"name":"v_ternary8_chip_top_ns","golden":"chip-v2-20261128","binding":"file_sha256","sha256":"521a5010da74cd8ca75744ebef7141b9cadfd3c9fe155488d561f3132c622e58","top":"v_ternary8_chip_top_ns","layers":[2,11,12,13,14,15,26,31,32,33,34,35,36,37,48,51,59,60]},
-{"name":"v_ternary8_chip_top","golden":"chip-v2-20261128","binding":"file_sha256","sha256":"be4720283cbfc23a9bdca9e9e65609ce1cff60982f90c904a7191d0a3574f9c1","top":"v_ternary8_chip_top","layers":[2,11,12,13,14,15,26,31,32,33,34,35,36,37,48,51,58,59,60]}
+{"name":"v_ternary8_chip_top","golden":"chip-v2-20261128","binding":"file_sha256","sha256":"be4720283cbfc23a9bdca9e9e65609ce1cff60982f90c904a7191d0a3574f9c1","top":"v_ternary8_chip_top","layers":[2,11,12,13,14,15,26,31,32,33,34,35,36,37,48,51,58,59,60]},
+{"name":"v_ternary8_top","golden":"chip-openflow17b-20261129","binding":"file_sha256","sha256":"5d464abf394a310da942ff8309d7f0fd1b09371be9e0c2e98290e6f8bb198876","top":"v_ternary8_top","layers":[2,11,12,14,15,31,32,33,34,35,36,235]},
+{"name":"ternary8_sop28","golden":"chip-openflow17b-20261129","binding":"file_sha256","sha256":"b0f6a841fb49a41675345c374c58a312b75e3f3108690d2b6fbfcd412abb02d0","top":"ternary8_sop28","layers":[2,11,12,13,14,15,26,31,32,33,34,35,36,37,48,51,59,60,235]}
 ]}

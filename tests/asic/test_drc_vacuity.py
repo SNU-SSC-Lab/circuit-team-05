@@ -229,7 +229,7 @@ class CalibreCrossCheckTests(unittest.TestCase):
         for name in ['drc-fixtures-20261128', 'drc-fixtures-20261128b', 'drc-fixtures-20261128c',
                      'drc-fixtures-20261128e', 'drc-unported-20261128', 'drc-mutations-20261128',
                      'drc-mutations-20261128b', 'chip-openflow-20261128', 'chip-openflow17-20261128',
-                     'chip-v2-20261128']:
+                     'chip-v2-20261128', 'chip-openflow17b-20261129']:
             self.assertIn(name, sources)
         # Fixture DRC runs (ANT deck fixtures excluded) + Calibre-read mutations + chips.
         self.assertGreaterEqual(len(self.runs), 2894)  # 2026-11-29: 1,474 + 1,414 + 6

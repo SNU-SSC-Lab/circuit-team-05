@@ -22,7 +22,7 @@
 | 판단할 수 없어 fail closed | 1개(`SKEW`, `DRAWN SKEW`) |
 | 17-pad SOP28 칩(흐름 출력)에서 미이식 85개 | 위반 불가(소자 없음) 38개 · 표시층 없음(ESD, 열린 항목) 16개 · 위반 가능 31개 |
 | 코어(흐름 출력)에서 미이식 85개 | 위반 불가 58개 · 표시층 없음 0개 · 위반 가능 27개 |
-| Calibre golden 대조 | 2,894개 실행, 규칙 발동 8,765쌍, 어긋남 0(간접 대조. 한계는 아래) |
+| Calibre golden 대조 | 2,896개 실행, 규칙 발동 8,765쌍, 어긋남 0(간접 대조. 한계는 아래) |
 | 직접 증거 요청(wave6 C14, 서버 미전송) | 위반이 났던 fixture에서 층 하나만 지운 변형본 177개 |
 
 ## Why
@@ -121,7 +121,7 @@ flowchart TD
 | --- | --- | --- |
 | fixture `drc-fixtures-*`, pending `drc-unported-20261128` | `case_sha256`이 같은 fixture 정의(`drc_cases.py`, `drc_cases_pending*.py`)의 도형 층 | 1,474개(ANT deck fixture·Calibre 거부 제외) |
 | 변형본 `drc-mutations-20261128`(695), `-20261128b`(800) | `drc-vacuity-corpus.json`의 KLayout 층 확인. `mutate.geometry_sha256`이 golden과 같은 GDS만 | 1,414개(Calibre 거부 81개 제외) |
-| 칩 `chip-openflow-20261128`, `chip-openflow17-20261128`, `chip-v2-20261128` | 같은 파일의 층 확인. 파일 sha256이 golden과 같은 GDS만 | 6개 |
+| 칩 `chip-openflow-20261128`, `chip-openflow17-20261128`, `chip-v2-20261128`, `chip-openflow17b-20261129`(C13, 지금 흐름 출력) | 같은 파일의 층 확인. 파일 sha256이 golden과 같은 GDS만 | 8개 |
 
 - 규칙마다 Calibre가 낸 위반 수 대신 "발동 여부"를 본다. 대상 규칙과 `other_rules`(대상 밖 규칙)를 모두 쓴다. 209개 규칙 전부를 대조한다(옮긴 규칙의 조건도 같은 분석이다).
 - 결과: 발동 8,765쌍(규칙 209개, 즉 전부) 중 "위반 불가"(표시층 없음 포함)로 본 것 0. 분석이 "위반 불가"라 한 (GDS, 규칙) 쌍은 480,434개다.
@@ -174,7 +174,7 @@ python scripts/asic/drc_vacuity.py gds --gds 칩.gds --top ternary8_sop28
 | --- | --- |
 | `drc_vacuity.py analyze` | 209개 규칙. fail closed 1(`SKEW`), conservative 2(`3.PL1.ANT`, `19.IO.W1`). 미이식 중 늘 위반 가능은 `1.PWL.bad1` 하나 |
 | `drc_vacuity.py corpus` | 변형본 1,495개 모두 `geometry_sha256`이 golden과 같음, 칩 6개 파일 sha256이 golden과 같음 |
-| `drc_vacuity.py cross-check` | 2,894 실행, 발동 8,765쌍, 209개 규칙 모두 발동, 어긋남 0, 묶이지 않은 항목 0 |
+| `drc_vacuity.py cross-check` | 2,896 실행(칩 8), 발동 8,765쌍, 209개 규칙 모두 발동, 어긋남 0, 묶이지 않은 항목 0 |
 | C10 fixture(저장소 밖) | Calibre 실행 106개(거부 3 제외), 발동 306쌍, 어긋남 0 |
 | `python -m unittest discover -s tests/asic`(키트 있음) | 378개 통과(건너뜀 2: #26의 칩 실행 폴더가 필요한 시험) |
 | `drc_selftest.py` → `reliability.py check`, `check-pending` | 통과(verified 136, 불일치 0), 통과(857 = 478 정의 + 379 moved, 제외 2) |
