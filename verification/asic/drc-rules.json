@@ -604,7 +604,7 @@
       "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
       "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 7
+      "fixture_definitions": 8
     },
     {
       "source_line": 496,
@@ -617,7 +617,7 @@
       "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
       "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 11
+      "fixture_definitions": 14
     },
     {
       "source_line": 502,
@@ -669,7 +669,7 @@
       "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
       "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 11
+      "fixture_definitions": 12
     },
     {
       "source_line": 525,
@@ -806,26 +806,26 @@
       "body_sha256": "fdc138b1d10472e848356d649c19fb5d057c6ddb3fd8fda54184c0391655ae1a",
       "description": "The maximum distance from any point in a N-tab to the nearest NWELL in the same NWELL is 60um",
       "id": "2.ACT.T1",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": false,
-      "remaining": "SIZE … INSIDE OF … STEP 0.3 TRUNCATE 0.3 BEVEL 4의 한 단계 성장 모양(팔각·16각·원)을 2026-11-28 fixture 26개가 가르지 못함(정사각형만 배제). 축·대각선 밖 방향과 꺾인 well 문턱의 Calibre 판정(C15) 필요(SPEC 0021 묶음 2 절)",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 23
     },
     {
       "source_line": 595,
       "body_sha256": "4fb2bb5a5445895db642471a80b09d33479b03a223300090d57f6156698fb95f",
       "description": "The maximum distance from any point in a P-tab to the nearest PWELL in the same PWELL is 60um",
       "id": "2.ACT.T2",
-      "implementation": "unported",
+      "implementation": "geometry_port",
       "assura_label": true,
       "converted_label": false,
-      "remaining": "SIZE … INSIDE OF … STEP 0.3 TRUNCATE 0.3 BEVEL 4의 한 단계 성장 모양(팔각·16각·원)을 2026-11-28 fixture 26개가 가르지 못함(정사각형만 배제). 축·대각선 밖 방향과 꺾인 well 문턱의 Calibre 판정(C15) 필요(SPEC 0021 묶음 2 절)",
-      "golden_compared": false,
+      "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
+      "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 0
+      "fixture_definitions": 18
     },
     {
       "source_line": 605,
@@ -994,7 +994,7 @@
       "remaining": "fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요",
       "golden_compared": true,
       "legacy_coverage": "미실행",
-      "fixture_definitions": 8
+      "fixture_definitions": 10
     },
     {
       "source_line": 686,

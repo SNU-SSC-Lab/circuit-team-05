@@ -72,9 +72,11 @@ MOVED_RULES |= {'2.ACT.W2', '2.ACT.E1', '2.ACT.bad1', '2.ACT.bad2', '2.ACT.bad3'
                 '3.PL1.S3', '3.PL1.S4', '3.PL1.O', '5.NSD.E', '5.NSD.bad1', '6.PSD.E', '6.PSD.bad1', '7.CONT.S3',
                 '7.CONT.S4', '7.CONT.S6', '7.CONT.S7', '7.CONT.S8', '7.CONT.E4'}
 # DRC deck batch 2 (SPEC 0021): C1a well/tap/antenna rules, golden/drc-fixtures-20261128h, and their C10
-# fixtures, golden/drc-fixtures-20261128i (2.ACT.T1/T2 stay pending)
+# fixtures, golden/drc-fixtures-20261128i
 MOVED_RULES |= {'1.NWL.S.1', '1.NWL.S.2', '1.NWL.bad2', '1.PWL.bad1', '1.PWL.bad2', '2.ACT.E4', '2.ACT.E5',
                 '3.PL1.ANT'}
+# DRC deck batch 2, tap distance (SPEC 0021, C15): golden/drc-fixtures-20261129a (C1a) and -20261129b (C10)
+MOVED_RULES |= {'2.ACT.T1', '2.ACT.T2'}
 
 # (group, GDS name Calibre ran) -> fields replaced by the Calibre verdict, and why. The ANT_06 equality
 # fixtures C1b 0315/0323 (fail=True, Calibre 124) moved with their rules to drc_cases.py.

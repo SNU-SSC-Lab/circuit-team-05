@@ -2,7 +2,7 @@
 
 원본 전체를 목록화한 결과다. 구현·시험 수는 공정 정확도나 제출 승인 비율이 아니다.
 
-활성 209개 / 원본 비활성 7개 / 상태 {'geometry_port': 153, 'unported': 56}
+활성 209개 / 원본 비활성 7개 / 상태 {'geometry_port': 155, 'unported': 54}
 
 | 원본 규칙 | 줄 | 이전 routing 검사 | 확장 검사 | Assura 동일 ID | 공개 변환본 동일 ID | 부족한 조건·다음 작업 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -66,8 +66,8 @@
 | 2.ACT.E3 | 569 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 2.ACT.E4 | 574 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 2.ACT.E5 | 579 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
-| 2.ACT.T1 | 585 | 미실행 | 미구현 | True | False | SIZE … INSIDE OF … STEP 0.3 TRUNCATE 0.3 BEVEL 4의 한 단계 성장 모양(팔각·16각·원)을 2026-11-28 fixture 26개가 가르지 못함(정사각형만 배제). 축·대각선 밖 방향과 꺾인 well 문턱의 Calibre 판정(C15) 필요(SPEC 0021 묶음 2 절) |
-| 2.ACT.T2 | 595 | 미실행 | 미구현 | True | False | SIZE … INSIDE OF … STEP 0.3 TRUNCATE 0.3 BEVEL 4의 한 단계 성장 모양(팔각·16각·원)을 2026-11-28 fixture 26개가 가르지 못함(정사각형만 배제). 축·대각선 밖 방향과 꺾인 well 문턱의 Calibre 판정(C15) 필요(SPEC 0021 묶음 2 절) |
+| 2.ACT.T1 | 585 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
+| 2.ACT.T2 | 595 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 2.ACT.bad1 | 605 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 2.ACT.bad2 | 612 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 2.ACT.bad3 | 617 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |

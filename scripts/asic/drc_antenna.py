@@ -376,11 +376,11 @@ def _regions(layout, top):
     return {name: region.merged(True, 0) for name, region in reg.items()}
 
 
-def touch_links(reg, connections, dbu):
+def touch_links(reg, connections, dbu, evidence=CALIBRE_TOUCH):
     """Check the touches of `connections` against the Calibre evidence above and return the `linked` pairs
     for _Nets (CONT-MET1 where a CONT only touches a MET1). Raises AntennaInputError where no Calibre result
     fixes whether a touch joins. reg: regions merged with minimum coherence. The DRC deck's net rules
-    (drc_geometry.py, 1.NWL.S.* and 3.PL1.ANT) use this too."""
+    (drc_geometry.py, 1.NWL.S.* and 3.PL1.ANT) use this too, with their own evidence (CONT-NTAP, C15 0019)."""
     direct = connected_pairs(connections, direct=True)
     by = connected_pairs(connections, direct=False)
     linked = set()  # CONT-MET1 with a touch-only contact: Calibre does not join it (C10)
@@ -388,7 +388,7 @@ def touch_links(reg, connections, dbu):
         for one, other in ((a, b), (b, a)):
             if (a, b) in by:
                 found = touch_only(reg[one], reg[other], shared_edges=one == a)
-                if (a, b) in CALIBRE_TOUCH and (a, b) not in direct:
+                if (a, b) in evidence and (a, b) not in direct:
                     if not found.is_empty():
                         linked.add((a, b))
                     continue

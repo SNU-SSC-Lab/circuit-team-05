@@ -208,7 +208,7 @@ class CommittedAnalysisTests(unittest.TestCase):
             (ROOT/'verification/reliability/unverified.json').read_text(encoding='utf-8'))['items']}
         for rule in marker:
             self.assertIn(rule.split('.', 1)[1].split('.', 1)[1], items['esd-marker-absent']['what'], rule)
-        self.assertEqual((len(result['impossible']), len(result['possible'])), (38, 2))  # 2.ACT.T1/T2 (SPEC 0021)
+        self.assertEqual((len(result['impossible']), len(result['possible'])), (38, 0))  # 2.ACT.T1/T2 ported (C15)
 
     @unittest.skipUnless(os.environ.get('SSC_TEST_NSPL_KIT'), 'needs SSC_TEST_NSPL_KIT (unpacked kit folder)')
     def test_equals_the_kit_deck_analysis(self):

@@ -42,13 +42,14 @@ ENCLOSURES = [
 ]
 
 
-def run_cases(cases, batch=BATCH):
+def run_cases(cases, batch=BATCH, timeout=120):
     with tempfile.TemporaryDirectory() as tmp:
         script, out = Path(tmp)/'batch.py', Path(tmp)/'out.json'
         script.write_text(batch, encoding='utf-8')
         env = dict(os.environ, QT_QPA_PLATFORM='offscreen', PYTHONDONTWRITEBYTECODE='1', SSC_TEST_ASIC=str(ASIC),
                    SSC_TEST_CASES=json.dumps(cases), SSC_TEST_OUT=str(out))
-        done = subprocess.run(['klayout', '-b', '-r', str(script)], env=env, capture_output=True, text=True, timeout=120)
+        done = subprocess.run(['klayout', '-b', '-r', str(script)], env=env, capture_output=True, text=True,
+                              timeout=timeout)
         if done.returncode or not out.is_file():
             raise AssertionError('KLayout batch failed:\n'+done.stdout+done.stderr)
         return json.loads(out.read_text())
@@ -454,8 +455,11 @@ for case in json.loads(json.dumps(cases())):
                     shapes.insert(pya.DBox(*shape))
             top.insert(pya.DCellInstArray(leaf.cell_index(), pya.DCplxTrans(1, rotation, mirror, 12.34, -5.67)))
             # flags='report': C10 0092-0094 have 45-degree (ACUTE) corners; Calibre warned and judged them
-            errors = check(layout, top, [case['rule']], flags='report')['rules'][case['rule']]['errors']
-            result.append([case['rule'], case['label'], rotation, mirror, errors > 0, case['fail']])
+            try:
+                errors = check(layout, top, [case['rule']], flags='report')['rules'][case['rule']]['errors'] > 0
+            except ValueError:
+                errors = 'input error'
+            result.append([case['rule'], case['label'], rotation, mirror, errors, case['fail']])
 with open(os.environ['SSC_TEST_OUT'], 'w') as stream:
     json.dump(result, stream)
 '''
@@ -588,8 +592,8 @@ def ntap(x, y, metal=True):
 
 @unittest.skipUnless(shutil.which('klayout'), 'KLayout is not installed')
 class Batch2Tests(unittest.TestCase):
-    """Batch 2: every Calibre fixture under 8 orientations, the EXTENT of the read layers, and the inputs no
-    Calibre result covers (input errors, not verdicts)."""
+    """Batch 2: every Calibre fixture under 8 orientations, the EXTENT of the read layers, the inputs C15 judged,
+    and the inputs no Calibre result covers (input errors, not verdicts)."""
 
     @classmethod
     def setUpClass(cls):
@@ -603,27 +607,44 @@ class Batch2Tests(unittest.TestCase):
             dict(name='extent-plain', rules=['2.ACT.E4'], shapes=ptap+nmos),
             dict(name='extent-far-label', rules=['2.ACT.E4'], shapes=ptap+nmos+[[32, ['text', 60, 60]]]),
             dict(name='extent-frame', rules=['2.ACT.E4'], shapes=ptap+nmos+[[0, [-20, -20, 30, 30]]]),
-            # two NWELL pieces that meet at one vertex
-            dict(name='nwell-vertex', rules=['1.NWL.S.1'],
+            # two NWELL pieces that meet at one vertex, unstrapped taps: two nets 0 apart (C15 0016)
+            dict(name='nwell-vertex', rules=['1.NWL.S.1', '1.NWL.S.2'],
                  shapes=ptap+[[2, [0, 10, 6, 18]], [2, [6, 18, 12, 26]]]+ntap(2, 12)+ntap(8, 20)),
-            # one NWELL holding contacted taps of two nets, another NWELL 2 um away
-            dict(name='sconnect-two-nets', rules=['1.NWL.S.2'],
+            # one NWELL holding contacted taps of two nets, another NWELL 2 um away on a third net: S.2 in
+            # every reading
+            dict(name='sconnect-third-net', rules=['1.NWL.S.2'],
                  shapes=ptap+[[2, [0, 10, 6, 30]], [2, [8, 10, 14, 30]]]+ntap(2, 12)+ntap(2, 26)+ntap(10, 12)),
+            # the same, the neighbour strapped to the upper tap (C15 0018 had it on the lower one)
+            dict(name='sconnect-upper-tap', rules=['1.NWL.S.2'],
+                 shapes=ptap+[[2, [0, 10, 6, 30]], [2, [8, 10, 14, 30]]]+ntap(2, 12)+ntap(2, 26)+ntap(10, 26)
+                 + [[32, [1.9, 25.9, 11.7, 27.7]]]),
+            # lowest tap and leftmost tap on different nets
+            dict(name='sconnect-low-left', rules=['1.NWL.S.2'],
+                 shapes=ptap+[[2, [0, 10, 20, 18]], [2, [22, 10, 28, 18]]]+ntap(10, 12)+ntap(2, 13)+ntap(24, 12)),
             dict(name='two-wells', rules=['1.NWL.S.2'], shapes=ptap+wells+ntap(2, 12)+ntap(10, 12)),
-            # the tap contact only abuts the N+ tap: CONNECT ... BY CONT has no Calibre result for that
+            # the tap contact only abuts the N+ tap: it does not join (C15 0019), so the right NWELL is untapped
             dict(name='contact-abuts-tap', rules=['1.NWL.S.2'],
                  shapes=ptap+wells+ntap(2, 12)+[[11, [10, 12, 11.6, 13.6]], [14, [9.5, 11.5, 12.1, 14.1]],
                                                 [31, [11.6, 12.5, 12.2, 13.1]], [32, [11.5, 12.4, 12.3, 13.2]]]),
-            # two PWELL islands (holes of one NWELL) that meet at one vertex
+            # the tap contact meets the N+ tap at one vertex: no Calibre result
+            dict(name='contact-vertex-tap', rules=['1.NWL.S.2'],
+                 shapes=ptap+wells+ntap(2, 12)+[[11, [10, 12, 11.6, 13.6]], [14, [9.5, 11.5, 12.1, 14.1]],
+                                                [31, [11.6, 13.6, 12.2, 14.2]], [32, [11.5, 12.4, 12.3, 14.3]]]),
+            # two PWELL islands (holes of one NWELL) that meet at one vertex, neither tapped (C15 0017)
             dict(name='pwell-vertex', rules=['1.PWL.bad1'],
                  shapes=ptap+[[2, [10, 0, 30, 4]], [2, [10, 4, 14, 20]], [2, [10, 20, 30, 24]], [2, [26, 4, 30, 20]],
                               [2, [14, 12, 20, 20]], [2, [20, 4, 26, 12]]]),
         ], BATCH2_BATCH)
 
     def test_every_orientation_gives_the_calibre_verdict(self):
-        self.assertEqual(len(self.orientations), (56+11)*8)  # C1a moved fixtures + C10 fixtures
+        self.assertEqual(len(self.orientations), (56+11+7)*8)  # C1a moved fixtures + C10 + C15 B fixtures
         self.assertEqual({row[0] for row in self.orientations}, set(BATCH2_RULES))
-        self.assertEqual([row[:4] for row in self.orientations if row[4] != row[5]], [])
+        # C15 0018 (an NWELL with taps of two nets) is judged only where its neighbour's net is that of the
+        # lowest, then leftmost tap, as Calibre ran it; turned so that it is not, it is an input error
+        taps = [row for row in self.orientations if row[1] == 'c15-b3-nwell-taps-of-two-nets']
+        self.assertEqual([row[4] for row in taps if row[2:4] == [0, False]], [False])
+        self.assertTrue({row[4] for row in taps} <= {False, 'input error'})
+        self.assertEqual([row[:4] for row in self.orientations if row[4] != row[5] and row not in taps], [])
 
     def test_extent_is_the_read_layers(self):
         # NMOS ACT 0.5 inside the NSD edge, the extent: PWELL enclosure 0.51 < 1.4 (C10 0031)
@@ -634,11 +655,41 @@ class Batch2Tests(unittest.TestCase):
     def test_two_wells_are_judged(self):
         self.assertGreater(self.result['two-wells']['1.NWL.S.2'], 0)  # different nets 2 um apart
 
+    def test_inputs_c15_judged(self):
+        self.assertEqual(self.result['nwell-vertex']['1.NWL.S.1'], 0)  # two nets: not S.1
+        self.assertGreater(self.result['nwell-vertex']['1.NWL.S.2'], 0)
+        self.assertGreater(self.result['sconnect-third-net']['1.NWL.S.2'], 0)
+        self.assertGreater(self.result['contact-abuts-tap']['1.NWL.S.2'], 0)
+        self.assertGreater(self.result['pwell-vertex']['1.PWL.bad1'], 0)
+
     def test_inputs_without_calibre_evidence_are_errors(self):
-        for name, text in [('nwell-vertex', 'meet at a vertex only'), ('sconnect-two-nets', 'SCONNECT ambiguous'),
-                           ('contact-abuts-tap', 'no Calibre result fixes'), ('pwell-vertex', 'meet at a vertex only')]:
+        for name, text in [('sconnect-upper-tap', 'other than its lowest tap'),
+                           ('sconnect-low-left', 'lowest and leftmost taps are on different nets'),
+                           ('contact-vertex-tap', 'meets NTAP at a vertex only')]:
             with self.subTest(name=name):
                 self.assertIn(text, self.result[name].get('error', ''))
+
+
+@unittest.skipUnless(shutil.which('klayout'), 'KLayout is not installed')
+class TapDistanceTests(unittest.TestCase):
+    """2.ACT.T1/T2 (SPEC 0021 batch 2, C15): the bevel step polygon and every Calibre fixture under 8
+    orientations."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.result = run_cases(['2.ACT.T1', '2.ACT.T2'], ORIENTATION_BATCH, timeout=600)  # about 80 s
+
+    def test_every_orientation_gives_the_calibre_verdict(self):
+        self.assertEqual(len(self.result), (18+8+15)*8)  # C1a + C10 + C15 A fixtures
+        self.assertEqual([row[:4] for row in self.result if row[4] != row[5]], [])
+
+    def test_step_polygon_is_the_calibre_bevel(self):
+        import ast
+        tree = ast.parse((ASIC/'drc_geometry.py').read_text(encoding='utf-8'))
+        quadrant = next(ast.literal_eval(node.value) for node in tree.body if isinstance(node, ast.Assign)
+                        and getattr(node.targets[0], 'id', '') == 'BEVEL_QUADRANT')
+        # C15 0001/0002/0004 markers: face slopes 18/88 and 66/98, vertex 200 x (282, 118) from the tap
+        self.assertEqual(quadrant, ((300, 30), (282, 118), (216, 216), (118, 282), (30, 300)))
 
 
 if __name__ == '__main__':
