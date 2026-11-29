@@ -2,6 +2,7 @@
   "os": "Ubuntu 24.04",
   "arch": "x86_64",
   "openroad_version": "26Q2-1164-g08f67ee5ec",
+  "yosys_version": "Yosys 0.33 (git sha1 2584903a060)",
   "packages": [
     {
       "name": "openroad.deb",
@@ -17,6 +18,16 @@
       "name": "libqt5charts5_5.15.13-1_amd64.deb",
       "url": "https://archive.ubuntu.com/ubuntu/pool/universe/q/qtcharts-opensource-src/libqt5charts5_5.15.13-1_amd64.deb",
       "sha256": "ecbe66ccf9ad309f0874c12c0cb15a888b4de61933ea175543753a03b5209fd5"
+    },
+    {
+      "name": "yosys_0.33-5build2_amd64.deb",
+      "url": "https://archive.ubuntu.com/ubuntu/pool/universe/y/yosys/yosys_0.33-5build2_amd64.deb",
+      "sha256": "94247f2157ec6ce63c6638326e419975d911ace5356b3dc276d1d8b36659efbd"
+    },
+    {
+      "name": "yosys-abc_0.33-5build2_amd64.deb",
+      "url": "https://archive.ubuntu.com/ubuntu/pool/universe/y/yosys/yosys-abc_0.33-5build2_amd64.deb",
+      "sha256": "916ba59b6ca6dd1b6b927c7364357c2801ccb85db7eb3ca858ac9a856270fa44"
     }
   ]
 }

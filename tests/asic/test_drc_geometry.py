@@ -428,5 +428,127 @@ class DefaultModeTests(unittest.TestCase):
         self.assertIn('FLAG ACUTE', done.stdout+done.stderr)
 
 
+# Runs inside KLayout: every drc_cases.py fixture of the listed rules, placed in a child cell under each of
+# the 8 rotations/reflections; records [rule, label, rotation, mirror, fired, fail].
+ORIENTATION_BATCH = '''
+import json, os, sys
+sys.path.insert(0, os.environ['SSC_TEST_ASIC'])
+import pya
+from drc_cases import cases
+from drc_geometry import check
+rules = set(json.loads(os.environ['SSC_TEST_CASES']))
+result = []
+for case in json.loads(json.dumps(cases())):
+    if case['rule'] not in rules:
+        continue
+    for rotation in (0, 90, 180, 270):
+        for mirror in (False, True):
+            layout = pya.Layout()
+            layout.dbu = case['dbu']
+            top, leaf = layout.create_cell('t'), layout.create_cell('leaf')
+            for layer, shape in case['shapes']:
+                shapes = leaf.shapes(layout.layer(layer, 0))
+                if isinstance(shape[0], list):
+                    shapes.insert(pya.DPolygon([pya.DPoint(*p) for p in shape]))
+                else:
+                    shapes.insert(pya.DBox(*shape))
+            top.insert(pya.DCellInstArray(leaf.cell_index(), pya.DCplxTrans(1, rotation, mirror, 12.34, -5.67)))
+            # flags='report': C10 0092-0094 have 45-degree (ACUTE) corners; Calibre warned and judged them
+            errors = check(layout, top, [case['rule']], flags='report')['rules'][case['rule']]['errors']
+            result.append([case['rule'], case['label'], rotation, mirror, errors > 0, case['fail']])
+with open(os.environ['SSC_TEST_OUT'], 'w') as stream:
+    json.dump(result, stream)
+'''
+# DRC deck batch 3 (SPEC 0021): rules built on edges (LENGTH, COIN/INSIDE/EXPAND EDGE, edge enclosure) and the
+# rest of the batch. Their Calibre fixtures carry one rotated+mirrored child each; this runs all 8.
+BATCH3_RULES = ['2.ACT.W2', '2.ACT.E1', '2.ACT.bad1', '2.ACT.bad2', '2.ACT.bad3', '3.PL1.W2', '3.PL1.S1', '3.PL1.S2',
+                '3.PL1.S3', '3.PL1.S4', '3.PL1.O', '5.NSD.E', '5.NSD.bad1', '6.PSD.E', '6.PSD.bad1', '7.CONT.S3',
+                '7.CONT.S4', '7.CONT.S6', '7.CONT.S7', '7.CONT.S8', '7.CONT.E4']
+
+
+@unittest.skipUnless(shutil.which('klayout'), 'KLayout is not installed')
+class OrientationTests(unittest.TestCase):
+    """Edge results keep their verdict under every cell rotation and reflection (SPEC 0021 batch 3)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.result = run_cases(BATCH3_RULES, ORIENTATION_BATCH)
+
+    def test_every_orientation_gives_the_calibre_verdict(self):
+        self.assertEqual(len(self.result), (142+33)*8)  # C1a moved fixtures + C10 fixtures
+        self.assertEqual({row[0] for row in self.result}, set(BATCH3_RULES))
+        wrong = [row[:4] for row in self.result if row[4] != row[5]]
+        self.assertEqual(wrong, [])
+
+
+# Runs inside KLayout: shapes are [layer, box] or [layer, [[x, y], ...]] at dbu 0.001; records errors and
+# first marker boxes of the listed rules.
+SHAPE_BATCH = '''
+import json, os, sys
+sys.path.insert(0, os.environ['SSC_TEST_ASIC'])
+import pya
+from drc_geometry import check
+result = {}
+for case in json.loads(os.environ['SSC_TEST_CASES']):
+    layout = pya.Layout()
+    layout.dbu = .001
+    top = layout.create_cell('t')
+    for layer, shape in case['shapes']:
+        shapes = top.shapes(layout.layer(layer, 0))
+        if isinstance(shape[0], list):
+            shapes.insert(pya.DPolygon([pya.DPoint(*p) for p in shape]))
+        else:
+            shapes.insert(pya.DBox(*shape))
+    rules = check(layout, top, case['rules'], flags='report')['rules']  # 45-degree shapes are ACUTE
+    result[case['name']] = {rule: [rules[rule]['errors'], rules[rule]['first_boxes_um']] for rule in case['rules']}
+with open(os.environ['SSC_TEST_OUT'], 'w') as stream:
+    json.dump(result, stream)
+'''
+
+
+@unittest.skipUnless(shutil.which('klayout'), 'KLayout is not installed')
+class Batch3ReviewTests(unittest.TestCase):
+    """Batch 3 review (2026-11-28): shapes the C1a fixtures do not cover, kept as regression cases."""
+
+    @classmethod
+    def setUpClass(cls):
+        tap = [[11, [-10, -10, -8, -8]], [15, [-10.5, -10.5, -7.5, -7.5]]]
+        # 3.PL1.W2: poly with a vertical left side and a 45-degree right side; below y=26.51 the vertical side
+        # lies on the ACT edge, so it is not an A edge. The deck leaves the gate area no projecting pair spans.
+        poly45 = [[20.41, 17.15], [21.71, 17.15], [72.94, 68.38], [72.94, 95.73], [20.41, 95.73]]
+        acts45 = [[20.41, 26.51, 157.94, 41.39], [18.72, 32.21, 62.73, 59.01]]
+        cls.result = run_cases([
+            # EXT POLY1 < 0.6 SINGULAR: two field POLY1 bars touching at one vertex
+            dict(name='s1-corner-touch', rules=['3.PL1.S1'],
+                 shapes=tap+[[12, [0, 0, .6, 5]], [12, [.6, 5, 1.2, 10]]]),
+            dict(name='s1-apart', rules=['3.PL1.S1'],
+                 shapes=tap+[[12, [0, 0, .6, 5]], [12, [1.2, 5, 1.8, 10]]]),
+            dict(name='w2-45-degree', rules=['3.PL1.W2'],
+                 shapes=[[12, poly45]]+[[11, a] for a in acts45]+[[14, [16.72, 15.15, 159.94, 97.73]]]),
+            # NSD|PSD boundary on the NWELL edge under one poly: NGATE abuts PGATE; the contact sits on the
+            # PGATE 0.3 from the NGATE. Deck: NGATE and PGATE are measured apart, so NGATE fires.
+            dict(name='s3-abutting-gates', rules=['7.CONT.S3'],
+                 shapes=[[11, [0, 0, 10, 4]], [14, [-1, -1, 5, 5]], [15, [5, -1, 11, 5]], [2, [5, -3, 14, 7]],
+                         [12, [-1, 1.5, 11, 2.5]], [31, [5.3, 1.7, 5.9, 2.3]], [32, [4.7, 1.1, 6.5, 2.9]]]),
+        ], SHAPE_BATCH)
+
+    def test_singular_corner_touch_is_a_space_violation(self):
+        # C1b corner-touch-singular: Calibre fires on the same EXT ... SINGULAR; the zero-area pair must stay.
+        self.assertGreater(self.result['s1-corner-touch']['3.PL1.S1'][0], 0)
+        self.assertEqual(self.result['s1-apart']['3.PL1.S1'][0], 0)
+
+    def test_gate_length_keeps_the_uncovered_45_degree_part(self):
+        # `gate NOT B` with B from pairs of A edges inside one POLY1-over-ACT polygon (SPEC 0021 batch 3) leaves
+        # the corner (20.41,26.51)-(31.07,32.21) uncovered: the vertical side below y=32.21 is on the ACT edge,
+        # so no A edge faces the 45-degree side there. A shortcut that covered it (review I-2) hid it. Calibre
+        # has not judged this shape; the value guards the KLayout model.
+        errors, boxes = self.result['w2-45-degree']['3.PL1.W2']
+        self.assertGreater(errors, 0)
+        self.assertIn([20.41, 26.51, 31.07, 32.21], boxes)
+
+    def test_ngate_and_pgate_are_measured_apart(self):
+        self.assertGreater(self.result['s3-abutting-gates']['7.CONT.S3'][0], 0)
+
+
 if __name__ == '__main__':
     unittest.main()

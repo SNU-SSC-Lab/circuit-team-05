@@ -12,8 +12,8 @@ A fourth group answers what the ports left open (golden: verification/reliabilit
 - C10: 132 fixtures (DRC deck 109, ANT deck 23) for batch 1/2/3/4, the global input flags and the antenna
   connectivity. Only 34 are pending here: the batch 2 rules (EXTENT, NWELL strap, tap distance; 19) and the
   flags OFFGRID / ACUTE / NONSIMPLE (15). The batch 1, batch 4 and ANT fixtures moved to drc_cases.py with
-  this branch (golden/drc-fixtures-20261128g, golden/ant-fixtures-20261128b); the batch 3 ones (BATCH3_RULES)
-  are batch 3's (its own fixture golden) and are left out here.
+  this branch (golden/drc-fixtures-20261128g, golden/ant-fixtures-20261128b); the batch 3 ones (33) moved with
+  batch 3 (golden/drc-fixtures-20261128f) and are left out here as MOVED_RULES.
 
 `drc_cases_pending_c1a.py`, `_c1b.py` and `_c1c.py` are the generator files copied unchanged (line endings
 LF), so `reliability.case_sha256` of every case equals the hash in the manifest of the GDS Calibre read.
@@ -36,6 +36,10 @@ SPEC 0023). Their definitions stay in the pending files only as the record of wh
 the verbatim generators); records() leaves them out and nothing checks them there. drc_cases.py is the source.
 The C1a ACUTE and NONSIMPLE fixtures stay here: they test the deck's global input flags, not rules, and
 tests/asic/test_drc_geometry.py compares KLayout's input check with their Calibre verdicts (SPEC 0023).
+
+Batch 3 (SPEC 0021) moved the 21 front-end DRC deck rules the same way: 142 C1a fixtures, golden/drc-fixtures-
+20261128d. Their definitions stay in drc_cases_pending_c1a.py as the record of what Calibre ran; the 2.ACT.E4/E5
+fixtures of that file stay pending for batch 2.
 """
 import json
 
@@ -58,11 +62,10 @@ MOVED_RULES = {'ANT_01', 'ANT_02_1', 'ANT_02_2', 'ANT_02_3', 'ANT_03_1', 'ANT_03
                # DRC deck batch 4 (SPEC 0023): C1a SKEW and C1c 14.PL2PR, golden/drc-fixtures-20261128e
                'SKEW', '14.PL2PR.W', '14.PL2PR.L', '14.PL2PR.S1', '14.PL2PR.S2', '14.PL2PR.E1', '14.PL2PR.E2',
                '14.PL2PR.bad1', '14.PL2PR.bad2', '14.PL2PR.bad3', '14.PL2PR.bad4'}
-
-# C10 fixtures of the batch 3 rules: batch 3 ports these rules and takes the fixtures with their golden, so
-# records() leaves them out of the C10 group (they are not pending here either way).
-BATCH3_RULES = {'2.ACT.E1', '2.ACT.W2', '3.PL1.W2', '3.PL1.S1', '3.PL1.S3', '3.PL1.O', '5.NSD.E', '5.NSD.bad1',
-                '6.PSD.E', '6.PSD.bad1', '7.CONT.S3', '7.CONT.S4', '7.CONT.S8', '7.CONT.E4'}
+# DRC deck batch 3 (SPEC 0021): C1a front-end rules, golden/drc-fixtures-20261128d
+MOVED_RULES |= {'2.ACT.W2', '2.ACT.E1', '2.ACT.bad1', '2.ACT.bad2', '2.ACT.bad3', '3.PL1.W2', '3.PL1.S1', '3.PL1.S2',
+                '3.PL1.S3', '3.PL1.S4', '3.PL1.O', '5.NSD.E', '5.NSD.bad1', '6.PSD.E', '6.PSD.bad1', '7.CONT.S3',
+                '7.CONT.S4', '7.CONT.S6', '7.CONT.S7', '7.CONT.S8', '7.CONT.E4'}
 
 # (group, GDS name Calibre ran) -> fields replaced by the Calibre verdict, and why. The ANT_06 equality
 # fixtures C1b 0315/0323 (fail=True, Calibre 124) moved with their rules to drc_cases.py.
@@ -83,7 +86,7 @@ def _decks(group):
 def records():
     """One dict per pending fixture: group, index (in its group), gds, deck, case, run_case_sha256, correction.
 
-    Fixtures of MOVED_RULES (and C10 fixtures of BATCH3_RULES) are left out; index and gds stay those of the
+    Fixtures of MOVED_RULES are left out; index and gds stay those of the
     Calibre batch."""
     result, used = [], set()
     for group, group_cases_of in (('C1a', drc_cases_pending_c1a.cases), ('C1b', drc_cases_pending_c1b.cases),
@@ -91,7 +94,7 @@ def records():
         # JSON round trip: plain lists and dicts, so the hash and the GDS see the same shapes.
         group_cases, decks = json.loads(json.dumps(group_cases_of())), _decks(group)
         for index, case in enumerate(group_cases):
-            if case['rule'] in MOVED_RULES or group == 'C10' and case['rule'] in BATCH3_RULES:
+            if case['rule'] in MOVED_RULES:
                 continue
             gds = reliability.fixture_name(index, case)+'.gds'
             change, why = CORRECTIONS.get((group, gds), ({}, None))

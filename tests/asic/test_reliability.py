@@ -43,9 +43,10 @@ class CaseHashTests(unittest.TestCase):
         hashes = [reliability.case_sha256(c) for c in cases()]
         # 427 in golden/drc-fixtures-20261128 + 24 in golden/drc-fixtures-20261128b + 102 ANT in golden/ant-fixtures-20261128
         # + 228 DRC batch 1 in golden/drc-fixtures-20261128c (SPEC 0021) + 49 DRC batch 4 in
-        # golden/drc-fixtures-20261128e (SPEC 0023) + 65 C10 in golden/drc-fixtures-20261128g (42) and
-        # golden/ant-fixtures-20261128b (23)
-        self.assertEqual(len(hashes), 895)
+        # golden/drc-fixtures-20261128e (SPEC 0023) + 142 DRC batch 3 in golden/drc-fixtures-20261128d
+        # + 33 batch-3 C10 fixtures in golden/drc-fixtures-20261128f (SPEC 0021) + 65 C10 in
+        # golden/drc-fixtures-20261128g (42) and golden/ant-fixtures-20261128b (23)
+        self.assertEqual(len(hashes), 1070)
 
 
 def golden(*fixtures):
@@ -277,15 +278,15 @@ class RuleStateTests(unittest.TestCase):
         self.assertEqual(reliability.state_counts(catalog), {'unported': 1, 'ported': 1, 'verified': 1})
         self.assertEqual(reliability.state_counts(catalog, {'B', 'C'}), {'unported': 0, 'ported': 1, 'verified': 1})
         real = json.loads(RULES_JSON.read_text(encoding='utf-8'))
-        # DRC deck 124 verified + 85 unported (after batches 1 and 4, SPEC 0021/0023) and ANT deck 12
+        # DRC deck 145 verified + 64 unported (after batches 1, 3 and 4, SPEC 0021/0023) and ANT deck 12
         # (antenna_rules, all verified)
-        self.assertEqual(reliability.state_counts(real), {'unported': 85, 'ported': 0, 'verified': 136})
+        self.assertEqual(reliability.state_counts(real), {'unported': 64, 'ported': 0, 'verified': 157})
 
-    def test_catalog_has_124_verified_and_85_unported(self):
+    def test_catalog_has_145_verified_and_64_unported(self):
         from drc_ports import PORTS
         catalog = json.loads(RULES_JSON.read_text(encoding='utf-8'))
         states = [reliability.rule_state(r) for r in catalog['rules']]
-        self.assertEqual((states.count('verified'), states.count('ported'), states.count('unported')), (124, 0, 85))
+        self.assertEqual((states.count('verified'), states.count('ported'), states.count('unported')), (145, 0, 64))
         from drc_antenna import RULES as ANTENNA
         self.assertEqual({r['id'] for r in catalog['antenna_rules'] if reliability.rule_state(r) == 'verified'},
                          set(ANTENNA))
@@ -391,11 +392,13 @@ class TableTests(unittest.TestCase):
         self.assertIn('hold 최대 0.353 ns', rows['pnr-sta']['scope'])
         self.assertTrue(rows['pnr-sta']['scope'].startswith('STA 계산만:'))
         self.assertIn('check-pending', rows['drc-unported']['pr_check'])
-        self.assertIn('770개 중 767개', rows['drc-fixtures']['note'])
+        self.assertIn('945개 중 942개', rows['drc-fixtures']['note'])
         self.assertIn('golden/drc-fixtures-20261128g/golden.json', rows['drc-fixtures']['evidence'])
         self.assertIn('golden/drc-fixtures-20261128b/golden.json', rows['drc-fixtures']['evidence'])
         self.assertIn('golden/drc-fixtures-20261128c/golden.json', rows['drc-fixtures']['evidence'])
         self.assertIn('golden/drc-fixtures-20261128e/golden.json', rows['drc-fixtures']['evidence'])
+        self.assertIn('golden/drc-fixtures-20261128d/golden.json', rows['drc-fixtures']['evidence'])
+        self.assertIn('golden/drc-fixtures-20261128f/golden.json', rows['drc-fixtures']['evidence'])
         self.assertEqual(rows['drc-mutations']['evidence'], ['golden/drc-mutations-20261128/golden.json',
                                                              'golden/drc-mutations-20261128b/golden.json'])
         self.assertEqual(len({r['stage'] for r in self.table['rows']}), len(self.table['rows']))  # labels tell rows apart
@@ -479,6 +482,40 @@ class ChipSummaryTests(unittest.TestCase):
         for key in ('drc-chip-openflow', 'lvs-core', 'lvs-chip', 'antenna'):
             self.assertIn('golden/chip-openflow17-20261128/summary.json', rows[key]['evidence'])
             self.assertNotIn('Calibre 근거가 없다', rows[key]['note'])
+
+    def test_openflow17b_summary(self):
+        # C13 (SPEC 0017 5-1): filler-only core rows emptied, Yosys 0.33 pinned; current evidence of the chip rows.
+        summary, readme = self.load('chip-openflow17b-20261129')
+        self.assertEqual(summary['meta']['calibre_version'], 'v2023.4_17.10')
+        self.assertEqual(summary['meta']['deck_sha256']['drc'], drc_catalog.SOURCE_SHA)
+        self.assertFalse(summary['meta']['decks_modified'])
+        core, chip = summary['designs']['v_ternary8_top'], summary['designs']['ternary8_sop28']
+        self.assertEqual(core['gds_sha256'], '5d464abf394a310da942ff8309d7f0fd1b09371be9e0c2e98290e6f8bb198876')
+        self.assertEqual(chip['gds_sha256'], 'b0f6a841fb49a41675345c374c58a312b75e3f3108690d2b6fbfcd412abb02d0')
+        for design in (core, chip):
+            self.assertEqual((design['calibre']['drc'], design['calibre']['ant'], design['calibre']['lvs']['result']),
+                             (0, 0, 'CORRECT'))
+            self.assertEqual((design['calibre']['drc_5_NSD_bad1'], design['calibre']['drc_6_PSD_bad1']), (0, 0))
+        self.assertFalse(chip['calibre']['lvs']['virtual_connect'])
+        self.assertEqual(chip['open_source']['chip_lvs']['result'], 'match')
+        for gds in (core['gds_sha256'], chip['gds_sha256'], drc_catalog.SOURCE_SHA):
+            self.assertIn(gds, readme)
+        folder = RELIABILITY/'golden'/'chip-openflow17b-20261129'
+        for name, digest in summary['meta']['reports'].items():
+            with self.subTest(report=name):
+                data = (folder/name).read_bytes().replace(b'\r\n', b'\n')  # LF digest on any checkout
+                self.assertEqual(hashlib.sha256(data).hexdigest(), digest)
+                text = data.decode('utf-8')
+                self.assertIsNone(SERVER_TRACE.search(text))
+                self.assertIsNone(LOCAL_PATH.search(text))
+        counts = (folder/'calibre/rule_counts.csv').read_text(encoding='utf-8').splitlines()[1:]
+        self.assertEqual(len(counts), 2*(209+12))
+        self.assertTrue(all(line.rsplit(',', 1)[1] == '0' for line in counts))
+        rows = {r['id']: r for r in json.loads((RELIABILITY/'table.json').read_text(encoding='utf-8'))['rows']}
+        for key in ('drc-chip-openflow', 'lvs-core', 'lvs-chip', 'antenna'):
+            self.assertEqual(rows[key]['evidence'][0], 'golden/chip-openflow17b-20261129/summary.json')
+            self.assertIn('golden/chip-openflow17b-20261129', rows[key]['note'])
+            self.assertNotIn('Calibre 근거가 없', rows[key]['note'])
 
     def test_v2_summary(self):
         summary, readme = self.load('chip-v2-20261128')
@@ -726,7 +763,7 @@ class EdgeGoldenFileTests(unittest.TestCase):
 
     def test_all_fixture_golden_covers_every_case(self):
         loaded = reliability.load_golden(RELIABILITY/'golden')
-        self.assertEqual(len(loaded['fixtures']), 895)
+        self.assertEqual(len(loaded['fixtures']), 1070)
         self.assertEqual({f['case_sha256'] for f in loaded['fixtures']}, {reliability.case_sha256(c) for c in cases()})
 
     def test_readme_without_server_details(self):
@@ -795,6 +832,63 @@ class Batch4GoldenFileTests(unittest.TestCase):
         self.assertIsNone(LOCAL_PATH.search(text))
 
 
+class Batch3GoldenFileTests(unittest.TestCase):
+    """golden/drc-fixtures-20261128d: the pending golden's entries of the 21 batch-3 rules, copied unchanged."""
+
+    def test_entries_are_the_pending_entries_and_back_the_moved_fixtures(self):
+        g = json.loads((BATCH3_DIR/'golden.json').read_text(encoding='utf-8'))
+        pending_bytes = (PENDING_DIR/'golden.json').read_bytes()
+        pending = json.loads(pending_bytes)
+        self.assertEqual(g['fixtures'], [e for e in pending['fixtures'] if e['rule'] in BATCH3_RULES])
+        self.assertEqual(g['meta']['moved_from_sha256'],
+                         hashlib.sha256(pending_bytes.replace(b'\r\n', b'\n')).hexdigest())
+        self.assertEqual(g['meta']['deck_sha256'], drc_catalog.SOURCE_SHA)
+        self.assertFalse(g['meta'].get('pending'))
+        self.assertEqual(len(g['fixtures']), 142)
+        self.assertEqual({e['group'] for e in g['fixtures']}, {'C1a'})
+        self.assertEqual(collections.Counter(e['calibre'] for e in g['fixtures']), {'fired': 70, 'clean': 72})
+        # drc_cases.py 0830-0971, same order and hashes; every definition says what Calibre reported
+        moved = cases()[830:972]
+        self.assertEqual({c['rule'] for c in moved}, BATCH3_RULES)
+        self.assertEqual([reliability.case_sha256(c) for c in moved], [e['case_sha256'] for e in g['fixtures']])
+        self.assertEqual([c['fail'] for c in moved], [e['calibre'] == 'fired' for e in g['fixtures']])
+
+    def test_readme_without_server_details(self):
+        text = (BATCH3_DIR/'README.md').read_text(encoding='utf-8')
+        for needle in ('v2023.4_17.10', drc_catalog.SOURCE_SHA, 'moved_from_sha256', '2026-11-28', 'SPEC 0021'):
+            self.assertIn(needle, text)
+        self.assertIsNone(SERVER_TRACE.search(text))
+        self.assertIsNone(LOCAL_PATH.search(text))
+
+
+class Batch3C10GoldenFileTests(unittest.TestCase):
+    """golden/drc-fixtures-20261128f: Calibre C10 verdicts of the 33 extra batch-3 fixtures (drc_cases.py 0972-1004)."""
+
+    def test_entries_back_the_c10_fixtures(self):
+        g = json.loads((BATCH3_C10_DIR/'golden.json').read_text(encoding='utf-8'))
+        self.assertEqual(g['meta']['deck_sha256'], drc_catalog.SOURCE_SHA)
+        self.assertFalse(g['meta'].get('pending'))
+        self.assertIn('245189d6e12a77ea2414c6e105dd7e16638c7eba09906b3ddd68d9c831cecc67', g['meta']['fixture_tarball_sha256'])
+        fixtures = g['fixtures']
+        self.assertEqual(len(fixtures), 33)
+        self.assertEqual({e['group'] for e in fixtures}, {'C10'})
+        self.assertEqual({e['rule'] for e in fixtures} - BATCH3_RULES, set())
+        self.assertEqual(collections.Counter(e['calibre'] for e in fixtures), {'fired': 19, 'clean': 14})
+        # 7 hypotheses Calibre did not confirm: `fail` follows Calibre, the run hash stays
+        self.assertEqual(sum('run_case_sha256' in e for e in fixtures), 7)
+        moved = cases()[972:1005]
+        self.assertEqual([reliability.case_sha256(c) for c in moved], [e['case_sha256'] for e in fixtures])
+        self.assertEqual([c['fail'] for c in moved], [e['calibre'] == 'fired' for e in fixtures])
+
+    def test_readme_without_server_details(self):
+        text = (BATCH3_C10_DIR/'README.md').read_text(encoding='utf-8')
+        for needle in ('v2023.4_17.10', drc_catalog.SOURCE_SHA, '2026-11-28', 'SPEC 0021', 'run_case_sha256'):
+            self.assertIn(needle, text)
+        self.assertIsNone(SERVER_TRACE.search(text))
+        self.assertIsNone(LOCAL_PATH.search(text))
+        self.assertIsNone(SERVER_TRACE.search((BATCH3_C10_DIR/'golden.json').read_text(encoding='utf-8')))
+
+
 class MutationGoldenFileTests(unittest.TestCase):
     def test_golden_counts(self):
         g = json.loads(MUTATION_GOLDEN.read_text(encoding='utf-8'))
@@ -838,6 +932,12 @@ BATCH1_DIR = RELIABILITY/'golden'/'drc-fixtures-20261128c'
 BATCH4_RULES = {'SKEW', '14.PL2PR.W', '14.PL2PR.L', '14.PL2PR.S1', '14.PL2PR.S2', '14.PL2PR.E1', '14.PL2PR.E2',
                 '14.PL2PR.bad1', '14.PL2PR.bad2', '14.PL2PR.bad3', '14.PL2PR.bad4'}
 BATCH4_DIR = RELIABILITY/'golden'/'drc-fixtures-20261128e'
+# DRC deck batch 3 (SPEC 0021): 21 C1a front-end rules, moved with their 142 fixtures (2.ACT.E4/E5 stay pending).
+BATCH3_RULES = {'2.ACT.W2', '2.ACT.E1', '2.ACT.bad1', '2.ACT.bad2', '2.ACT.bad3', '3.PL1.W2', '3.PL1.S1', '3.PL1.S2',
+                '3.PL1.S3', '3.PL1.S4', '3.PL1.O', '5.NSD.E', '5.NSD.bad1', '6.PSD.E', '6.PSD.bad1', '7.CONT.S3',
+                '7.CONT.S4', '7.CONT.S6', '7.CONT.S7', '7.CONT.S8', '7.CONT.E4'}
+BATCH3_DIR = RELIABILITY/'golden'/'drc-fixtures-20261128d'
+BATCH3_C10_DIR = RELIABILITY/'golden'/'drc-fixtures-20261128f'
 # Calibre-refused 0225/0226 are not corrected: `raises` means our writer/KLayout raises (like 0169/0170).
 REFUSED = {('C1a', '0225-NONSIMPLE-bow-tie.gds'), ('C1a', '0226-NONSIMPLE-orthogonal-self-crossing.gds')}
 CORRECTED = {('C1a', '0227-NONSIMPLE-self-touching-vertex.gds'): {'fail': False}}
@@ -854,15 +954,15 @@ class PendingCaseTests(unittest.TestCase):
         cls.records = drc_cases_pending.records()
         cls.module = drc_cases_pending
 
-    def test_two_groups_478_pending_fixtures(self):
+    def test_370_pending_fixtures(self):
         # 857 ran in Calibre; the 102 ANT fixtures moved to drc_cases.py when drc_antenna.py ported the deck,
         # and the 228 DRC fixtures of C1b with the batch 1 rules (SPEC 0021), so no C1b fixture is left;
-        # batch 4 (SPEC 0023) moved 6 C1a SKEW and 43 C1c 14.PL2PR fixtures. C10 adds 34: batch 2 rules (19)
-        # and the global flags (15); its other 98 are in drc_cases.py (65) or batch 3's (33).
-        self.assertEqual(collections.Counter(r['group'] for r in self.records), {'C1a': 223, 'C1c': 255, 'C10': 34})
+        # batch 4 (SPEC 0023) moved 6 C1a SKEW and 43 C1c 14.PL2PR fixtures, batch 3 (SPEC 0021) 142 C1a fixtures. C10 adds 34:
+        # batch 2 rules (19) and the global flags (15); its other 98 are in drc_cases.py (65 here, 33 batch 3).
+        self.assertEqual(collections.Counter(r['group'] for r in self.records), {'C1a': 81, 'C1c': 255, 'C10': 34})
         self.assertEqual([r['case'] for r in self.records], self.module.cases())
-        self.assertEqual(len({reliability.case_sha256(r['case']) for r in self.records}), 512)
-        self.assertEqual(collections.Counter(r['deck'] for r in self.records), {'DRC': 512})
+        self.assertEqual(len({reliability.case_sha256(r['case']) for r in self.records}), 370)
+        self.assertEqual(collections.Counter(r['deck'] for r in self.records), {'DRC': 370})
         for record in self.records:
             self.assertEqual(set(record['case']), {'rule', 'label', 'shapes', 'fail', 'hierarchy', 'dbu', 'raises'})
             group_index = record['index']
@@ -873,15 +973,13 @@ class PendingCaseTests(unittest.TestCase):
         states = {rule['id']: reliability.rule_state(rule) for rule in catalog['rules']}
         unported = {rule for rule, state in states.items() if state == 'unported'}
         drc = {r['case']['rule'] for r in self.records if r['deck'] == 'DRC'}
-        # batch 3 rules are unported here too, but their C10 fixtures are batch 3's (BATCH3_RULES)
         self.assertEqual(drc, unported | {'ACUTE', 'NONSIMPLE', 'OFFGRID'})
         c10 = {r['case']['rule'] for r in self.records if r['group'] == 'C10'}
-        self.assertFalse(c10 & self.module.BATCH3_RULES)
-        self.assertEqual(c10, {'1.NWL.S.1', '1.NWL.S.2', '1.PWL.bad1', '2.ACT.E4', '2.ACT.E5', '2.ACT.T1', '2.ACT.T2',
-                               'ACUTE', 'NONSIMPLE', 'OFFGRID'})
-        self.assertEqual(self.module.MOVED_RULES, ANT_RULES | BATCH1_RULES | BATCH4_RULES)
-        self.assertFalse({r['case']['rule'] for r in self.records} & (ANT_RULES | BATCH1_RULES | BATCH4_RULES))
-        self.assertTrue(all(states[rule] == 'verified' for rule in BATCH1_RULES | BATCH4_RULES))
+        self.assertEqual(c10, {'1.NWL.S.1', '1.NWL.S.2', '1.PWL.bad1', '2.ACT.E4', '2.ACT.E5', '2.ACT.T1',
+                               '2.ACT.T2', 'ACUTE', 'NONSIMPLE', 'OFFGRID'})
+        self.assertEqual(self.module.MOVED_RULES, ANT_RULES | BATCH1_RULES | BATCH3_RULES | BATCH4_RULES)
+        self.assertFalse({r['case']['rule'] for r in self.records} & (ANT_RULES | BATCH1_RULES | BATCH3_RULES | BATCH4_RULES))
+        self.assertTrue(all(states[rule] == 'verified' for rule in BATCH1_RULES | BATCH3_RULES | BATCH4_RULES))
         self.assertFalse({r['case']['rule'] for r in self.records} & {r for r, s in states.items() if s != 'unported'})
 
     def test_pending_cases_stay_out_of_the_ported_selftest(self):
@@ -936,7 +1034,7 @@ class PendingGoldenTests(unittest.TestCase):
         self.assertEqual(result['problems'], [])
         self.assertEqual(result['status'], 'pass')
         self.assertEqual(result['fixtures'], 857+34)
-        self.assertEqual((result['definitions'], result['moved'], result['excluded']), (478+34, 379, 2+2))
+        self.assertEqual((result['definitions'], result['moved'], result['excluded']), (336+34, 521, 2+2))
         self.assertEqual(result['sources'], ['drc-unported-20261128/golden.json', 'drc-unported-20261128b/golden.json'])
 
     def test_golden_counts_and_meta(self):
@@ -979,9 +1077,10 @@ class PendingGoldenTests(unittest.TestCase):
 
     def test_fixture_check_ignores_pending_golden(self):
         loaded = reliability.load_golden(RELIABILITY/'golden')
-        self.assertEqual(len(loaded['fixtures']), 895)
+        self.assertEqual(len(loaded['fixtures']), 1070)
         self.assertIn('ant-fixtures-20261128/golden.json', [s['path'] for s in loaded['sources']])
         self.assertIn('drc-fixtures-20261128c/golden.json', [s['path'] for s in loaded['sources']])
+        self.assertIn('drc-fixtures-20261128d/golden.json', [s['path'] for s in loaded['sources']])
         self.assertNotIn('drc-unported-20261128/golden.json', [s['path'] for s in loaded['sources']])
         self.assertNotIn('drc-unported-20261128b/golden.json', [s['path'] for s in loaded['sources']])
 
@@ -1065,7 +1164,7 @@ class PendingGoldenTests(unittest.TestCase):
                                                                encoding='utf-8')
             result = reliability.check_pending(Path(tmp)/'golden', [r for r in records if r is not victim])
         self.assertEqual(result['status'], 'fail')
-        self.assertEqual(result['moved'], 379)
+        self.assertEqual(result['moved'], 521)
         self.assertTrue(any('1.NWL.S.1' in p for p in result['problems']), result['problems'])
 
     def test_check_pending_without_pending_golden_fails(self):
