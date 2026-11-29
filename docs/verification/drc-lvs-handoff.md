@@ -6,7 +6,7 @@
 
 | 구분 | 확인한 범위 | 남은 일 |
 | --- | --- | --- |
-| DRC | 원본 활성 209개 대조, 구현한 기하 검사 124개에서 코어·패드 포함 GDS 오류 0건. DRC 도형 시험 728개 통과, 124개 규칙의 판정이 Calibre golden과 일치(2026-11-28, `verification/reliability/`, 금속·via·PAD 17개는 SPEC 0021, SKEW·POLY2 저항 11개는 SPEC 0023). 전역 입력 플래그(자기 교차·예각·grid 밖 꼭짓점)는 입력 오류(SPEC 0023). 키트 ANT deck 12개 검사도 옮겨 fixture 102개가 Calibre와 일치, 코어·칩 0건(SPEC 0020) | 85개 규칙 이식, 규칙 없는 층의 전역 OFFGRID Calibre 대조 |
+| DRC | 원본 활성 209개 대조, 구현한 기하 검사 145개에서 코어·패드 포함 GDS 오류 0건. DRC 도형 시험 903개 통과, 145개 규칙의 판정이 Calibre golden과 일치(2026-11-28, `verification/reliability/`, 금속·via·PAD 17개와 active·poly·implant·contact 21개는 SPEC 0021, SKEW·POLY2 저항 11개는 SPEC 0023). 전역 입력 플래그(자기 교차·예각·grid 밖 꼭짓점)는 입력 오류(SPEC 0023). 키트 ANT deck 12개 검사도 옮겨 fixture 102개가 Calibre와 일치, 코어·칩 0건(SPEC 0020) | 64개 규칙 이식, 규칙 없는 층의 전역 OFFGRID Calibre 대조 |
 | LVS | 내적 코어, 그리고 GPIO·ESD를 포함한 전체 칩의 GDS 추출 회로와 독립 기준 CDL 일치(칩은 SPEC 0024, 2026-11-29) | 키트 deck의 PIPCAP·BJT·P2HRES 추출(칩에 없음) |
 | 기능 | 최종 netlist의 6개 시험·42,907작업 회귀 통과 | 실제 제작 칩·보드 시험 |
 | RC·PEX | 키트 MIPT 공정 단면으로 만든 OpenRCX 규칙과 층별 RC. 흐름이 `estimated.spef`(전역 배선 추정)와 `extracted.spef`(OpenRCX)를 만들고 둘 다 STA에 씀. 같은 패턴·코어에서 Calibre xRC와 넷별 R·C, 끝점 slack을 대조(SPEC 0026) | 허용 오차 결정, bestRC·worstRC를 흐름 판정에 넣기, 조립 배선(코어 밖) RC |
@@ -76,7 +76,7 @@ python -m json.tool "$TEAM05_OUT/result.json"
 | `pnr/estimated.spef` | 키트 MIPT 층별 RC로 계산한 전역 배선 추정값 |
 | `pnr/extracted.spef` | 상세 배선의 OpenRCX 추출(typical, SPEC 0026) |
 
-## 5. 생성한 GDS에 확장 DRC 적용(2026-11-28 기준 124개 규칙)
+## 5. 생성한 GDS에 확장 DRC 적용(2026-11-28 기준 145개 규칙)
 
 ```bash
 python scripts/asic/drc_audit.py --pdk "$TEAM05_PDK" --gds "$TEAM05_OUT/v_ternary8_top.gds" --top v_ternary8_top --out "$TEAM05_OUT/drc-expanded"
@@ -180,7 +180,7 @@ python scripts/run_physical.py report --result "$HOME/ssc-team05-runs/magic-prac
 
 ### 전체 DRC
 
-공개 키트에 Calibre·Assura 규칙 원본이 있다. 원본이 없어서 멈춘 작업이 아니다. 활성 209개 중 124개를 옮겼고(넓은 금속의 조건부 간격·via 둘러싸기는 SPEC 0021, SKEW·POLY2 저항은 SPEC 0023), 나머지 85개는 아직 지원하지 않는다. 전역 입력 플래그는 입력 검사로 옮겼다(SPEC 0023). 별도 antenna deck은 SPEC 0020에서 옮겼다. well의 전위·연결 조건, tap·guard ring·ESD 등은 단순 폭/간격 수치만 복사해서 구현할 수 없다.
+공개 키트에 Calibre·Assura 규칙 원본이 있다. 원본이 없어서 멈춘 작업이 아니다. 활성 209개 중 145개를 옮겼고(넓은 금속의 조건부 간격·via 둘러싸기, active·poly·implant·contact의 edge 조건은 SPEC 0021, SKEW·POLY2 저항은 SPEC 0023), 나머지 64개는 아직 지원하지 않는다. 전역 입력 플래그는 입력 검사로 옮겼다(SPEC 0023). 별도 antenna deck은 SPEC 0020에서 옮겼다. well의 전위·연결 조건, tap·guard ring·ESD 등은 단순 폭/간격 수치만 복사해서 구현할 수 없다.
 
 다음 실험은 [대조표](nspl-drc-rule-matrix.md)에서 미구현 규칙 하나를 골라 원본 식의 정상·위반·경계 예제를 만들고, KLayout 결과를 원본 도구 결과와 비교하는 것이다. 옮긴 96개 규칙은 2026-11-28 Calibre golden과 판정이 같다(fixture 451개 중 449개 일치·2개 제외, 실제 형상 변형본 1차 609개·2차 798개에서 불일치 0, `verification/reliability/table.md`). 113개 미구현 규칙의 fixture Calibre 판정도 받아 두었다(`verification/reliability/golden/drc-unported-20261128/`). Assura와의 대조는 하지 않았다. `96/209`를 공정 검증률로 해석하지 않는다.
 

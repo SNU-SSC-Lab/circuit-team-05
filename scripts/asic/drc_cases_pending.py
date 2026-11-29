@@ -28,6 +28,10 @@ SPEC 0023). Their definitions stay in the pending files only as the record of wh
 the verbatim generators); records() leaves them out and nothing checks them there. drc_cases.py is the source.
 The C1a ACUTE and NONSIMPLE fixtures stay here: they test the deck's global input flags, not rules, and
 tests/asic/test_drc_geometry.py compares KLayout's input check with their Calibre verdicts (SPEC 0023).
+
+Batch 3 (SPEC 0021) moved the 21 front-end DRC deck rules the same way: 142 C1a fixtures, golden/drc-fixtures-
+20261128d. Their definitions stay in drc_cases_pending_c1a.py as the record of what Calibre ran; the 2.ACT.E4/E5
+fixtures of that file stay pending for batch 2.
 """
 import json
 
@@ -49,6 +53,10 @@ MOVED_RULES = {'ANT_01', 'ANT_02_1', 'ANT_02_2', 'ANT_02_3', 'ANT_03_1', 'ANT_03
                # DRC deck batch 4 (SPEC 0023): C1a SKEW and C1c 14.PL2PR, golden/drc-fixtures-20261128e
                'SKEW', '14.PL2PR.W', '14.PL2PR.L', '14.PL2PR.S1', '14.PL2PR.S2', '14.PL2PR.E1', '14.PL2PR.E2',
                '14.PL2PR.bad1', '14.PL2PR.bad2', '14.PL2PR.bad3', '14.PL2PR.bad4'}
+# DRC deck batch 3 (SPEC 0021): C1a front-end rules, golden/drc-fixtures-20261128d
+MOVED_RULES |= {'2.ACT.W2', '2.ACT.E1', '2.ACT.bad1', '2.ACT.bad2', '2.ACT.bad3', '3.PL1.W2', '3.PL1.S1', '3.PL1.S2',
+                '3.PL1.S3', '3.PL1.S4', '3.PL1.O', '5.NSD.E', '5.NSD.bad1', '6.PSD.E', '6.PSD.bad1', '7.CONT.S3',
+                '7.CONT.S4', '7.CONT.S6', '7.CONT.S7', '7.CONT.S8', '7.CONT.E4'}
 
 # (group, GDS name Calibre ran) -> fields replaced by the Calibre verdict, and why. The ANT_06 equality
 # fixtures C1b 0315/0323 (fail=True, Calibre 124) moved with their rules to drc_cases.py.
