@@ -71,6 +71,7 @@ python3 -m venv ~/.venvs/team05-asic
 . ~/.venvs/team05-asic/bin/activate
 python -m pip install -r requirements-ci.txt
 python scripts/asic/setup_tools.py --out "$HOME/ssc-asic-tools"
+export PATH="$HOME/ssc-asic-tools/bin:$PATH"  # 고정 Yosys 0.33(CI와 같음); 다르면 흐름이 시작 전에 실패
 python scripts/asic/fetch_pdk.py --out "$HOME/ssc-asic-pdk"
 python scripts/asic/selftest.py --out .policy-tmp/asic-selftest-new
 python scripts/run_asic.py --pdk "$HOME/ssc-asic-pdk/NSPL_05CMOS_PDK_260820" --openroad "$HOME/ssc-asic-tools/bin/openroad" --target chip --out .policy-tmp/asic-new
@@ -78,7 +79,7 @@ python scripts/run_asic.py --pdk "$HOME/ssc-asic-pdk/NSPL_05CMOS_PDK_260820" --o
 
 옵션 없이 실행한 마지막 명령(strict)은 산출물을 만든 뒤에도 미확인 공정 항목 때문에 1로 종료한다. `result.json`에서 실제 실패와 미완료를 구분한다. 머지 게이트와 같은 판정은 `--gate`다. 미검증 목록 `verification/reliability/unverified.json`의 `allows_checks`에 적힌 검사만 `unsupported`로 남아도 0으로 끝나고, 그 밖의 실패·미실행은 1이다(SPEC 0019). 구현 실험에서만 `--experimental`을 붙이면 **지정한 공정 미확인 항목 외의 필수 검사를 전부 실행·통과한 경우**만 종료 코드 0을 허용한다. 검사 누락·미실행은 실험에서도 실패한다. 보고서의 `incomplete`와 `ready_for_submission: false`는 유지한다. `--target core`는 pad 조립을 생략하며 코어도 RC·전체 DRC가 미확인이므로 제출 통과가 아니다.
 
-OpenROAD 버전·URL·SHA-256은 [tools.json](../../verification/asic/tools.json), 표준셀 원본 해시는 [nspl.py](../../scripts/asic/nspl.py)에 있다. 다른 CPU·OS용 설치기로 사용하지 않는다. 캐시를 재사용해도 매번 해시를 검사한다. PDK 원본은 Git에 올리지 않는다.
+OpenROAD·Yosys 버전·URL·SHA-256은 [tools.json](../../verification/asic/tools.json), 표준셀 원본 해시는 [nspl.py](../../scripts/asic/nspl.py)에 있다. 다른 CPU·OS용 설치기로 사용하지 않는다. 캐시를 재사용해도 매번 해시를 검사한다. PDK 원본은 Git에 올리지 않는다.
 
 ## GitHub에서 받는 결과
 
