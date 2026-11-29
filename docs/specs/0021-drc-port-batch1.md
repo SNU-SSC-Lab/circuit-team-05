@@ -340,6 +340,16 @@ deck 식을 유도층(`drc_geometry.py`)과 규칙 표(`drc_ports.py`)로 옮겼
 5. 변형본 두 golden(`check-mutations --kit`, 2차는 `--core-gds`로 코어 창까지)에서 verified DRC 규칙 153개 모두 불일치 0. 리뷰 전에는 돌리지 않았고, 리뷰 대조에서 `2.ACT.E4` 1건(1차 `0054-CLKBUFX4-v3`)이 KLayout만 위반이라 고친 뒤 끝까지 돌렸다(아래).
 6. 기준점 PR이라 `baseline-guard`가 실패한다(SPEC 0019의 기준점 PR 우회 머지 대상).
 
+### 미검증 가정 — E4·E5 후속 대조 (PR #32 재검토 I1)
+
+`enclosure_overlapping`은 PWELL과 면적으로 겹치는 NMOS·P tap만 둘러싸기 검사에 넣는다. 근거는 위 변형본 `0054-CLKBUFX4-v3`와 C1a `0056`이며, 다음 형상까지 Calibre와 같다고 확인한 것은 아니다.
+
+- PWELL에 변이나 꼭짓점만 닿은 NMOS·P tap.
+- PWELL에 일부만 걸친 NMOS·P tap의 여러 방향과 경계 모양(C1a `0056` 이외).
+- HNWELL·DNWELL·DWELL 안의 NMOS·P tap.
+
+다음 Calibre 묶음 C16의 후보로 남긴다. 같은 묶음에서 T1·T2의 꺾인 well 모서리 뒤 거리 문턱, C15 `0021`의 꼭짓점 poly, antenna의 `BY` 쌍별 변·꼭짓점 맞닿음도 대조할 예정이다. 이 목록은 계획이며 입력 묶음 작성이나 상용 실행 완료를 뜻하지 않는다.
+
 ### 실행 결과 (묶음 2, 2026-11-29, 로컬, KLayout 0.28.16)
 
 | 명령 | 결과 |
