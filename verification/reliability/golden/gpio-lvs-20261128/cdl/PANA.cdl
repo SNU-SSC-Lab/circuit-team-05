@@ -1,0 +1,35 @@
+************************************************************************
+* auCdl Netlist:
+* 
+* Library Name:  ETRI_NSPL_GPIO_250610
+* Top Cell Name: PANA
+* View Name:     schematic
+* Netlisted on:  Nov 28 02:04:15 2026
+************************************************************************
+
+*.BIPOLAR
+*.RESI = 2000 
+*.RESVAL
+*.CAPVAL
+*.DIOPERI
+*.DIOAREA
+*.EQUATION
+*.SCALE METER
+*.MEGA
+.PARAM
+
+
+
+************************************************************************
+* Library Name: ETRI_NSPL_GPIO_250610
+* Cell Name:    PANA
+* View Name:    schematic
+************************************************************************
+
+.SUBCKT PANA PAD PADR VDD VSS
+*.PININFO PAD:B PADR:B VDD:B VSS:B
+DD1 VSS PAD ndiode m=12 w=10u l=10u
+RR0 PAD PADR $[p2res] m=1 w=20u l=10u
+DD0 PAD VDD pdiode m=12 w=10u l=10u
+.ENDS
+

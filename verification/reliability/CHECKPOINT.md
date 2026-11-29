@@ -85,6 +85,10 @@ python scripts/asic/reliability.py import-mutations --counts counts.csv --manife
 
 실행일, 도구 버전, deck 해시와 무수정 여부, 입력 GDS·source netlist 해시, 설계별 DRC·ANT 결과 수와 LVS 판정(ports·nets·소자 수)을 적는다. 같은 GDS의 오픈소스 판정이 있으면 함께 적는다. 칩 LVS가 있으면 source netlist의 구성(코어 schematic·표준셀 CDL·패드 auCdl)과 각 부분의 해시, `VIRTUAL CONNECT` 사용 여부를 적는다. Calibre 보고서(`.rep`, `lvs.rep`)와 규칙별 결과 수를 `calibre/`에 넣을 수 있다. 머리말의 서버 경로·계정은 자리표시자로 바꾼 것만 넣고, 넣은 파일의 해시를 `summary.json` `meta.reports`에 적는다. 예시는 `golden/chip-openflow17-20261128/`(보고서 포함), `golden/chip-openflow-20261128/`, `golden/chip-v2-20261128/`이다. 칩 GDS가 바뀌어 다시 받으면 새 폴더를 만들고 옛 폴더는 이력으로 둔다. GDS·source netlist·로그 자체는 저장소에 넣지 않는다.
 
+### GPIO 원회로와 패드 LVS (`golden/gpio-lvs-YYYYMMDD/`)
+
+키트 GPIO 셀의 Virtuoso auCdl 원회로를 `cdl/<셀>.cdl`에 받은 그대로 넣고, 그 CDL ↔ 키트 GDS의 Calibre LVS 결과를 `summary.json`에 적는다. 칩 결과와 달리 netlist 자체를 넣는 유일한 경우다. CI가 OA를 CDL로 다시 만들 수 없고, `asic-chip-lvs`가 PR마다 이 CDL을 source로 쓰기 때문이다(이유는 `golden/gpio-lvs-20261128/README.md`). 키트가 바뀌어 다시 받으면 새 폴더를 만들고 `scripts/asic/chip_lvs.py`의 `PADS`를 옮긴다. 오픈소스 쪽은 `qualify_cells.py --cdl <폴더>/cdl --join VDD,VSS --flatten`으로 다시 대조해 `verification/asic/gpio-qualification.json`을 갱신한다.
+
 ### 미구현 규칙 fixture (`golden/<이름>-YYYYMMDD/golden.json`, `meta.pending` = true)
 
 KLayout 구현이 없는 규칙의 fixture golden이다. 항목 형식은 DRC fixture golden과 같고, `group`(묶음)과 `deck`(DRC/ANT)이 더 있다. `reliability.py check`는 이 파일을 읽지 않고, `python scripts/asic/reliability.py check-pending`이 fixture 정의(`scripts/asic/drc_cases_pending.py`)와 1:1인지와, Calibre가 판정한 fixture에서 정의의 `fail`이 Calibre 판정과 같은지만 확인한다. fixture 정의는 생성한 파일을 그대로 옮겨 `case_sha256`이 Calibre가 읽은 GDS의 manifest 값과 같게 한다. 가설(`fail`)이 Calibre와 다르면 정의를 Calibre 판정으로 고치고, golden 항목에 Calibre가 읽은 정의의 해시를 `run_case_sha256`으로 남긴다. Calibre가 입력을 거부한 fixture는 정의를 고치지 않고 `refused`와 사유로 남긴다(사유가 붙은 제외, 첫 묶음의 0169·0170과 같음). `raises`는 우리 GDS 작성기나 KLayout이 오류를 내는 경우에만 쓴다.
@@ -127,6 +131,7 @@ Conformal LEC으로 RTL(golden) ↔ netlist(revised)를 대조한다. 키트 Lib
 - 키트 셀 변형본 695개(1차, `mutate.py`): 81개 Calibre 거부(자기 교차) → `golden/drc-mutations-20261128/`
 - 키트 셀 604개 + 코어 창 196개 변형본 800개(2차, `mutate_v2.py`): Calibre 거부 0 → `golden/drc-mutations-20261128b/`
 - 오픈소스 흐름 코어·SOP28 칩의 DRC·ANT·LVS → `golden/chip-openflow-20261128/`(28-pad 핀맵). 핀맵을 17개 사용으로 바꾼 뒤(같은 날 3차) 새 코어·칩 GDS의 DRC·ANT·코어/칩 LVS → `golden/chip-openflow17-20261128/`
+- 1차 K1·C4c(같은 날): 키트 GPIO 9종 Virtuoso auCdl과 그 Calibre 패드 LVS 9/9 CORRECT → `golden/gpio-lvs-20261128/`(2026-11-29 저장소에 넣음, SPEC 0024)
 - v2 칩의 DRC·ANT·LVS → `golden/chip-v2-20261128/`
 - 2차(같은 날): 아직 KLayout에 없는 113개 규칙·전역 플래그·ANT deck 12개 검사의 fixture 857개 → `golden/drc-unported-20261128/`(ANT 102개는 KLayout 이식 뒤 `golden/ant-fixtures-20261128/`로, 금속·via·PAD 17개 규칙의 228개는 `golden/drc-fixtures-20261128c/`로, SKEW·POLY2 저항 11개 규칙의 49개는 `golden/drc-fixtures-20261128e/`로 옮김), 코어·SOP28 칩·표준셀 34종·GPIO 9종 LVS → `golden/lvs-20261128/`, OpenSTA ↔ Tempus 타이밍 → `golden/sta-20261128/`, ngspice ↔ Spectre → `golden/spice-20261128/`, Calibre xRC 기준 자료(파일은 저장소 밖) → `golden/pex-reference-20261128/`, 같은 RTL의 Genus·Yosys netlist ↔ RTL 형식 증명(Genus netlist는 저장소 밖) → `golden/synth-20261128/`
 - 3차(같은 날, 서버 묶음 K4·L1): 흐름의 새 SDC를 Tempus가 읽은 기록 → `golden/sdc-tempus-20261128/`, Conformal LEC RTL ↔ Genus·Yosys 0.33·0.68 → `golden/synth-lec-20261128/`
