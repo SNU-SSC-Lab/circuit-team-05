@@ -1,4 +1,6 @@
-# PROPOSED SOP28 pin map. Not approved for submission (status stays "proposed").
+# SOP28 pin map. Approved by the team lead on 2026-11-29 (status = "approved").
+# This is not a submission approval: whether the 11 NC pads may stay unbonded is still waiting
+# for the operator (ETRI) answer.
 #
 # Same placement as team 3 candidate A (SNU-SSC-Lab/circuit-team-03,
 # src/physical/chiptop/pinmap_candidateA.tsv): 13 signals + PVDD 2 + PVSS 2 = 17 used pads.
@@ -15,9 +17,8 @@
 #
 # NC (11): no GPIO, only the official PAD80 at the frame's own position, connected to no net;
 # the pad ring is closed with IOFILLER50 x2 + IOFILLER10 x2. This assumes the NC pads are not
-# bonded; the operator (ETRI) has not answered yet. A team-lead-approved final pin map is
-# also still open (unverified item pinmap-25).
-status = "proposed"
+# bonded; the operator (ETRI) has not answered yet (unverified item pinmap-25).
+status = "approved"
 die_size_um = 1900
 available_core_box_um = [442, 442, 1458, 1458]
 guide_used_pin_limit = 25

@@ -37,8 +37,8 @@
     {
       "id": "pinmap-25",
       "what": "핀맵 25핀 조건: 제안 SOP28 핀맵(3팀 후보 A와 같은 배치, 사용 17개 = 신호 13 + PVDD 2 + PVSS 2, NC 11개)과 통합 계약의 사용 핀 25개 이하(전원 포함)",
-      "why": "17개 사용으로 25 이하다. 조건의 출처는 통합 계약(SNU-SSC-Lab/circuit-integration의 contract/interface.toml, max_used_pins = 25, 전원 포함)이다. 핀 위치는 계약에 없어서 같은 13신호 인터페이스인 3팀 후보 A 배치를 따랐다(측정 보드 공유). 남은 것은 두 가지다. (1) NC 11개를 본딩하지 않아도 되는지에 대한 운영기관(ETRI) 답 (2) 팀장 승인 최종 핀맵.",
-      "exit_evidence": "NC 11개를 본딩하지 않아도 된다는 운영기관(ETRI) 답과 팀장이 승인한 최종 핀맵",
+      "why": "17개 사용으로 25 이하다. 조건의 출처는 통합 계약(SNU-SSC-Lab/circuit-integration의 contract/interface.toml, max_used_pins = 25, 전원 포함)이다. 핀 위치는 계약에 없어서 같은 13신호 인터페이스인 3팀 후보 A 배치를 따랐다(측정 보드 공유). 팀장이 이 핀맵을 승인했다(2026-11-29). 남은 것은 NC 11개를 본딩하지 않아도 되는지에 대한 운영기관(ETRI) 답 하나다.",
+      "exit_evidence": "NC 11개를 본딩하지 않아도 된다는 운영기관(ETRI) 답",
       "allows_checks": ["asic-pinmap"],
       "docs": ["docs/specs/0017-rtl-to-gds.md", "docs/verification/pdk-support-request.md"]
     }

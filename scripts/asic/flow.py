@@ -515,8 +515,8 @@ set_load 0.5 [all_outputs]
                     checks['asic-chip-connectivity'] = {'status': 'fail', 'detail': str(error)}
                 write()
             checks['asic-chip-timing'] = {'status': 'unsupported', 'detail': 'qualified GPIO and package timing/RC unavailable'}
-            checks['asic-pinmap'] = {'status': 'unsupported', 'detail': f'proposed {plan["used_pins"]} used pads, {len(plan["nc_pads"])} NC, '
-                                     f'contract limit {plan["guide_used_pin_limit"]}; NC bonding answer (ETRI) and team-lead approval pending'}
+            checks['asic-pinmap'] = {'status': 'unsupported', 'detail': f'{plan["status"]} (team lead 2026-11-29) {plan["used_pins"]} used pads, {len(plan["nc_pads"])} NC, '
+                                     f'contract limit {plan["guide_used_pin_limit"]}; NC bonding answer (ETRI) pending'}
         lvs = out/'lvs'
         lvs.mkdir()
         env.update(SSC_GDS=str(out/(top+'.gds')), SSC_SPICE=str(lvs/'layout.spice'))
