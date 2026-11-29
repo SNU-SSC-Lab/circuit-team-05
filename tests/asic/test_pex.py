@@ -166,6 +166,13 @@ class FlowPexTests(unittest.TestCase):
                 problems = pex_scope(write(text, '.def'), widths)
                 self.assertTrue(any(word.split()[0] in p for p in problems), problems)
                 self.assertEqual(pex_sta(pex_log(), write(GOOD), rules, write(text, '.def'), widths)['status'], 'fail')
+        # review 2026-11-29 R1-I1: a wide power wire (plane-like) under signal routing also fails; the flow's 2 um
+        # followpins and ring pass
+        power = ('SPECIALNETS 1 ;\n- VDD ( * VDD ) + USE POWER\n  + ROUTED MET1 {w} + SHAPE FOLLOWPIN ( 0 0 ) ( 90000 0 )\n'
+                 '    NEW MET1 0 + SHAPE STRIPE ( 500 0 ) VIA12\n  ;\nEND SPECIALNETS\n')
+        self.assertEqual(pex_scope(write(DEF.format(ndr=power.format(w=2000), netrule='', rect=''), '.def'), widths), [])
+        wide = pex_scope(write(DEF.format(ndr=power.format(w=21000), netrule='', rect=''), '.def'), widths)
+        self.assertTrue(any('special-net wires wider than 2.0 um' in p and 'widest 21.0 um' in p for p in wide), wide)
         # a min-area patch no wider than the default width is routing, not a wide wire
         patch = DEF.format(ndr='', netrule='', rect=' NEW MET1 ( 5000 1000 ) RECT ( -500 -900 500 900 )')
         self.assertEqual(pex_scope(write(patch, '.def'), widths), [])

@@ -30,7 +30,7 @@
       "id": "pex",
       "what": "PEX R·C 값: OpenRCX(키트 MIPT로 만든 규칙)의 넷별 C·결합 C가 결과 전에 정한 기준(단위 길이 총 C ±5 %, 결합 ±10 %)으로 Calibre xRC와 맞지 않는다. 특히 직교 교차 결합, 넓은 금속 판과 겹친 선, 층마다 폭이 다른 넷(non-default rule)",
       "why": "2026-11-29 같은 패턴·코어 DEF에서 Calibre xRC와 대조했다(golden/pex-openrcx-20261129, SPEC 0026). 단위 길이 R은 0.0 %로 맞는다. 단일·평행·세 선의 단위 길이 총 C는 최대 +7.3 %(typical)·+7.4 %(bestRC)·+10.6 %(worstRC), 같은 층 결합 C는 최대 +23 %, 교차 하나의 결합(Calibre 0.13~0.34 fF)은 OpenRCX에서 0이다(결합 문턱을 0.001 fF로 낮춰도 0, 원인 미확인: 모델 한계로 추정). 코어 넷 사이 결합 C 합은 −56 %, 판 위 선 총 C는 최대 +381 %다. 패턴 368개 넷은 모두 non-default rule 넷이라 넷별 총값은 그 영향을 받았다(OpenRCX 26Q2-1164에서 MET2·MET3 본선의 C가 폭·간격과 무관해짐). 끝점 slack 영향은 대응표 pex-sta 행(일치)에 따로 둔다. 흐름 asic-pex는 NDR·넓은 신호선이 있으면 실패하고(fail-closed), 그 밖에서는 실제 판정을 한다(미실행 허용 없음).",
-      "exit_evidence": "팀이 정한 허용 오차 안에서 OpenRCX(규칙·설정·판을 바꾼 뒤)의 넷별 총 C·결합 C(교차 결합 포함)가 같은 패턴·코어의 Calibre xRC와 맞는 기록. 판 위 선·NDR 넷은 그 구조의 패턴으로 맞추거나, 흐름이 그런 구조를 만들지 않는다는 검사(asic-pex의 pex_scope)로 대신한다",
+      "exit_evidence": "팀이 정한 허용 오차 안에서 OpenRCX(규칙·설정·판을 바꾼 뒤)의 넷별 총 C·결합 C(교차 결합 포함)가 같은 패턴·코어의 Calibre xRC와 맞는 기록. 판 위 선·NDR 넷은 그 구조의 패턴으로 맞추거나 흐름이 그런 구조를 만들지 않는다는 검사로 대신한다. 지금 asic-pex의 pex_scope는 NDR·TAPERRULE·기본 폭보다 넓은 신호선·2 µm보다 넓은 전원(special) 선만 실패로 막고, 전원이 아닌 넓은 비신호 금속은 보지 않는다",
       "allows_checks": [],
       "docs": ["docs/specs/0026-pex-openrcx.md", "verification/reliability/golden/pex-openrcx-20261129/README.md", "verification/reliability/golden/pex-reference-20261128/README.md"]
     },

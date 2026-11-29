@@ -123,7 +123,7 @@ flowchart LR
 - `asic-estimated-sta`: setup·hold 최악 slack ≥ 0에 더해 `estimated.spef`의 총 C와 저항 합이 0보다 크고, 저항이 있는(배선 있는) 넷이 모두 C > 0이어야 pass다(`wire-rc-zero`가 다시 생기면 실패).
 - `asic-pex`: 아래를 모두 만족하면 pass(2026-11-29 리뷰 I1·I2·M3로 강화).
   - 키트 `Calibre/PEX/MIPT/typical.mipt`의 sha256이 `manifest.json`과 같다(다른 키트면 실패).
-  - `final.def`에 non-default rule·TAPERRULE이 없고, 신호 넷의 RECT가 그 층 기본 폭보다 넓지 않다(규칙이 맞는지 보이지 못한 구조는 실패, fail-closed).
+  - `final.def`에 non-default rule·TAPERRULE이 없고, 신호 넷의 RECT가 그 층 기본 폭보다 넓지 않고, 전원(special) 선이 2 µm(Calibre 대조 코어의 가장 넓은 전원선)보다 넓지 않다(규칙이 맞는지 보이지 못한 구조는 실패, fail-closed). 전원이 아닌 넓은 비신호 금속은 검사하지 않는다.
   - `extracted.spef`에 넷·C가 있고 저항 합 > 0, 저항이 있는 넷이 모두 C > 0.
   - `read_spef` 뒤 `report_parasitic_annotation`의 기생값 없는 driver 0개, 일부만 있는 driver 0개(일부만 추출된 SPEF는 실패).
   - 그 SPEF의 setup·hold 최악 slack ≥ 0.
@@ -215,12 +215,12 @@ flowchart LR
 ## 한계
 
 - **판 위 선과 교차 결합.** OpenRCX(26Q2-1164)는 넓은 판과 겹친 선의 결합을 판 폭 전체로 계산해 판 위 총 C가 최대 +381 %다. 교차 1개당 결합은 OpenRCX에서 0이다. `-coupling_threshold`를 기본 0.1 fF에서 0.001 fF로 낮춰도 0이었다(2026-11-29 리뷰와 재실행). 그래서 원인은 결합 문턱이 아니다. 원인은 확인하지 못했다(OpenRCX 26Q2-1164 규칙 모델이 다른 층 교차를 결합이 아니라 접지로 계산하는 것으로 추정). 코어 결합 C 합이 Calibre의 절반 이하인 것도 같은 방향이다. 미검증 `pex`에 남긴다.
-- **층마다 폭이 다른 넷.** non-default rule(또는 TAPERRULE)이 붙고 MET2·MET3 본선과 다른 폭의 via 탑이 섞인 넷에서 OpenRCX 총 C가 폭·간격과 무관해진다. 흐름 코어에는 non-default rule이 없다(CTS `-apply_ndr none`). 앞으로 NDR이나 넓은 신호선이 생기면 `asic-pex`가 실패한다(fail-closed, `pex_scope`). 미검증 `pex`에 남긴다.
+- **층마다 폭이 다른 넷.** non-default rule(또는 TAPERRULE)이 붙고 MET2·MET3 본선과 다른 폭의 via 탑이 섞인 넷에서 OpenRCX 총 C가 폭·간격과 무관해진다. 흐름 코어에는 non-default rule이 없다(CTS `-apply_ndr none`). 앞으로 NDR이나 넓은 신호선, 2 µm보다 넓은 전원선이 생기면 `asic-pex`가 실패한다(fail-closed, `pex_scope`). 전원이 아닌 넓은 비신호 금속은 보지 않는다. 미검증 `pex`에 남긴다.
 - **typical만 판정.** 흐름은 typical 규칙과 TT Liberty만 쓴다. bestRC·worstRC 규칙과 대조 수치는 있지만 PR 판정에는 쓰지 않는다.
 - **배치 단계 RC.** 배치·CTS 단계의 `set_wire_rc -signal -resistance 0.08 -capacitance 0.0002`(`core_flow.tcl`)는 바꾸지 않았다. 이 PR에서 배치·CTS를 바꾸지 않으려는 결정이다. 이 값은 kΩ/µm 단위라 80 Ω/µm로, MIPT MET1(0.08 Ω/□, 폭 1 µm → 0.08 Ω/µm)보다 약 1000배 크다. 이 값이 배치·CTS에 계속 쓰인다. 다음 작업에서 `set_wire_rc -layer`로 바꾸는 것을 제안한다. 또한 게이트의 slack은 Calibre로 직접 대조한 코어(11-28 코어, `final.def` `77e823d0…`)가 아니라 main 16c6f59 코어(`final.def` `7d4972d4…`)의 값이다.
 - **조립 배선.** GPIO와 코어 사이 조립 배선(KLayout에서 추가)은 추출하지 않는다. 칩 단위 타이밍은 미검증 `pnr-sta-vs-innovus-tempus`다.
 - **2-D 해석.** 규칙은 긴 평행선의 단면(2-D)으로 만든다. 끝·모서리·교차의 3-D 효과는 OpenRCX가 자체 모델로 더한다. bench 문맥선(직교선)은 꽉 찬 판으로 바꿔 풀었다(구현 판단).
-- **흐름 재현성.** 규칙 생성(`rcx_rules.py`)은 오프라인 도구라 CI에서 다시 만들지 않는다. CI는 커밋된 규칙 파일이 manifest와 같은지 본다. 2026-11-29 `requirements-ci.txt`에 numpy·scipy를 고정해 넣어, 풀이 시험(Sakurai–Tamaru, 격자 수렴 < 0.5 %)이 CI에서도 돈다. 리뷰에서 보관한 `mkrules.tcl`로 `write_rules`를 다시 돌리면 OpenROAD가 `bench_read_spef` 뒤에 Signal 11로 죽었다는 보고가 있었다. 같은 날 `bench.lef`·`typical.spef`가 있는 폴더에서 `SPEF=typical.spef RULES=rcx_typical.rules openroad -no_init -exit mkrules.tcl`로 다시 돌려 종료 0, 규칙 파일 sha256 `c0757fc3…`(저장소 파일과 같음)을 얻었다. 리뷰의 실패 원인(작업 폴더·환경 변수 차이로 추정)은 확인하지 못했다.
+- **흐름 재현성.** 규칙 생성(`rcx_rules.py`)은 오프라인 도구라 CI에서 다시 만들지 않는다. CI는 커밋된 규칙 파일이 manifest와 같은지 본다. 2026-11-29 `requirements-ci.txt`에 numpy·scipy를 고정해 넣어, 풀이 시험(Sakurai–Tamaru, 격자 수렴 < 0.5 %)이 CI에서도 돈다. 리뷰에서 보관한 `mkrules.tcl`로 `write_rules`를 다시 돌리면 OpenROAD가 `bench_read_spef` 뒤에 Signal 11로 죽었다는 보고가 있었다. 같은 날 `bench.lef`·`typical.spef`가 있는 폴더에서 `SPEF=typical.spef RULES=rcx_typical.rules openroad -no_init -exit mkrules.tcl`로 다시 돌려 종료 0, 규칙 파일 sha256 `c0757fc3…`(저장소 파일과 같음)을 얻었다. 재검토에서 원인도 확인됐다: `SPEF`·`RULES`를 `/mnt/c` 절대 경로로 주면 Signal 11로 죽고, 작업 폴더 상대 경로로 주면 종료 0에 같은 해시가 나온다.
 
 ## 2026-11-29 리뷰 반영
 
@@ -230,7 +230,7 @@ flowchart LR
 | --- | --- |
 | C1 "일치"가 근거보다 강함 | 대응표 행을 둘로 나눔: `pex-sta`(PEX 끝점 slack 영향, 일치), `pex`(PEX R·C 값, 사전 기준 대비 불일치). 관측 뒤 제안은 "판정 기준" 절에 따로 표시 |
 | I1 일부 추출·R 0 통과 | `report_parasitic_annotation` 기생값 없는 driver 0, 저항 합 > 0. `estimated.spef`도 배선 있는 넷 C > 0 |
-| I2 NDR·넓은 판 통과 | `pex_scope`: NDR·TAPERRULE·기본 폭보다 넓은 신호 RECT가 있으면 `asic-pex` 실패 |
+| I2 NDR·넓은 판 통과 | `pex_scope`: NDR·TAPERRULE·기본 폭보다 넓은 신호 RECT가 있으면 `asic-pex` 실패. 재검토(R1-I1) 뒤 2 µm(Calibre 대조 코어의 가장 넓은 전원선)보다 넓은 전원(special) 선도 실패로 더함. 전원이 아닌 넓은 비신호 금속은 검사하지 않음 |
 | I3 교차 결합 0의 원인 | "0.1 fF 문턱" 설명을 지움. 0.001 fF로도 0, 원인 미확인 |
 | I4 via 해석 선택 | via 사슬은 보정에 쓴 자료로 분류 |
 | M1~M6 | `set_wire_rc` 이유, 키트 MIPT 해시 검사, 문서 불일치, 대문자 이름 충돌 오류, 격자 수렴 시험·CI scipy |

@@ -158,9 +158,15 @@ def lef_widths(lef):
     return out
 
 
+# Widest special-net (power) wire in the core DEF compared with Calibre (MET1 followpins, MET2/MET3 ring: 2 um).
+PEX_SPECIAL_MAX_UM = 2.0
+
+
 def pex_scope(def_path, widths):
     """Structures the OpenRCX rules were not shown to handle (SPEC 0026, unverified `pex`). Fail closed on any
-    non-default rule or taper rule, and on a signal-net RECT wider than its layer's default width."""
+    non-default rule or taper rule, on a signal-net RECT wider than its layer's default width, and on a
+    special-net (power) wire wider than PEX_SPECIAL_MAX_UM: signal wires over a wide plane are where OpenRCX
+    was far off Calibre (patterns over a 21 um plane, up to +381 % C)."""
     text = Path(def_path).read_text(errors='replace')
     problems = []
     m = re.search(r'^\s*NONDEFAULTRULES\s+(\d+)', text, re.M)
@@ -180,6 +186,12 @@ def pex_scope(def_path, widths):
             wide += 1
     if wide:
         problems.append(f'{wide} signal-net RECT shapes wider than the layer default width')
+    special = re.search(r'^\s*SPECIALNETS\s+\d+\s*;(.*?)^\s*END SPECIALNETS', text, re.M | re.S)
+    wide_power = [int(w) / dbu for w in re.findall(r'(?:ROUTED|NEW)\s+\w+\s+(\d+)', special[1] if special else '')
+                  if int(w) / dbu > PEX_SPECIAL_MAX_UM + 1e-9]
+    if wide_power:
+        problems.append(f'{len(wide_power)} special-net wires wider than {PEX_SPECIAL_MAX_UM} um '
+                        f'(widest {max(wide_power)} um): plane-like metal is outside the compared range')
     return problems
 
 
