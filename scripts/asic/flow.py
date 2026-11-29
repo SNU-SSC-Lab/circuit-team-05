@@ -243,6 +243,11 @@ def run_core(args):
         lock = json.loads((ROOT/'verification/asic/tools.json').read_text())
         if result['tools']['openroad'].strip() != lock['openroad_version']:
             raise RuntimeError('OpenROAD differs from reviewed tools.json')
+        # Yosys too: CI (apt 0.33) and a local build (0.68) once mapped different netlists, so the same
+        # commit placed differently and only CI made filler-only rows (SPEC 0017). setup_tools.py installs it.
+        if result['tools']['yosys'].strip() != lock['yosys_version']:
+            raise RuntimeError('Yosys differs from reviewed tools.json (put the setup_tools.py bin first in PATH): '
+                               + result['tools']['yosys'])
         netgen = subprocess.run([run_physical.executable('netgen'), '-batch'],
                                 capture_output=True, text=True, timeout=30)
         version = re.search(r'Netgen\s+1\.5\.\d+', netgen.stdout+netgen.stderr)

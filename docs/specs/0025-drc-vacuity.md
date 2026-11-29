@@ -168,7 +168,7 @@ python scripts/asic/drc_vacuity.py gds --gds 칩.gds --top ternary8_sop28
 4. 흐름 `run_asic --gate`(칩): 종료 코드 0. `asic-drc`는 위반 가능 규칙이 남으면 `unsupported`.
 5. `baseline-guard`는 대응표·미검증 목록 변경으로 실패한다(기준점 PR, 도재겸 우회 머지).
 
-### 2026-11-29 실행 결과 (로컬, KLayout 0.28.16, 새로 받은 저장소 사본)
+### 2026-11-29 실행 결과 (로컬, KLayout 0.28.16, 새로 받은 저장소 사본. 리뷰 반영·#26 병합 뒤 c65720e)
 
 | 명령 | 결과 |
 | --- | --- |
@@ -176,11 +176,11 @@ python scripts/asic/drc_vacuity.py gds --gds 칩.gds --top ternary8_sop28
 | `drc_vacuity.py corpus` | 변형본 1,495개 모두 `geometry_sha256`이 golden과 같음, 칩 6개 파일 sha256이 golden과 같음 |
 | `drc_vacuity.py cross-check` | 2,894 실행, 발동 8,765쌍, 209개 규칙 모두 발동, 어긋남 0, 묶이지 않은 항목 0 |
 | C10 fixture(저장소 밖) | Calibre 실행 106개(거부 3 제외), 발동 306쌍, 어긋남 0 |
-| `python -m unittest discover -s tests/asic`(키트 있음) | 352개 통과 |
+| `python -m unittest discover -s tests/asic`(키트 있음) | 378개 통과(건너뜀 2: #26의 칩 실행 폴더가 필요한 시험) |
 | `drc_selftest.py` → `reliability.py check`, `check-pending` | 통과(verified 136, 불일치 0), 통과(857 = 478 정의 + 379 moved, 제외 2) |
-| `run_asic.py --target chip --gate` | 종료 코드 0, 상태 incomplete. `asic-drc` unsupported(코어 위반 불가 58·위반 가능 27, 칩 54·31), 감사 두 번 23초. 칩 GDS sha256 181d5a48…(C11 Calibre 칩과 같은 파일) |
-| 흐름 안 `drc_audit.py` 코어·칩 | 둘 다 오류 마커 0, 상태 incomplete, 3.998초·18.856초 |
-| `baseline_guard.py --base origin/main` | 위반 4건(대응표 json·md, 미검증 목록, CODEOWNERS). 예상 |
+| `run_asic.py --target chip --gate` | 종료 코드 0, 상태 incomplete. `asic-drc` unsupported(코어 위반 불가 58·표시층 없음 0·위반 가능 27, 칩 38·16·31), 감사 두 번 50초. 칩 GDS sha256 181d5a48…(C11 Calibre 칩과 같은 파일) |
+| 흐름 안 `drc_audit.py` 코어·칩 | 둘 다 오류 마커 0, 상태 incomplete |
+| `baseline_guard.py --base origin/main` | 위반 5건(대응표 json·md, 미검증 목록, 새 미검증 항목 `esd-marker-absent`, CODEOWNERS). 예상 |
 
 ## 한계
 
