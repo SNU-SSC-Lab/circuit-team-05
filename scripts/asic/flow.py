@@ -257,6 +257,50 @@ def synth_equivalence(netlist, lib, out):
             'summary': 'synth-equiv/summary.json', 'wall_seconds': round(time.perf_counter()-start, 3)}
 
 
+def drc_decision(audits):
+    """asic-drc from drc_audit.py results ({name: result.json}) of the core and, for a chip run, the chip GDS.
+
+    fail: a geometry violation or audit error on any GDS. pass: every GDS passed (implemented rules 0, all
+    ported rules verified, every unported rule impossible there for lack of its input layers, SPEC 0025).
+    unsupported: otherwise; the detail names the unported rules that can fire (unverified drc-unported-rules),
+    the rules only a missing ESD marker empties (esd-marker-absent) and ported rules not yet verified."""
+    failed = [f'{name}: {a.get("error") or str(a.get("errors")) + " violation markers"}'
+              for name, a in audits.items() if a.get('status') not in ('pass', 'incomplete')]
+    if not audits or failed:
+        return {'status': 'fail', 'detail': '; '.join(failed) or 'no DRC audit ran'}
+    possible = sorted({rule for a in audits.values() for rule in a.get('unported_possible', [])})
+    parts = [f'{name}: 미이식 {a["unported"]} = 위반 불가 {len(a["unported_impossible"])} + '
+             f'표시층 없음 {len(a.get("unported_marker_absent", {}))} + 위반 가능 {len(a["unported_possible"])}'
+             for name, a in audits.items()]
+    marker = sorted({rule for a in audits.values() for rule in a.get('unported_marker_absent', {})})
+    ported = {name: a['rule_states']['ported'] for name, a in audits.items() if a['rule_states']['ported']}
+    result = {'status': 'pass' if all(a['status'] == 'pass' for a in audits.values()) else 'unsupported',
+              'unported_possible': possible, 'unported_marker_absent': marker,
+              'audits': {name: f'drc-audit-{name}/summary.md' for name in audits}}
+    detail = '; '.join(parts)
+    if possible:
+        detail += '; 위반 가능(미검증): '+', '.join(possible)
+    if marker:
+        detail += '; ESD 표시층 없음(열린 항목 esd-marker-absent): '+', '.join(marker)
+    if ported:
+        detail += f'; 옮겼지만 Calibre 대조 전: {ported}'
+    result['detail'] = detail[:1500]
+    return result
+
+
+def run_drc_audits(pdk, targets, out):
+    """drc_audit.py on each (name, gds, top); returns {name: result.json}."""
+    audits = {}
+    for name, gds, top in targets:
+        folder = out/f'drc-audit-{name}'
+        with (out/f'asic-drc-{name}.log').open('w') as log:
+            subprocess.run([sys.executable, str(HERE/'drc_audit.py'), '--pdk', str(pdk), '--gds', str(gds),
+                            '--top', top, '--out', str(folder)], stdout=log, stderr=subprocess.STDOUT, timeout=1200)
+        path = folder/'result.json'
+        audits[name] = json.loads(path.read_text()) if path.is_file() else {'status': 'fail', 'error': 'no result.json'}
+    return audits
+
+
 def chip_level_lvs(out, top):
     """asic-chip-lvs: chip GDS (pads + core) against the plan's pads (GPIO auCdl) + core schematic."""
     start = time.perf_counter()
@@ -512,7 +556,19 @@ set_load 0.5 [all_outputs]
             print('asic-chip-lvs', checks['asic-chip-lvs']['status'], flush=True)
         checks['asic-gate'] = pdk.gate_level(road/'final.v', top, lib, out/'gate', 'pr')
         checks['asic-gate']['wall_seconds'] = checks['asic-gate'].get('seconds')
-        checks['asic-drc'] = {'status': 'unsupported', 'detail': 'full NSPL rule coverage not yet qualified; router DRC is separate'}
+        # asic-drc (SPEC 0025): drc_audit.py on the core and the chip GDS; implemented rules plus the unported
+        # rules that this GDS's layers cannot trigger. Router DRC is asic-route.
+        before = time.perf_counter()
+        targets = [('core', out/(top+'.gds'), top)]
+        if args.target == 'chip':
+            targets.append(('chip', out/'ternary8_sop28.gds', 'ternary8_sop28'))
+        if all(gds.is_file() for _, gds, _ in targets):
+            checks['asic-drc'] = drc_decision(run_drc_audits(args.pdk.resolve(), targets, out))
+        else:
+            checks['asic-drc'] = {'status': 'not_run', 'detail': 'core or chip GDS missing'}
+        checks['asic-drc']['wall_seconds'] = round(time.perf_counter()-before, 3)
+        write()
+        print('asic-drc', checks['asic-drc']['status'], flush=True)
         result['artifacts'] = {str(p.relative_to(out)): sha(p) for p in out.rglob('*')
                                if p.is_file() and p.suffix in {'.gds', '.spice', '.spef', '.sdc', '.def', '.v', '.odb'}}
     except Exception as error:

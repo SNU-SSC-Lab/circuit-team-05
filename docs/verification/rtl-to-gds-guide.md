@@ -39,12 +39,12 @@ flowchart TD
 | `asic-extract` / `asic-lvs` | 실제 코어 GDS의 MOS·연결과 최종 netlist + 원본 CDL을 비교. 핀·W/L 오류를 무시하지 않음 |
 | `asic-gate` | 최종 netlist로 경계·오류·프로토콜·리셋·합법 가중치 전체 배열·무작위 회귀 |
 | `asic-estimated-sta` | 10MHz·TT·전파 클록의 setup/hold 탐색. RC는 키트 MIPT(typical)에서 만든 층별 RC로 계산한 전역 배선 추정값(`verification/asic/rcx/layer_rc.tcl`). `estimated.spef`의 총 C·저항이 0이면 실패(SPEC 0026) |
-| `asic-pex` | 상세 배선 뒤 OpenRCX 추출(`verification/asic/rcx/rcx_typical.rules`, 키트 MIPT에서 만든 규칙)과 그 SPEF로 계산한 setup/hold. 키트 MIPT 해시가 규칙과 같고, final.def에 NDR·TAPERRULE·기본 폭보다 넓은 신호선이 없고, 기생값 없는 driver 0개, 저항 합 > 0, 배선 있는 넷 C > 0, slack ≥ 0. Calibre xRC 대조 수치는 `verification/reliability/golden/pex-openrcx-20261129/`(SPEC 0026) |
+| `asic-pex` | 상세 배선 뒤 OpenRCX 추출(`verification/asic/rcx/rcx_typical.rules`, 키트 MIPT에서 만든 규칙)과 그 SPEF로 계산한 setup/hold. 키트 MIPT 해시가 규칙과 같고, final.def에 NDR·TAPERRULE·기본 폭보다 넓은 신호선·2 µm보다 넓은 전원선이 없고, 기생값 없는 driver 0개, 저항 합 > 0, 배선 있는 넷 C > 0, slack ≥ 0. Calibre xRC 대조 수치는 `verification/reliability/golden/pex-openrcx-20261129/`(SPEC 0026) |
 | `asic-chip-gds` | 제안 핀맵(17개 사용, NC 11개)으로 조립. pad opening 28개 위치(사용 17개는 GPIO pad, NC 11개는 frame `PAD80`)와 공식 셀 도형 보존, 변마다 pad ring이 끊기지 않는지 확인 |
 | `asic-chip-connectivity` | 탐침점(17-pad 핀맵에서 174개: pad·GPIO·레일·코어 핀·코어 ring·NC pad) 및 모든 코어 금속 연결 성분 대조. 조립으로 생긴 단선·합선 검사. NC pad가 어느 net과도 붙지 않았는지도 본다 |
 | `asic-chip-antenna` | 같은 antenna 검사를 GPIO pad를 포함한 SOP28 칩 GDS에 실행 |
 
-`asic-drc`, `asic-chip-timing`, `asic-pinmap`은 현재 `unsupported`다. `asic-chip-lvs`는 칩 GDS 전체(패드 내부 소자 포함)를 코어 schematic + 표준셀 CDL + GPIO 원회로 CDL과 대조한다(SPEC 0024). 이 항목이 남으면 전체 상태는 `incomplete`, 기본 명령의 종료 코드는 1이다. 실행 오류나 실제 위반은 `fail`, 앞 단계 때문에 못 돌린 검사는 `not_run`이다.
+`asic-chip-timing`, `asic-pinmap`은 현재 `unsupported`다. `asic-chip-lvs`는 칩 GDS 전체(패드 내부 소자 포함)를 코어 schematic + 표준셀 CDL + GPIO 원회로 CDL과 대조한다(SPEC 0024). `asic-drc`는 코어·칩 GDS마다 `drc_audit.py`를 돌려 정한다(SPEC 0025). 구현 규칙 위반이 있으면 `fail`, 옮긴 규칙이 모두 verified이고 미이식 규칙이 모두 그 GDS에 소자 층이 없어 위반 불가이면 `pass`, 위반 가능한 미이식 규칙이나 ESD 표시층 없음 규칙이 남으면 `unsupported`(detail에 그 규칙 목록). 이 항목이 남으면 전체 상태는 `incomplete`, 기본 명령의 종료 코드는 1이다. 실행 오류나 실제 위반은 `fail`, 앞 단계 때문에 못 돌린 검사는 `not_run`이다.
 
 ## 1팀 방식과 비교한 선택
 

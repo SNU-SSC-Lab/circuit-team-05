@@ -33,6 +33,7 @@
 - [0024 GPIO 패드 내부 LVS와 칩 LVS](0024-gpio-chip-lvs.md): KLayout 추출이 패드의 ESD MOS·POLY2 저항·다이오드를 키트 deck대로 뽑아 GPIO 9종이 원회로 CDL과 9/9 일치, 칩 GDS 전체 LVS(`asic-chip-lvs`)가 Calibre CORRECT인 17-pad 칩에서 일치. 미검증 `gpio-internal-lvs` 닫음
 - [0023 DRC 미이식 규칙 묶음 4](0023-drc-port-batch4.md): SKEW와 POLY2 저항 10개 규칙을 KLayout으로 옮겨 fixture 49개·변형본 두 golden에서 Calibre와 일치(verified DRC 124개), deck 전역 플래그 NONSIMPLE·ACUTE·OFFGRID는 입력 오류
 
+- [0025 DRC 미이식 규칙의 층 부재 판정](0025-drc-vacuity.md): deck 식으로 규칙마다 "이 층들이 없으면 위반이 나올 수 없음"을 구하고, GDS마다 없는 층으로 미이식 규칙을 위반 불가·위반 가능으로 나눔. Calibre golden 전체와 어긋남 0
 - [0026 키트 공정 단면으로 만든 OpenRCX 규칙과 Calibre xRC 대조](0026-pex-openrcx.md): 키트 MIPT를 2-D로 풀어 OpenRCX 규칙·층별 RC를 만들고 흐름의 `estimated.spef`·`extracted.spef`와 STA에 씀. 같은 코어 DEF에서 Calibre SPEF와 끝점 slack 차 setup 최대 0.192 ns·hold 0.147 ns, 미검증 `wire-rc-zero` 닫고 `pex` 줄임
 
 index.json은 검사 대상 파일과 확인한 규약의 버전을 기록한다. SHA256은 파일 내용으로 계산한 식별값이다. 사람이 읽는 설명은 각 SPEC의 RFC 확인 항목에 둔다.

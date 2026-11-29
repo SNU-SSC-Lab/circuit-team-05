@@ -310,7 +310,7 @@ class UnverifiedListTests(unittest.TestCase):
         # side too, and the open-source chip LVS (asic-chip-lvs) matches on the GDS Calibre called CORRECT.
         # synth-vs-genus left on 2026-11-28: RTL ↔ Genus and RTL ↔ Yosys formally proven (golden/synth-20261128).
         self.assertEqual([i['id'] for i in self.items], [
-            'drc-unported-rules', 'drc-global-flags',
+            'drc-unported-rules', 'esd-marker-absent', 'drc-global-flags',
             'pnr-sta-vs-innovus-tempus', 'pex', 'pinmap-25'])
         for item in self.items:
             self.assertEqual(set(item), {'id', 'what', 'why', 'exit_evidence', 'allows_checks', 'docs'}, item['id'])
