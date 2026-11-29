@@ -10,7 +10,8 @@
 
 키트 Calibre DRC deck의 활성 규칙 209개 중 KLayout으로 옮기지 않은 규칙(`drc-rules.json`의 `implementation`이 `unported`)을 GDS마다 두 가지로 나눈다.
 
-- **위반 불가(impossible)**: 규칙이 읽는 층 중 일부가 이 GDS에 없어서, 도형이 어떻든 Calibre가 위반을 낼 수 없다. 예: CAP(53) 층이 없으면 `15.CAP.*`는 출력이 비어 있다.
+- **위반 불가(impossible)**: 규칙이 읽는 소자 층 중 일부가 이 GDS에 없어서, 도형이 어떻든 Calibre가 위반을 낼 수 없다. 예: CAP(53) 층이 없으면 `15.CAP.*`는 출력이 비어 있다.
+- **표시층 없음(marker_absent)**: ESD 소자(ESDI 26·ESDD 59)는 있는데 DRC 표시층 ESD(52)가 없어서만 출력이 빈다. Calibre도 검사하지 않으므로 위반 불가로 세지 않고 열린 항목 `esd-marker-absent`로 남긴다.
 - **위반 가능(possible)**: 그런 층 조합이 없다. 지금처럼 미검증(`drc-unported-rules`)으로 남는다.
 
 이것은 규칙을 옮긴 것이 아니다. 규칙의 판정을 KLayout이 하지 않는다. 입력 층이 없다는 사실만 쓴다.
@@ -19,13 +20,14 @@
 | --- | --- |
 | 분석한 규칙 | 활성 209개 전부(옮긴 규칙 포함) |
 | 판단할 수 없어 fail closed | 1개(`SKEW`, `DRAWN SKEW`) |
-| 17-pad SOP28 칩(흐름 출력)에서 미이식 85개 | 위반 불가 54개 · 위반 가능 31개 |
-| 코어(흐름 출력)에서 미이식 85개 | 위반 불가 58개 · 위반 가능 27개 |
-| Calibre golden 대조 | 2,894개 실행, 규칙 발동 8,765쌍, 어긋남 0 |
+| 17-pad SOP28 칩(흐름 출력)에서 미이식 85개 | 위반 불가(소자 없음) 38개 · 표시층 없음(ESD, 열린 항목) 16개 · 위반 가능 31개 |
+| 코어(흐름 출력)에서 미이식 85개 | 위반 불가 58개 · 표시층 없음 0개 · 위반 가능 27개 |
+| Calibre golden 대조 | 2,894개 실행, 규칙 발동 8,765쌍, 어긋남 0(간접 대조. 한계는 아래) |
+| 직접 증거 요청(wave6 C14, 서버 미전송) | 위반이 났던 fixture에서 층 하나만 지운 변형본 177개 |
 
 ## Why
 
-미이식 규칙 상당수는 우리 칩에 없는 소자·층(PIP 커패시터 CAP, BJT, 다이오드 DIODE, ESD 표시층)에 걸린다. 이 규칙들을 하나씩 KLayout으로 옮기면 품이 크고, 옮겨도 우리 칩에서는 늘 0건이다. 그런데 "옮기지 않았다"는 이유만으로 asic-drc가 계속 미검증으로 남는다. 반대로 칩에 실제로 있는 층에 걸린 규칙은 옮기거나 근거를 받아야 한다. 어느 규칙이 실제로 걸릴 수 있는지를 GDS마다 자동으로 가르면, 남은 일의 범위가 정확해진다. 새 층을 쓰는 설계가 들어오면 해당 규칙이 자동으로 다시 위반 가능이 된다.
+미이식 규칙 상당수는 우리 칩에 없는 소자(PIP 커패시터 CAP, BJT, 다이오드 DIODE)에 걸린다. ESD 규칙 16개는 소자는 있으나 DRC 표시층이 없어 Calibre도 적용하지 않는다(아래 "ESD 표시층"). 이 규칙들을 하나씩 KLayout으로 옮기면 품이 크고, 옮겨도 우리 칩에서는 늘 0건이다. 그런데 "옮기지 않았다"는 이유만으로 asic-drc가 계속 미검증으로 남는다. 반대로 칩에 실제로 있는 층에 걸린 규칙은 옮기거나 근거를 받아야 한다. 어느 규칙이 실제로 걸릴 수 있는지를 GDS마다 자동으로 가르면, 남은 일의 범위가 정확해진다. 새 층을 쓰는 설계가 들어오면 해당 규칙이 자동으로 다시 위반 가능이 된다.
 
 ## How
 
@@ -73,8 +75,8 @@ deck의 `LAYER` 줄, 유도층(`NAME = ...`), `DMACRO`, 규칙 본문을 층 식
 + census = drc_vacuity.census([{'gds': args.gds, 'top': args.top}])[0]   # layers.json
 + vacuity = drc_vacuity.verdicts(analysis, drc_vacuity.unported(catalog), drc_vacuity.present(census))
 - status = 'fail' if errors else 'incomplete'
-+ status = 'fail' if errors else 'pass' if (위반 가능 0 and ported 0) else 'incomplete'
-+ result: layers_present, unported_impossible{규칙: 없는 층}, unported_possible[규칙]
++ status = 'fail' if errors else 'pass' if (위반 가능 0 and 표시층 없음 0 and ported 0) else 'incomplete'
++ result: layers_present, unported_impossible{규칙: 없는 층}, unported_marker_absent{규칙: ESD(52)}, unported_possible[규칙]
 
   # scripts/asic/flow.py
 - checks['asic-drc'] = {'status': 'unsupported', 'detail': 'full NSPL rule coverage not yet qualified ...'}
@@ -82,7 +84,9 @@ deck의 `LAYER` 줄, 유도층(`NAME = ...`), `DMACRO`, 규칙 본문을 층 식
 ```
 
 - `asic-drc`: 코어와(칩 실행이면) 칩 GDS의 `drc_audit.py` 결과로 정한다. 하나라도 위반·오류면 `fail`. 모두 `pass`(구현 규칙 0건, 옮긴 규칙이 모두 verified, 미이식 규칙이 모두 위반 불가)면 `pass`. 그 밖은 지금처럼 `unsupported`이고, detail에 위반 가능 규칙 목록을 적는다. `unsupported`는 미검증 목록 `drc-unported-rules`의 `allows_checks`가 허용한다.
-- 요약(`drc-audit-*/summary.md`)에 "미이식 N개: 위반 불가 M개 · 위반 가능 K개", 위반 가능 규칙 목록, 없는 층별 위반 불가 규칙을 적는다.
+- 요약(`drc-audit-*/summary.md`)에 "미이식 N개: 위반 불가 M개 · 표시층 없음 E개 · 위반 가능 K개", 위반 가능 규칙 목록, 없는 층별 위반 불가·표시층 없음 규칙을 적는다.
+- 표시층 없음(`marker_absent`)이 하나라도 있으면 `drc_audit.py`는 `pass`가 아니다(`incomplete`). `asic-drc` detail에도 따로 적는다. 열린 항목 `esd-marker-absent`의 `allows_checks`도 `asic-drc`다.
+- 옮겼지만 Calibre 대조 전(`ported`)인 규칙이 생기면 `asic-drc`는 `unsupported`이고, `drc-unported-rules`가 이 경우도 허용한다(what에 적음, 지금 0개).
 - `asic.yml`의 따로 도는 코어·칩 감사 단계는 그대로다(같은 `drc_audit.py`이므로 같은 요약이 나온다). 흐름은 감사를 한 번 더 돌린다(코어 약 3초, 칩 약 11초).
 
 #### 변경 전
@@ -120,7 +124,10 @@ flowchart TD
 | 칩 `chip-openflow-20261128`, `chip-openflow17-20261128`, `chip-v2-20261128` | 같은 파일의 층 확인. 파일 sha256이 golden과 같은 GDS만 | 6개 |
 
 - 규칙마다 Calibre가 낸 위반 수 대신 "발동 여부"를 본다. 대상 규칙과 `other_rules`(대상 밖 규칙)를 모두 쓴다. 209개 규칙 전부를 대조한다(옮긴 규칙의 조건도 같은 분석이다).
-- 결과: 발동 8,765쌍(규칙 209, 즉 전부개) 중 "위반 불가"로 본 것 0. 분석이 "위반 불가"라 한 (GDS, 규칙) 쌍은 480,434개다.
+- 결과: 발동 8,765쌍(규칙 209개, 즉 전부) 중 "위반 불가"(표시층 없음 포함)로 본 것 0. 분석이 "위반 불가"라 한 (GDS, 규칙) 쌍은 480,434개다.
+- **이 대조의 한계.** 어긋남 0은 "Calibre가 위반을 낸 실행에서 분석도 위반 가능이라 했다"만 보여 준다. "층이 없으면 0"을 직접 증명하지는 않는다. 위반이 난 실행에 늘 함께 있는 층은 틀린 조건으로 들어가도 대조가 잡지 못한다. 2026-11-29 리뷰가 칩에서 위반 불가인 54개 규칙에 틀린 한 층 조건 2,251개를 넣어 보니 196개를 잡지 못했다(규칙당 발동 실행 1~39회, 거의 pending 한 묶음).
+- **직접 증거 요청(C14, 저장소 밖 `wave6/C14-vacuity/`, 아직 서버에 보내지 않음).** 위반이 났던 fixture에서 층 하나만 지운 변형본 177개다. (1) 54개 규칙 모두 표시층(CAP·BJT·DIODE·ESD)을 지운 변형본이 있고, 분석이 0이라 하는 (변형본, 규칙) 111건은 Calibre도 0이어야 한다. (2) 리뷰가 찾은 196건(대조가 못 잡는 (규칙, 층))은 그 층을 지워도 위반이 나는지 본다(probe 229개). 결과를 받으면 새 golden으로 넣고 시험이 0 주장을 Calibre와 직접 대조하게 한다.
+- **corpus 파일 확인 절차.** `drc-vacuity-corpus.json`의 층 목록은 우리 KLayout 결과이고, 해시는 GDS가 같다는 것만 묶는다. 층 목록 자체를 다시 확인하려면 기준점에서 아래 `corpus` 명령으로 다시 만들어 저장소 파일과 같은지 비교한다(다르면 기준점 PR로 고친다). 층을 더 넣는 변경은 대조를 약하게 하므로 CODEOWNERS 리뷰 대상이다.
 - 묶이지 않은 golden 항목이 하나라도 있으면 시험이 실패한다(층을 모르는 실행을 조용히 빼지 않는다).
 - `drc-vacuity-corpus.json`은 저장소 밖 GDS(변형본은 `--kit`으로 다시 만들 수 있다, 칩은 기준점 폴더)의 층 목록이다. golden이 아니라 우리 KLayout 결과이며, 해시로 golden에 묶인다. 다시 만드는 명령은 아래와 같다.
 
@@ -149,8 +156,8 @@ python scripts/asic/drc_vacuity.py gds --gds 칩.gds --top ternary8_sop28
 | `scripts/asic/flow.py` | `asic-drc`를 코어·칩 감사로 판정(`drc_decision`, `run_drc_audits`) |
 | `verification/asic/drc-vacuity.json` | 분석 결과(생성물) |
 | `verification/asic/drc-vacuity-corpus.json` | 변형본·칩 GDS 층 목록(생성물) |
-| `verification/reliability/**` | 대응표 DRC 행, 미검증 `drc-unported-rules` |
-| `tests/asic/test_drc_vacuity.py` | 연산 규칙, 분석 고정, Calibre 대조, 흐름 판정, KLayout 층 확인, `drc_audit.py` 끝까지 실행(키트·KLayout이 있을 때) |
+| `verification/reliability/**` | 대응표 DRC 행, 미검증 `drc-unported-rules`, 새 열린 항목 `esd-marker-absent` |
+| `tests/asic/test_drc_vacuity.py` | 연산 규칙, 표시층 없음 분류, 항 수 상한, 분석 고정, Calibre 대조, 흐름 판정, KLayout 층 확인, `drc_audit.py` 끝까지 실행(키트·KLayout이 있을 때) |
 | `.github/CODEOWNERS`, `docs/specs/*` | 새 파일 리뷰 요청, 이 SPEC |
 
 ## 합격 조건과 검증
@@ -178,10 +185,10 @@ python scripts/asic/drc_vacuity.py gds --gds 칩.gds --top ternary8_sop28
 ## 한계
 
 - **deck 해석은 우리 판단이다.** 연산마다 "비는 조건"은 SVRF 연산의 뜻에서 정했다(위 표). Calibre 대조는 "Calibre가 발동했는데 분석이 위반 불가"인 오류만 잡는다. 분석이 너무 넓게 "위반 가능"이라 하는 것은 안전 쪽이라 잡지 않는다.
-- **대조가 덮지 못하는 조건.** Calibre가 한 번도 발동하지 않은 규칙은 그 조건을 Calibre로 시험한 적이 없다. 발동한 규칙도 "이 층이 없으면 안 난다"를 직접 시험한 것은 아니고, 발동한 GDS마다 분석이 그 층들이 있다고 본 것만 확인한다.
+- **대조가 덮지 못하는 조건.** 209개 규칙 모두 Calibre가 한 번 이상 위반을 냈지만, 그것은 "발동한 실행에서 조건이 너무 강하지 않음"만 확인한다. "이 층이 없으면 안 난다"는 Calibre로 직접 시험하지 않았다(리뷰 측정: 틀린 조건 2,251개 중 196개 통과). 직접 증거는 C14 결과를 받은 뒤다.
 - **층 확인은 도형 유무만 본다.** 폭 0 PATH·면적 0 다각형도 "있음"으로 센다(안전 쪽). datatype을 가리지 않는다(deck과 같다).
 - **늘 위반 가능한 규칙.** PWELL은 PSUB(칩 전체 EXTENT)를 포함한다. 그래서 미이식 규칙 중 `1.PWL.bad1`은 `empty_when`이 비어 어느 GDS에서도 위반 불가가 되지 않는다. 옮겨야 한다(묶음 2).
-- **ESD 층 번호.** deck v1.1은 층 번호를 바꿨다(머리말: ESDI 109 → 26, ESD 26 → 52). 키트 GPIO가 들어간 칩에는 26번(ESDI) 도형이 38개 있고 52번(ESD)은 없다. 그래서 `19.IO.*`·`20.LU.*` 16개가 위반 불가다. deck이 읽는 대로의 판정이며 Calibre도 같은 칩에서 0건이다. GPIO가 예전 번호(26 = ESD)로 그려졌다면 ESD 규칙이 GPIO에 걸리지 않는 것은 키트 쪽 문제다. 이 SPEC은 판단하지 않는다.
+- **ESD 표시층.** 키트 설계규칙 v1.1 층 표에서 ESDI(26)는 ESD 이온주입 층, ESDD(59)는 ESD 소자 drain 전극, ESD(52)는 DRC에서만 쓰는 ESD 소자 영역 표시층이다(키트 layermap·tf·LVS·ANT·PEX deck, Assura도 같은 번호). 키트 GPIO에는 26번 도형 18개, ESDD 134개(모두 26번 안), 26번 안의 게이트 268개가 있고 52번은 0개다(2026-11-29 리뷰 측정). deck의 `EACT`·`ESD_*`는 모두 `AND ESD`이므로 Calibre도 우리 게이트도 GPIO의 ESD 소자에 `19.IO.*`·`20.LU.*` 16개를 적용하지 않는다. 같은 칩의 Calibre 0건은 이 규칙을 검사한 결과가 아니다. 17-pad 칩·28-pad 칩·v2 칩 두 판 모두 26·59는 있고 52는 없다. 그래서 이 16개는 소자가 없는 CAP·BJT·DIODE 규칙과 나눠 표시층 없음으로 보고, 열린 미검증 항목 `esd-marker-absent`로 남긴다(닫는 근거: 운영기관 답, 또는 52 표시층을 넣은 판의 Calibre 결과). 참고로 26번을 ESD로 보고 KLayout으로 비슷한 검사를 하면 GPIO에서 0건이었다(Calibre 근거 아님, 리뷰).
 
 ## RFC 확인
 

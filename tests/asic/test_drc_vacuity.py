@@ -129,9 +129,36 @@ class OperatorTests(unittest.TestCase):
         analysis = {'layers': {'A': 1, 'B': 2, 'C': 3},
                     'rules': {'X': {'empty_when': [['A'], ['B', 'C']]}, 'Y': {'empty_when': []}}}
         self.assertEqual(v.verdicts(analysis, ['X', 'Y'], {2, 3}),
-                         {'impossible': {'X': ['A(1)']}, 'possible': ['Y']})
-        self.assertEqual(v.verdicts(analysis, ['X'], {1, 2}), {'impossible': {}, 'possible': ['X']})
-        self.assertEqual(v.verdicts(analysis, ['X'], {1}), {'impossible': {'X': ['B(2)', 'C(3)']}, 'possible': []})
+                         {'impossible': {'X': ['A(1)']}, 'marker_absent': {}, 'possible': ['Y']})
+        self.assertEqual(v.verdicts(analysis, ['X'], {1, 2}), {'impossible': {}, 'marker_absent': {}, 'possible': ['X']})
+        self.assertEqual(v.verdicts(analysis, ['X'], {1})['impossible'], {'X': ['B(2)', 'C(3)']})
+        analysis['rules']['Z'] = {'empty_when': [[]]}                 # cannot come from the deck: refuse it
+        with self.assertRaises(ValueError):
+            v.verdicts(analysis, ['Z'], set())
+
+    def test_missing_esd_marker_with_esd_devices_is_not_impossible(self):
+        analysis = {'layers': {'ESD': 52, 'ESDI': 26, 'ESDD': 59, 'ACTi': 11},
+                    'rules': {'R': {'empty_when': [['ACTi'], ['ESD']]}}}
+        self.assertEqual(v.verdicts(analysis, ['R'], {11})['impossible'], {'R': ['ESD(52)']})        # no device
+        self.assertEqual(v.verdicts(analysis, ['R'], {11, 26})['marker_absent'], {'R': ['ESD(52)']})  # implant only
+        self.assertEqual(v.verdicts(analysis, ['R'], {11, 59})['marker_absent'], {'R': ['ESD(52)']})
+        self.assertEqual(v.verdicts(analysis, ['R'], {26})['impossible'], {'R': ['ACTi(11)']})        # real reason wins
+        self.assertEqual(v.verdicts(analysis, ['R'], {11, 26, 52})['possible'], ['R'])
+
+    def test_formula_limit_closes_the_rule_only(self):
+        original = v.FORMULA_LIMIT
+        try:
+            v.FORMULA_LIMIT = 2
+            result = rules('A AND B\nC AND D')     # each output has two terms; joining the outputs needs four
+        finally:
+            v.FORMULA_LIMIT = original
+        self.assertEqual(result['empty_when'], [])
+        self.assertTrue(result['fail_closed'])
+        try:
+            v.FORMULA_LIMIT = 2
+            self.assertEqual(rules('A AND B')['empty_when'], [['A'], ['B']])   # the limit itself is fine
+        finally:
+            v.FORMULA_LIMIT = original
 
 
 class CommittedAnalysisTests(unittest.TestCase):
@@ -167,6 +194,22 @@ class CommittedAnalysisTests(unittest.TestCase):
         self.assertEqual(self.analysis['layers']['CAP'], 53)
         self.assertEqual(self.analysis['layers']['ESD'], 52)
 
+    def test_esd_rules_on_the_chip_are_the_open_marker_item(self):
+        """The 17-pad chip has ESD devices (ESDI 26, ESDD 59) but no ESD marker (52): those 16 rules are
+        marker_absent, listed by the open item esd-marker-absent, and never counted as impossible."""
+        corpus = json.loads(v.CORPUS.read_text(encoding='utf-8'))
+        chip = next(r for r in corpus['gds'] if r['sha256'].startswith('181d5a48'))
+        self.assertTrue({26, 59} <= v.present(chip) and 52 not in v.present(chip))
+        result = v.verdicts(self.analysis, v.unported(CATALOG), v.present(chip))
+        marker = set(result['marker_absent'])
+        self.assertEqual(marker, {r for r in v.unported(CATALOG) if r.startswith(('19.IO', '20.LU'))})
+        self.assertEqual(len(marker), 16)
+        items = {i['id']: i for i in json.loads(
+            (ROOT/'verification/reliability/unverified.json').read_text(encoding='utf-8'))['items']}
+        for rule in marker:
+            self.assertIn(rule.split('.', 1)[1].split('.', 1)[1], items['esd-marker-absent']['what'], rule)
+        self.assertEqual((len(result['impossible']), len(result['possible'])), (38, 31))
+
     @unittest.skipUnless(os.environ.get('SSC_TEST_NSPL_KIT'), 'needs SSC_TEST_NSPL_KIT (unpacked kit folder)')
     def test_equals_the_kit_deck_analysis(self):
         v.validate(os.environ['SSC_TEST_NSPL_KIT'])
@@ -194,7 +237,10 @@ class CalibreCrossCheckTests(unittest.TestCase):
     def test_no_contradiction_with_calibre(self):
         self.assertEqual(self.result['contradictions'], [])
         self.assertGreaterEqual(self.result['fired_pairs'], 8765)
-        # Calibre fired every active rule somewhere, so every condition met at least one real verdict.
+        # Calibre fired every active rule somewhere. This shows only that no condition is too strong where Calibre
+        # fired; it does not prove "absent layers -> 0" (a layer present in every fired run of a rule can sit in its
+        # condition unnoticed: the 2026-11-29 review planted 2,251 wrong conditions on the 54 chip-impossible rules
+        # and 196 went through). Direct evidence: the wave-6 C14 Calibre request (layer-removed fixtures).
         self.assertEqual(self.result['fired_rules'], sorted(v.load()['rules']))
 
     def test_a_wrong_condition_is_caught(self):
@@ -217,6 +263,10 @@ class FlowDecisionTests(unittest.TestCase):
         self.assertEqual(drc_decision({'core': self.audit('fail', errors=2)})['status'], 'fail')
         self.assertEqual(drc_decision({'core': {'status': 'fail', 'error': 'no result.json'}})['status'], 'fail')
         self.assertEqual(drc_decision({})['status'], 'fail')
+        marker = dict(self.audit('incomplete'), unported_marker_absent={'19.IO.S3': ['ESD(52)']})
+        result = drc_decision({'chip': marker})
+        self.assertEqual((result['status'], result['unported_marker_absent']), ('unsupported', ['19.IO.S3']))
+        self.assertIn('esd-marker-absent', result['detail'])
 
 
 CENSUS_FIXTURE = r'''

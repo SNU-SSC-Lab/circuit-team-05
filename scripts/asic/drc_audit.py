@@ -2,8 +2,10 @@
 
 Unported rules are judged per GDS by the deck emptiness analysis (drc_vacuity.py, SPEC 0024): a rule whose
 input layers are absent from this GDS cannot fire here (`impossible`); the others stay unverified
-(`possible`). status: fail = geometry violation or error; pass = no violation, every ported rule verified
-and every unported rule impossible on this GDS; incomplete = otherwise."""
+(`possible`). A rule empty only because the ESD DRC marker (52) is missing while ESD devices (ESDI 26, ESDD 59)
+are drawn is `marker_absent`: Calibre does not check it either, and it stays open (esd-marker-absent).
+status: fail = geometry violation or error; pass = no violation, every ported rule verified and every unported
+rule impossible on this GDS; incomplete = otherwise."""
 import argparse
 import json
 import os
@@ -54,7 +56,7 @@ def main():
         if any(sha(p.read_bytes()) != result['implementation_hashes'][p.name] for p in inputs):
             raise ValueError('DRC implementation changed during the audit')
         states = state_counts(catalog, set(PORTS))
-        covered = not vacuity['possible'] and states['ported'] == 0
+        covered = not vacuity['possible'] and not vacuity['marker_absent'] and states['ported'] == 0
         result.update(status='fail' if geometry['errors'] or run.returncode else 'pass' if covered else 'incomplete',
                       gds_sha256=before, errors=geometry['errors'], tool_exit_code=run.returncode,
                       active_source_rules=len(catalog['rules']), geometry_ports=len(PORTS),
@@ -63,7 +65,8 @@ def main():
                       rule_states=states,
                       # SPEC 0024: unported rules that cannot fire here (absent layers) and those that can.
                       layers_present=sorted(drc_vacuity.present(census)),
-                      unported_impossible=vacuity['impossible'], unported_possible=vacuity['possible'])
+                      unported_impossible=vacuity['impossible'], unported_marker_absent=vacuity['marker_absent'],
+                      unported_possible=vacuity['possible'])
     except Exception as error:
         result['error'] = str(error)
     result['wall_seconds'] = round(time.monotonic()-started, 3)
@@ -83,13 +86,16 @@ def main():
                  f'구현만(ported) {states["ported"]}개\n\n')
     if 'unported_possible' in result:
         impossible, possible = result['unported_impossible'], result['unported_possible']
-        text += (f'미이식 규칙 {result["unported"]}개: 이 GDS에서 위반 불가 {len(impossible)}개(입력 층 없음) · '
-                 f'위반 가능 {len(possible)}개(미검증, `drc-unported-rules`)\n\n')
+        marker = result['unported_marker_absent']
+        text += (f'미이식 규칙 {result["unported"]}개: 이 GDS에서 위반 불가 {len(impossible)}개(소자 층 없음) · '
+                 f'표시층 없음 {len(marker)}개(ESD 소자는 있으나 Calibre도 검사하지 않음, 열린 항목 '
+                 f'`esd-marker-absent`) · 위반 가능 {len(possible)}개(미검증, `drc-unported-rules`)\n\n')
         if possible:
             text += '위반 가능(미검증): '+', '.join(possible)+'\n\n'
-        if impossible:
-            text += '위반 불가 근거(없는 층: 규칙):\n\n'
-            text += ''.join(f'- {line}\n' for line in drc_vacuity.describe({'impossible': impossible}))+'\n'
+        if impossible or marker:
+            text += '위반 불가·표시층 없음 근거(없는 층: 규칙):\n\n'
+            text += ''.join(f'- {line}\n' for line in drc_vacuity.describe(
+                {'impossible': impossible, 'marker_absent': marker}))+'\n'
     if result.get('error'):
         text += '실행 오류: '+result['error']+'\n'
     elif result['errors']:

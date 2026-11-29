@@ -301,8 +301,11 @@ class Analyzer:
         if not outputs and not trace.unknown:
             trace.unknown.add('no output statement')
         formula = ALWAYS
-        for value in outputs:
-            formula = both(formula, value)
+        try:
+            for value in outputs:
+                formula = both(formula, value)
+        except Unknown as error:  # a formula above FORMULA_LIMIT closes this rule, not the whole analysis
+            trace.unknown.add(str(error))
         if trace.unknown:
             formula = NEVER
         return {'source_line': entry['line'],
@@ -455,21 +458,36 @@ def load(path=ANALYSIS):
     return json.loads(Path(path).read_text(encoding='utf-8'))
 
 
+# DRC-only marker layers whose device is drawn on other layers (design rule v1.1 layer table: ESDI 26 "ESD
+# implant", ESDD 59 "ESD device drain electrode", ESD 52 "ESD device region for DRC"). A rule that is empty only
+# because the marker is missing while those device layers are present is `marker_absent`, not `impossible`:
+# Calibre does not check that device either (unverified esd-marker-absent).
+MARKERS = {'ESD': ('ESDI', 'ESDD')}
+
+
 def verdicts(analysis, rule_ids, present):
-    """Per rule: `impossible` with the absent layers that empty it, or `possible`.
+    """Per rule: `impossible` (a device layer it needs is absent), `marker_absent` (only a missing DRC marker
+    empties it while the marked device is drawn) with the absent layers, or `possible`.
 
     present: GDS layer numbers holding at least one polygon (any datatype)."""
     numbers = analysis['layers']
-    impossible, possible = {}, []
+    impossible, marker_absent, possible = {}, {}, []
+
+    def marker_only(term):
+        return any(name in MARKERS and any(numbers[d] in present for d in MARKERS[name]) for name in term)
+
     for rule in rule_ids:
-        terms = [term for term in analysis['rules'][rule]['empty_when']
-                 if all(numbers[name] not in present for name in term)]
-        if terms:
-            term = min(terms, key=lambda t: (len(t), t))
-            impossible[rule] = [f'{name}({numbers[name]})' for name in term]
+        conditions = analysis['rules'][rule]['empty_when']
+        if any(not term for term in conditions):
+            raise ValueError(f'{rule}: an empty layer set would make it impossible on every GDS')
+        terms = [term for term in conditions if all(numbers[name] not in present for name in term)]
+        real = [term for term in terms if not marker_only(term)]
+        if real or terms:
+            term = min(real or terms, key=lambda t: (len(t), t))
+            (impossible if real else marker_absent)[rule] = [f'{name}({numbers[name]})' for name in term]
         else:
             possible.append(rule)
-    return {'impossible': impossible, 'possible': sorted(possible)}
+    return {'impossible': impossible, 'marker_absent': marker_absent, 'possible': sorted(possible)}
 
 
 def unported(catalog):
@@ -477,11 +495,13 @@ def unported(catalog):
 
 
 def describe(result, limit=None):
-    """One Korean line per reason group: `CAP(53) 없음: 15.CAP.W2, ...`."""
+    """One Korean line per reason group: `CAP(53) 없음: 15.CAP.W2, ...`; marker_absent groups say so."""
     groups = {}
     for rule, absent in result['impossible'].items():
-        groups.setdefault(', '.join(absent), []).append(rule)
-    lines = [f'{reason} 없음: {", ".join(rules)}' for reason, rules in sorted(groups.items())]
+        groups.setdefault(', '.join(absent)+' 없음', []).append(rule)
+    for rule, absent in result.get('marker_absent', {}).items():
+        groups.setdefault(', '.join(absent)+' 표시층 없음(소자는 있음, 열린 항목 esd-marker-absent)', []).append(rule)
+    lines = [f'{reason}: {", ".join(rules)}' for reason, rules in sorted(groups.items())]
     return lines if limit is None else lines[:limit]
 
 
@@ -662,19 +682,25 @@ def _chip_runs(doc, drc_rules):
 
 
 def cross_check(analysis, runs, rule_ids=None):
-    """Calibre fired a rule the analysis calls impossible on that GDS = an analysis error."""
+    """Calibre fired a rule the analysis calls impossible on that GDS = an analysis error.
+
+    Limit: this only shows the conditions are not too strong where Calibre fired. It does not show directly
+    that a rule reports nothing once its layers are gone: a layer present in every fired run of a rule can be
+    wrongly named in its condition without any contradiction (the 2026-11-29 review planted such conditions:
+    196 of 2,251 on the rules impossible on the chip went unnoticed). Direct evidence: wave-6 C14 request."""
     rule_ids = sorted(analysis['rules']) if rule_ids is None else rule_ids
     contradictions, fired_pairs, impossible_pairs = [], 0, 0
     fired_rules = set()
     for run in runs:
         result = verdicts(analysis, rule_ids, run['present'])
-        impossible_pairs += len(result['impossible'])
+        claimed = dict(result['impossible'], **result['marker_absent'])  # both claim Calibre reports nothing
+        impossible_pairs += len(claimed)
         for rule in sorted(run['fired'] & set(rule_ids)):
             fired_pairs += 1
             fired_rules.add(rule)
-            if rule in result['impossible']:
+            if rule in claimed:
                 contradictions.append(f'{run["source"]}/{run["gds"]}: Calibre fired {rule}, analysis says '
-                                      f'impossible ({", ".join(result["impossible"][rule])} absent)')
+                                      f'impossible ({", ".join(claimed[rule])} absent)')
     return {'runs': len(runs), 'fired_pairs': fired_pairs, 'fired_rules': sorted(fired_rules),
             'impossible_pairs': impossible_pairs, 'contradictions': contradictions}
 
@@ -709,7 +735,8 @@ def main(argv=None):
         record = census([{'gds': args.gds, 'top': args.top}])[0]
         result = verdicts(analysis, rules, present(record))
         print(json.dumps({'top': record['top'], 'layers': record['layers'], 'rules': len(rules),
-                          'impossible': len(result['impossible']), 'possible': result['possible']}, indent=1))
+                          'impossible': len(result['impossible']), 'marker_absent': sorted(result['marker_absent']),
+                          'possible': result['possible']}, indent=1))
         print('\n'.join(describe(result)))
     elif args.command == 'census':
         records = census([{'gds': g} for g in args.gds], geometry_hash=args.hash)

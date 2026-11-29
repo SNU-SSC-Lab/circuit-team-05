@@ -308,7 +308,7 @@ class UnverifiedListTests(unittest.TestCase):
         # the remaining gap (pad-internal devices on the open-source side) is gpio-internal-lvs.
         # synth-vs-genus left on 2026-11-28: RTL ↔ Genus and RTL ↔ Yosys formally proven (golden/synth-20261128).
         self.assertEqual([i['id'] for i in self.items], [
-            'drc-unported-rules', 'drc-global-flags', 'gpio-internal-lvs',
+            'drc-unported-rules', 'esd-marker-absent', 'drc-global-flags', 'gpio-internal-lvs',
             'pnr-sta-vs-innovus-tempus', 'pex', 'wire-rc-zero', 'pinmap-25'])
         for item in self.items:
             self.assertEqual(set(item), {'id', 'what', 'why', 'exit_evidence', 'allows_checks', 'docs'}, item['id'])

@@ -103,20 +103,26 @@ def drc_decision(audits):
 
     fail: a geometry violation or audit error on any GDS. pass: every GDS passed (implemented rules 0, all
     ported rules verified, every unported rule impossible there for lack of its input layers, SPEC 0024).
-    unsupported: otherwise; the detail names the unported rules that can fire (unverified drc-unported-rules)."""
+    unsupported: otherwise; the detail names the unported rules that can fire (unverified drc-unported-rules),
+    the rules only a missing ESD marker empties (esd-marker-absent) and ported rules not yet verified."""
     failed = [f'{name}: {a.get("error") or str(a.get("errors")) + " violation markers"}'
               for name, a in audits.items() if a.get('status') not in ('pass', 'incomplete')]
     if not audits or failed:
         return {'status': 'fail', 'detail': '; '.join(failed) or 'no DRC audit ran'}
     possible = sorted({rule for a in audits.values() for rule in a.get('unported_possible', [])})
     parts = [f'{name}: 미이식 {a["unported"]} = 위반 불가 {len(a["unported_impossible"])} + '
-             f'위반 가능 {len(a["unported_possible"])}' for name, a in audits.items()]
+             f'표시층 없음 {len(a.get("unported_marker_absent", {}))} + 위반 가능 {len(a["unported_possible"])}'
+             for name, a in audits.items()]
+    marker = sorted({rule for a in audits.values() for rule in a.get('unported_marker_absent', {})})
     ported = {name: a['rule_states']['ported'] for name, a in audits.items() if a['rule_states']['ported']}
     result = {'status': 'pass' if all(a['status'] == 'pass' for a in audits.values()) else 'unsupported',
-              'unported_possible': possible, 'audits': {name: f'drc-audit-{name}/summary.md' for name in audits}}
+              'unported_possible': possible, 'unported_marker_absent': marker,
+              'audits': {name: f'drc-audit-{name}/summary.md' for name in audits}}
     detail = '; '.join(parts)
     if possible:
         detail += '; 위반 가능(미검증): '+', '.join(possible)
+    if marker:
+        detail += '; ESD 표시층 없음(열린 항목 esd-marker-absent): '+', '.join(marker)
     if ported:
         detail += f'; 옮겼지만 Calibre 대조 전: {ported}'
     result['detail'] = detail[:1500]
