@@ -1,9 +1,9 @@
-# SPEC 0024 DRC 미이식 규칙의 층 부재 판정
+# SPEC 0025 DRC 미이식 규칙의 층 부재 판정
 
-- 상태: 구현·로컬 검증. `main`(16c6f59) 위의 `feat/drc-vacuity`.
+- 상태: 구현·로컬 검증. `main`(1d312b2) 위의 `feat/drc-vacuity`.
 - 작성일: 2026-11-29.
 - 관련 규약: RFC 0001 HW01~HW06, RFC 0002 DOC01~DOC04·PR01·AUTO01.
-- 번호: 묶음 3(active·poly·implant·contact)이 0022를 쓰므로 비웠다.
+- 번호: 묶음 3(active·poly·implant·contact)이 0022를, GPIO 패드·칩 LVS(#26)가 0024를 써서 0025다.
 - 승인: 2026-11-28 도재겸(미이식 규칙을 하나씩 옮기는 대신 GDS마다 위반이 나올 수 없음을 증명하는 방식).
 
 ## What

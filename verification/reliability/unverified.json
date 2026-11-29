@@ -5,18 +5,18 @@
     {
       "id": "drc-unported-rules",
       "what": "Calibre DRC deck 활성 209개 중 KLayout으로 옮기지 않은 85개 규칙(drc-rules.json의 implementation이 unported인 규칙) 가운데, 검사하는 GDS에 입력 층이 있어 위반이 나올 수 있는 규칙(위반 가능). 17-pad 칩 ternary8_sop28에서 31개, 코어 v_ternary8_top에서 27개. 옮겼지만 Calibre 대조 전(ported)인 규칙이 생기면 그것도 이 항목이 asic-drc를 unsupported로 허용한다(지금 0개)",
-      "why": "well 전위·연결 조건, tap 거리, active·poly·implant의 edge 조건, ESD·guard ring, 칩에 없는 소자(CAP·BJT·diode)처럼 단순 폭·간격으로 옮길 수 없는 규칙이 남아 있다. 옮긴 124개만 Calibre golden과 판정이 일치한다(넓은 금속의 조건부 간격·via 둘러싸기·via 배열·PAD 간격 17개는 2026-11-28 SPEC 0021, SKEW·POLY2 저항 11개는 SPEC 0023에서 옮김). 2026-11-28 남은 85개 규칙 모두 fixture의 Calibre 판정을 받았다(golden/drc-unported-20261128, 남은 DRC fixture 478개 중 ACUTE·NONSIMPLE 7개를 뺀 471개, 정의는 scripts/asic/drc_cases_pending.py). KLayout 판정이 아직 없다. 2026-11-29 SPEC 0024: deck 식에서 규칙마다 \"이 층들이 없으면 출력이 빈다\"를 구해(verification/asic/drc-vacuity.json), GDS마다 없는 층으로 미이식 규칙을 나눈다. 17-pad 칩(sha256 181d5a48…): 옮긴 규칙 124 + 위반 불가(소자 없음) 38(CAP 14·BJT 14·DIODE 10개 규칙) + 위반 불가(ESD 표시층 없음, 열린 항목 esd-marker-absent) 16 + 위반 가능 31(남은 일). 코어(fde9f6f9…): 124 + 위반 불가(소자 없음) 58(ESD 소자 층도 없고 POLY2·LVSD가 없어 7.CONT.S6·S7·S8·E4 포함) + 위반 가능 27. 위반 불가는 옮긴 것이 아니다. KLayout이 그 규칙을 판정하지 않고, 입력 층이 없다는 사실만 쓴다. 이 분석은 저장소의 Calibre golden 전부(fixture·변형본·칩, 실행 2,894개)에서 Calibre가 발동한 규칙을 위반 불가로 본 적이 없다(tests/asic/test_drc_vacuity.py). 대조의 한계: 어긋남 0은 \"Calibre가 위반을 낸 실행에서 분석도 위반 가능이라 했다\"만 보여 준다. \"층이 없으면 0\"을 Calibre로 직접 증명하지는 않는다. 2026-11-29 리뷰가 칩에서 위반 불가인 54개 규칙에 틀린 한 층 조건 2,251개를 일부러 넣어 보니 196개를 대조가 잡지 못했다(발동 실행에 늘 함께 있는 층). 직접 증거는 층을 지운 fixture의 Calibre 요청(wave6 C14)으로 받는다.",
-      "exit_evidence": "검사하는 코어·칩 GDS에서 위반 가능한 미이식 규칙을 모두 옮기고(ported) 기준점에서 그 fixture의 Calibre golden을 받아 verified가 된 기록. 그러면 asic-drc가 pass가 된다(SPEC 0024). 새 층을 쓰는 설계가 들어오면 그 층의 규칙이 다시 위반 가능이 된다",
+      "why": "well 전위·연결 조건, tap 거리, active·poly·implant의 edge 조건, ESD·guard ring, 칩에 없는 소자(CAP·BJT·diode)처럼 단순 폭·간격으로 옮길 수 없는 규칙이 남아 있다. 옮긴 124개만 Calibre golden과 판정이 일치한다(넓은 금속의 조건부 간격·via 둘러싸기·via 배열·PAD 간격 17개는 2026-11-28 SPEC 0021, SKEW·POLY2 저항 11개는 SPEC 0023에서 옮김). 2026-11-28 남은 85개 규칙 모두 fixture의 Calibre 판정을 받았다(golden/drc-unported-20261128, 남은 DRC fixture 478개 중 ACUTE·NONSIMPLE 7개를 뺀 471개, 정의는 scripts/asic/drc_cases_pending.py). KLayout 판정이 아직 없다. 2026-11-29 SPEC 0025: deck 식에서 규칙마다 \"이 층들이 없으면 출력이 빈다\"를 구해(verification/asic/drc-vacuity.json), GDS마다 없는 층으로 미이식 규칙을 나눈다. 17-pad 칩(sha256 181d5a48…): 옮긴 규칙 124 + 위반 불가(소자 없음) 38(CAP 14·BJT 14·DIODE 10개 규칙) + 위반 불가(ESD 표시층 없음, 열린 항목 esd-marker-absent) 16 + 위반 가능 31(남은 일). 코어(fde9f6f9…): 124 + 위반 불가(소자 없음) 58(ESD 소자 층도 없고 POLY2·LVSD가 없어 7.CONT.S6·S7·S8·E4 포함) + 위반 가능 27. 위반 불가는 옮긴 것이 아니다. KLayout이 그 규칙을 판정하지 않고, 입력 층이 없다는 사실만 쓴다. 이 분석은 저장소의 Calibre golden 전부(fixture·변형본·칩, 실행 2,894개)에서 Calibre가 발동한 규칙을 위반 불가로 본 적이 없다(tests/asic/test_drc_vacuity.py). 대조의 한계: 어긋남 0은 \"Calibre가 위반을 낸 실행에서 분석도 위반 가능이라 했다\"만 보여 준다. \"층이 없으면 0\"을 Calibre로 직접 증명하지는 않는다. 2026-11-29 리뷰가 칩에서 위반 불가인 54개 규칙에 틀린 한 층 조건 2,251개를 일부러 넣어 보니 196개를 대조가 잡지 못했다(발동 실행에 늘 함께 있는 층). 직접 증거는 층을 지운 fixture의 Calibre 요청(wave6 C14)으로 받는다.",
+      "exit_evidence": "검사하는 코어·칩 GDS에서 위반 가능한 미이식 규칙을 모두 옮기고(ported) 기준점에서 그 fixture의 Calibre golden을 받아 verified가 된 기록. 그러면 asic-drc가 pass가 된다(SPEC 0025). 새 층을 쓰는 설계가 들어오면 그 층의 규칙이 다시 위반 가능이 된다",
       "allows_checks": ["asic-drc"],
-      "docs": ["docs/specs/0019-merge-gate.md", "docs/specs/0024-drc-vacuity.md", "docs/verification/nspl-drc-rule-audit.md", "verification/asic/drc-rules.json", "verification/reliability/golden/drc-unported-20261128/README.md"]
+      "docs": ["docs/specs/0019-merge-gate.md", "docs/specs/0025-drc-vacuity.md", "docs/verification/nspl-drc-rule-audit.md", "verification/asic/drc-rules.json", "verification/reliability/golden/drc-unported-20261128/README.md"]
     },
     {
       "id": "esd-marker-absent",
       "what": "ESD·latch-up 규칙 16개(19.IO.W1·W2·W4·S1·S2·S3·E1·E2, 20.LU.W1·W2·S1·S2·S3·S4·E1·E2): 칩의 키트 GPIO에 ESD 소자는 있으나 deck의 ESD 표시층(52)이 없어 Calibre도 우리 게이트도 이 규칙을 적용하지 않는다",
-      "why": "키트 설계규칙 v1.1 층 표에서 ESDI(26)는 ESD 이온주입 층, ESDD(59)는 ESD 소자 drain 전극, ESD(52)는 DRC에서만 쓰는 ESD 소자 영역 표시층이다(키트 layermap·tf·LVS·ANT·PEX deck, Assura도 같은 번호). deck의 EACT·ESD_* 유도층은 모두 ESD(52)와 AND이므로 52가 없으면 19.IO·20.LU의 출력이 빈다. 키트 GPIO(ETRI_NSPL_GPIO_250610.gds)에는 26번 도형 18개, ESDD(59) 134개(모두 26번 안), 26번 안의 게이트(ACT∧POLY1) 268개가 있고 52번은 0개다(2026-11-29 리뷰 측정). 17-pad 칩·28-pad 칩·v2 칩 두 판 모두 26·59는 있고 52는 없다. 그래서 같은 칩의 Calibre 0건은 이 규칙들을 검사한 결과가 아니다. 층 부재 판정(SPEC 0024)은 이 16개를 소자가 없는 규칙(CAP·BJT·DIODE)과 나눠 marker_absent로 보고, asic-drc를 pass로 만들지 않는다. 참고: 26번을 ESD로 보고 KLayout으로 19.IO.W3·S3·S1·E2와 비슷한 검사를 하면 GPIO에서 0건이었다(Calibre 근거 아님)",
+      "why": "키트 설계규칙 v1.1 층 표에서 ESDI(26)는 ESD 이온주입 층, ESDD(59)는 ESD 소자 drain 전극, ESD(52)는 DRC에서만 쓰는 ESD 소자 영역 표시층이다(키트 layermap·tf·LVS·ANT·PEX deck, Assura도 같은 번호). deck의 EACT·ESD_* 유도층은 모두 ESD(52)와 AND이므로 52가 없으면 19.IO·20.LU의 출력이 빈다. 키트 GPIO(ETRI_NSPL_GPIO_250610.gds)에는 26번 도형 18개, ESDD(59) 134개(모두 26번 안), 26번 안의 게이트(ACT∧POLY1) 268개가 있고 52번은 0개다(2026-11-29 리뷰 측정). 17-pad 칩·28-pad 칩·v2 칩 두 판 모두 26·59는 있고 52는 없다. 그래서 같은 칩의 Calibre 0건은 이 규칙들을 검사한 결과가 아니다. 층 부재 판정(SPEC 0025)은 이 16개를 소자가 없는 규칙(CAP·BJT·DIODE)과 나눠 marker_absent로 보고, asic-drc를 pass로 만들지 않는다. 참고: 26번을 ESD로 보고 KLayout으로 19.IO.W3·S3·S1·E2와 비슷한 검사를 하면 GPIO에서 0건이었다(Calibre 근거 아님)",
       "exit_evidence": "운영기관(ETRI)의 답(키트 GPIO의 ESD 소자에 ESD 표시층 없이 제출해도 되는지, 또는 19.IO·20.LU를 적용하지 않는 이유), 또는 GPIO의 ESD 소자 영역에 52 표시층을 넣은 판의 Calibre DRC 결과",
       "allows_checks": ["asic-drc"],
-      "docs": ["docs/specs/0024-drc-vacuity.md", "verification/asic/drc-vacuity.json"]
+      "docs": ["docs/specs/0025-drc-vacuity.md", "verification/asic/drc-vacuity.json"]
     },
     {
       "id": "drc-global-flags",
@@ -25,14 +25,6 @@
       "exit_evidence": "PHRI·NODRC 층과 NODRC 아래의 grid 밖 꼭짓점 fixture를 Calibre로 판정해, RUNTIME WARNINGS가 KLayout 입력 오류와 같은 곳에서 나는지 확인. 스스로 건너는 PATH, 같은 방향 keyhole, 오목 예각 V홈, 반대 방향 고리의 꼭짓점·변 맞닿음 fixture의 Calibre 경고·거부가 KLayout 판정·입력 오류와 같은지 확인",
       "allows_checks": ["asic-drc"],
       "docs": ["docs/specs/0023-drc-port-batch4.md", "docs/verification/nspl-drc-rule-audit.md", "verification/asic/drc-rules.json", "verification/reliability/golden/drc-unported-20261128/README.md"]
-    },
-    {
-      "id": "gpio-internal-lvs",
-      "what": "GPIO·ESD pad 셀 내부의 트랜지스터·저항·ESD 소자 LVS",
-      "why": "오픈소스 흐름은 pad 내부 소자를 추출·대조하지 않고 연결성 검사만 한다. ETRI 검증 셀로 처리한다는 근거는 QnA #1125·#952. 상용 쪽은 확인됐다: 키트 GPIO 9종의 Virtuoso auCdl 원회로 CDL ↔ 키트 GDS Calibre LVS 9/9 CORRECT(header에 VIRTUAL CONNECT NAME \"VDD\" \"VSS\" 한 줄, deck 무수정), 오픈소스 흐름 SOP28 칩 Calibre LVS CORRECT(패드 내부 포함, golden/lvs-20261128). 오픈소스 쪽 패드 내부 소자 LVS는 아직 없다.",
-      "exit_evidence": "같은 GPIO CDL(K1)로 오픈소스(KLayout 추출 + Netgen) 패드 셀 LVS 9/9 일치와, 그것을 넣은 오픈소스 칩 LVS가 같은 칩 GDS의 Calibre 칩 LVS와 같은 판정인 기록, 또는 pad 내부 LVS를 요구하지 않는다는 담당 기관의 서면 답",
-      "allows_checks": ["asic-chip-lvs"],
-      "docs": ["docs/specs/0017-rtl-to-gds.md", "docs/specs/0019-merge-gate.md", "verification/reliability/golden/lvs-20261128/README.md"]
     },
     {
       "id": "pnr-sta-vs-innovus-tempus",

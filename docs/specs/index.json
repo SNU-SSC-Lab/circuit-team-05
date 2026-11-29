@@ -496,7 +496,40 @@
       "kind": "implementation"
     },
     {
-      "path": "docs/specs/0024-drc-vacuity.md",
+      "path": "docs/specs/0024-gpio-chip-lvs.md",
+      "targets": [
+        "docs/specs/index.json",
+        "docs/specs/README.md",
+        "docs/specs/0019-merge-gate.md",
+        ".gitattributes",
+        ".github/CODEOWNERS",
+        "scripts/asic/extract.py",
+        "scripts/asic/lvs_reduce.py",
+        "scripts/asic/qualify_cells.py",
+        "scripts/asic/chip_lvs.py",
+        "scripts/asic/flow.py",
+        "verification/asic/netgen_setup.tcl",
+        "verification/asic/cell-qualification.json",
+        "verification/asic/gpio-qualification.json",
+        "verification/reliability/**",
+        "tests/asic/**",
+        "docs/verification/rtl-to-gds-guide.md",
+        "docs/verification/drc-lvs-handoff.md"
+      ],
+      "rfcs": [
+        {
+          "path": "docs/rfcs/0001-ternary8-interface.md",
+          "sha256": "4980e70fd29438444380088f97e10ff0278cd64da5a899aec199621bfd0fb073"
+        },
+        {
+          "path": "docs/rfcs/0002-collaboration.md",
+          "sha256": "b92320a3a1da78948117cf0f767bc673b1f242ec753015a191483a53d2cce3bf"
+        }
+      ],
+      "kind": "implementation"
+    },
+    {
+      "path": "docs/specs/0025-drc-vacuity.md",
       "targets": [
         "docs/specs/index.json",
         "scripts/asic/drc_vacuity.py",

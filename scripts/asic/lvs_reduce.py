@@ -33,6 +33,31 @@ series MOS sharing one gate merged into one longer device) is not done, and
 parallel MOS are merged only when L is equal. Both can only turn a Calibre
 match into a mismatch, never the other way.
 
+Resistors and diodes (kit deck devices R(P2RES), D(PDIODE), D(NDIODE), lines 315-318
+and 341-355) are read from both the CDL form ``RR1 a b $[p2res] m=1 w=4u l=24u`` and the
+extractor's ``R$1 a b p2res W=4u L=24u`` and written as ``<name> a b <model> W=.. L=..``:
+
+4. ``m=n`` multiplies W, as for MOS. Calibre matched the kit PANA source
+   ``D... pdiode m=12 w=10u l=10u`` with one layout diode of W=120u L=10u (C4c,
+   golden/gpio-lvs-20261128).
+5. ``LVS REDUCE PARALLEL RESISTORS YES`` (line 80): resistors of one model between
+   the same two nets with the same L become one with the W summed (C4c PANA: ten
+   layout resistors W=2u L=10u matched the source W=20u L=10u). Different L stay apart.
+6. ``LVS REDUCE PARALLEL DIODES NO`` (line 78): diodes are never merged.
+   ``LVS REDUCE SERIES RESISTORS YES`` (line 81) is not done here. Netgen itself
+   merges series resistors whose W and L are equal (12u+12u matches one 24u), the
+   same direction as the deck; series resistors with different W or L stay apart
+   (stricter than the deck).
+
+CDL details of the Virtuoso auCdl netlists are read as Calibre reads them: a bare
+``.PARAM`` line is skipped, ``/`` in a subcircuit call is a space (``LVS SPICE SLASH IS
+SPACE YES`` in the Calibre report). Elements other than M, R, D and X stop with an error.
+
+``flatten_top`` expands every subcircuit call below that top into one flat
+subcircuit before reducing, so the hierarchical source and the flat layout reduce
+the same parallel groups. Inner nets and devices get the instance path (``XI1/net3``,
+``MNM0/XI1``); a name that already holds ``/`` stops with an error.
+
 Names are compared without case, like Netgen. Two spellings of one name that
 differ only in case in one subcircuit (net, instance, or .GLOBAL name) or two
 spellings of one model name stop with an error instead of being guessed. Only
@@ -54,6 +79,9 @@ SUFFIXES = ('_chain', '_chain_gate')
 # The ordinary 5 V core MOS that extract.py and the kit CDL use. netgen_setup.tcl sets W/L
 # tolerance 0 on exactly these classes; any other model would keep Netgen's 1 %, so stop.
 MODELS = {'nmos4', 'pmos4'}
+# Kit deck resistor and diode models the extractor writes and the GPIO CDL uses (netgen_setup.tcl
+# sets the same W/L tolerance 0 on them).
+PASSIVE = {'r': {'p2res'}, 'd': {'pdiode', 'ndiode'}}
 
 
 def number(text):
@@ -111,6 +139,7 @@ class Subckt:
         self.header = header
         self.ports = set(header.split()[2:])
         self.mos = []
+        self.passive = []
         self.other = []
         self.fixed = set()
 
@@ -118,8 +147,9 @@ class Subckt:
 def check_spelling(cell, global_nets):
     """Netgen reads names without case. One spelling per name, or stop."""
     nets = list(cell.ports) + [d[r] for d in cell.mos for r in ('d', 'g', 's', 'b')]
+    nets += [d[r] for d in cell.passive for r in ('a', 'b')]
     nets += list(cell.fixed) + list(global_nets)
-    instances = [d['name'] for d in cell.mos] + [line.split()[0] for line in cell.other]
+    instances = [d['name'] for d in cell.mos + cell.passive] + [line.split()[0] for line in cell.other]
     for kind, names in (('net', nets), ('instance', instances)):
         spellings = {}
         for name in names:
@@ -155,24 +185,33 @@ def parse(lines):
             outside.append(line)
         elif key == '.end':
             continue
+        elif key == '.param' and len(words) == 1:
+            continue  # auCdl writes an empty .PARAM line; anything after it would be a parameter
         elif key.startswith('.'):
             raise ValueError('unsupported SPICE statement: '+line)
         elif current is None:
             raise ValueError('device outside a subcircuit: '+line)
         elif key[0] == 'm':
             current.mos.append(mos(words))
-        else:
-            # Subcircuit calls and any non-MOS device are kept verbatim and
-            # every net they name is fixed (never a chain-internal net).
-            current.other.append(line)
+        elif key[0] in PASSIVE:
+            device = passive(words)
+            current.passive.append(device)
+            current.fixed |= {device['a'], device['b']}
+        elif key[0] == 'x':
+            # Subcircuit calls are kept (with CDL's '/' read as a space) and every
+            # net they name is fixed (never a chain-internal net).
+            words = [w for w in words if w != '/']
+            current.other.append(' '.join(words))
             current.fixed |= {w for w in words[1:] if '=' not in w}
+        else:
+            raise ValueError('unsupported element (only M, R, D and X): '+line)
     if current is not None:
         raise ValueError('missing .ENDS')
     models = {}
     for cell in cells:
         check_spelling(cell, global_nets)
         cell.fixed |= global_nets
-        for device in cell.mos:
+        for device in cell.mos + cell.passive:
             models.setdefault(device['model'].casefold(), set()).add(device['model'])
     mixed = sorted(sorted(s) for s in models.values() if len(s) > 1)
     if mixed:
@@ -207,6 +246,52 @@ def mos(words):
     if w <= 0 or length <= 0:
         raise ValueError('W and L must be positive: '+' '.join(words))
     return {'name': name, 'd': d, 'g': g, 's': s, 'b': b, 'model': model, 'w': w * m, 'l': length}
+
+
+def passive(words):
+    """R(P2RES) or D(PDIODE/NDIODE): name, two nets, model (or CDL $[model]), W/L/M only."""
+    if len(words) < 4:
+        raise ValueError('short resistor/diode line: '+' '.join(words))
+    name, a, b, model = words[:4]
+    bracket = re.fullmatch(r'\$\[([^\]]+)\]', model)
+    model = bracket[1] if bracket else model
+    kind = name[0].lower()
+    if '=' in model or model.casefold() not in PASSIVE[kind]:
+        raise ValueError(f'only {sorted(PASSIVE[kind])} are qualified for {kind.upper()} lines: '+' '.join(words))
+    values = {}
+    for word in words[4:]:
+        if '=' not in word:
+            raise ValueError('unsupported resistor/diode parameter: '+word)
+        key, value = word.split('=', 1)
+        key = key.upper()
+        if key in values or key not in ('W', 'L', 'M'):
+            raise ValueError('resistor/diode takes W, L and M once each: '+' '.join(words))
+        values[key] = value
+    if 'W' not in values or 'L' not in values:
+        raise ValueError('resistor/diode needs W and L: '+' '.join(words))
+    m = number(values.get('M', '1'))
+    if m != m.to_integral_value() or m < 1:
+        raise ValueError('m must be a positive integer: '+' '.join(words))
+    w, length = number(values['W']), number(values['L'])
+    if w <= 0 or length <= 0:
+        raise ValueError('W and L must be positive: '+' '.join(words))
+    return {'name': name, 'kind': kind, 'a': a, 'b': b, 'model': model, 'w': w * m, 'l': length}
+
+
+def merge_resistors(devices):
+    """REDUCE PARALLEL RESISTORS: same model, same two nets and L -> W summed. Diodes never merge."""
+    merged, order = {}, []
+    for index, device in enumerate(devices):
+        if device['kind'] == 'r':
+            key = ('r', device['model'], device['l'], frozenset((device['a'], device['b'])))
+        else:
+            key = ('d', index)
+        if key in merged:
+            merged[key]['w'] += device['w']
+        else:
+            merged[key] = dict(device)
+            order.append(key)
+    return [merged[key] for key in order]
 
 
 def merge_parallel(devices):
@@ -292,7 +377,8 @@ def reduce_cell(cell):
             groups[key] = {'model': first['model'], 'b': first['b'], 'ends': ends,
                            'members': members, 'name': first['name'], 'count': 1}
             order.append(key)
-    names = {d['name'].casefold() for d in cell.mos} | {line.split()[0].casefold() for line in cell.other}
+    names = {d['name'].casefold() for d in cell.mos + cell.passive}
+    names |= {line.split()[0].casefold() for line in cell.other}
     nets = {net.casefold() for net in set(cell.ports) | cell.fixed
             | {d[r] for d in cell.mos for r in ('d', 'g', 's', 'b')}}
     lines = [cell.header]
@@ -308,10 +394,15 @@ def reduce_cell(cell):
             element = fresh(f'{link}_{index}', names)
             lines.append(f"{element} {node} {gate} {node} {chain['b']} {chain['model']}_chain_gate "
                          f"W={micron(width * chain['count'])} L={micron(length)}")
+    passives = merge_resistors(cell.passive)
+    for device in passives:
+        lines.append(f"{device['name']} {device['a']} {device['b']} {device['model']} "
+                     f"W={micron(device['w'])} L={micron(device['l'])}")
     lines += cell.other
     lines.append('.ENDS')
     return lines, {'mos_in': len(cell.mos), 'mos_after_parallel': len(devices),
-                   'chains': sum(g['count'] for g in groups.values()), 'chain_groups': len(order)}
+                   'chains': sum(g['count'] for g in groups.values()), 'chain_groups': len(order),
+                   'passive_in': len(cell.passive), 'passive_after_parallel': len(passives)}
 
 
 def fresh(base, used):
@@ -324,8 +415,70 @@ def fresh(base, used):
     return name
 
 
-def reduce_netlist(source, target):
+def flatten(cells, top, global_nets):
+    """One subcircuit holding every device below ``top``; unknown or recursive calls stop."""
+    table = {}
+    for cell in cells:
+        name = cell.header.split()[1]
+        if name.casefold() in table:
+            # Same rule as without flattening: never pick one of two definitions silently.
+            raise ValueError('duplicate .SUBCKT: '+name)
+        table[name.casefold()] = cell
+    if top.casefold() not in table:
+        raise ValueError('flatten: no .SUBCKT '+top)
+    globals_ = {name.casefold() for name in global_nets}
+    root = table[top.casefold()]
+    flat = Subckt(root.header)
+
+    def plain(name):
+        if '/' in name:
+            raise ValueError('flatten: name already holds "/": '+name)
+        return name
+
+    def walk(cell, mapping, path, stack):
+        def net(name):
+            key = plain(name).casefold()
+            if key in globals_:
+                return name
+            if key in mapping:
+                return mapping[key]
+            return f'{path}/{name}' if path else name
+
+        def device_name(name):
+            return f'{plain(name)}/{path}' if path else plain(name)
+
+        for device in cell.mos:
+            flat.mos.append(dict(device, name=device_name(device['name']),
+                                 **{r: net(device[r]) for r in ('d', 'g', 's', 'b')}))
+        for device in cell.passive:
+            flat.passive.append(dict(device, name=device_name(device['name']), a=net(device['a']), b=net(device['b'])))
+        for line in cell.other:
+            words = line.split()
+            if any('=' in w for w in words):
+                raise ValueError('flatten: subcircuit parameters are not supported: '+line)
+            name, nets, child_name = plain(words[0]), words[1:-1], words[-1]
+            child = table.get(child_name.casefold())
+            if child is None:
+                raise ValueError('flatten: unknown subcircuit '+child_name)
+            if child_name.casefold() in stack:
+                raise ValueError('flatten: recursive subcircuit '+child_name)
+            ports = child.header.split()[2:]
+            if len(ports) != len(nets):
+                raise ValueError(f'flatten: {name} gives {len(nets)} nets to {child_name} with {len(ports)} ports')
+            inner = f'{path}/{name}' if path else name
+            walk(child, {p.casefold(): net(n) for p, n in zip(ports, nets)}, inner, stack | {child_name.casefold()})
+
+    walk(root, {p.casefold(): p for p in root.header.split()[2:]}, '', {top.casefold()})
+    flat.fixed = {d[r] for d in flat.passive for r in ('a', 'b')} | set(global_nets)
+    check_spelling(flat, global_nets)
+    return flat
+
+
+def reduce_netlist(source, target, flatten_top=None):
     outside, cells = parse(logical_lines(source))
+    if flatten_top:
+        global_nets = {w for line in outside if line.split()[0].lower() == '.global' for w in line.split()[1:]}
+        cells = [flatten(cells, flatten_top, global_nets)]
     lines = ['* Reduced for Netgen LVS by scripts/asic/lvs_reduce.py (kit Calibre deck semantics)']
     lines += outside
     summary = {}
@@ -343,8 +496,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('source', type=Path)
     parser.add_argument('target', type=Path)
+    parser.add_argument('--flatten', metavar='TOP', help='expand every call below TOP into one subcircuit')
     args = parser.parse_args()
-    for name, counts in reduce_netlist(args.source, args.target).items():
+    for name, counts in reduce_netlist(args.source, args.target, args.flatten).items():
         print(name, counts)
 
 

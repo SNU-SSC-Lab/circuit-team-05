@@ -1,4 +1,4 @@
-"""Deck emptiness analysis (SPEC 0024): operator semantics, the committed analysis, and the Calibre cross-check.
+"""Deck emptiness analysis (SPEC 0025): operator semantics, the committed analysis, and the Calibre cross-check.
 
 The cross-check needs no KLayout: fixture layers come from the fixture definitions, mutation and chip layers
 from verification/asic/drc-vacuity-corpus.json (KLayout census bound to the goldens by geometry/file hash).

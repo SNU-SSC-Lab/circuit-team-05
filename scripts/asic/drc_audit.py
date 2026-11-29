@@ -1,6 +1,6 @@
 """Validate the whole source inventory and audit one GDS using geometry ports.
 
-Unported rules are judged per GDS by the deck emptiness analysis (drc_vacuity.py, SPEC 0024): a rule whose
+Unported rules are judged per GDS by the deck emptiness analysis (drc_vacuity.py, SPEC 0025): a rule whose
 input layers are absent from this GDS cannot fire here (`impossible`); the others stay unverified
 (`possible`). A rule empty only because the ESD DRC marker (52) is missing while ESD devices (ESDI 26, ESDD 59)
 are drawn is `marker_absent`: Calibre does not check it either, and it stays open (esd-marker-absent).
@@ -63,7 +63,7 @@ def main():
                       unported=len(catalog['rules'])-len(PORTS),
                       # drc-rules.json states of the ported rules; this GDS itself is not compared with Calibre.
                       rule_states=states,
-                      # SPEC 0024: unported rules that cannot fire here (absent layers) and those that can.
+                      # SPEC 0025: unported rules that cannot fire here (absent layers) and those that can.
                       layers_present=sorted(drc_vacuity.present(census)),
                       unported_impossible=vacuity['impossible'], unported_marker_absent=vacuity['marker_absent'],
                       unported_possible=vacuity['possible'])

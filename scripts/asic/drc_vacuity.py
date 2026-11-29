@@ -1,4 +1,4 @@
-"""When can a Calibre DRC rule not fire on a GDS? Deck emptiness analysis and per-GDS verdicts (SPEC 0024).
+"""When can a Calibre DRC rule not fire on a GDS? Deck emptiness analysis and per-GDS verdicts (SPEC 0025).
 
 The kit DRC deck (`drc_catalog.CALIBRE`, sha256 `drc_catalog.SOURCE_SHA`) is read as layer expressions:
 the `LAYER` lines, the derived layers (`NAME = ...`), the `DMACRO`s and every rule body. For each rule the

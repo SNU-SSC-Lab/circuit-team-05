@@ -1,0 +1,62 @@
+************************************************************************
+* auCdl Netlist:
+* 
+* Library Name:  ETRI_NSPL_GPIO_250610
+* Top Cell Name: PIC
+* View Name:     schematic
+* Netlisted on:  Nov 28 02:04:11 2026
+************************************************************************
+
+*.BIPOLAR
+*.RESI = 2000 
+*.RESVAL
+*.CAPVAL
+*.DIOPERI
+*.DIOAREA
+*.EQUATION
+*.SCALE METER
+*.MEGA
+.PARAM
+
+
+
+************************************************************************
+* Library Name: ETRI_NSPL_GPIO_250610
+* Cell Name:    INV2
+* View Name:    schematic
+************************************************************************
+
+.SUBCKT INV2 IN OUT VDD VSS
+*.PININFO IN:I OUT:O VDD:B VSS:B
+MNM0 OUT IN VSS VSS nmos4 W=6.2u L=500n m=3
+MPM0 OUT IN VDD VDD pmos4 W=6.2u L=500n m=6
+.ENDS
+
+************************************************************************
+* Library Name: ETRI_NSPL_GPIO_250610
+* Cell Name:    INV
+* View Name:    schematic
+************************************************************************
+
+.SUBCKT INV IN OUT VDD VSS
+*.PININFO IN:I OUT:O VDD:B VSS:B
+MNM0 OUT IN VSS VSS nmos4 W=6.2u L=500n m=1
+MPM0 OUT IN VDD VDD pmos4 W=6.2u L=500n m=2
+.ENDS
+
+************************************************************************
+* Library Name: ETRI_NSPL_GPIO_250610
+* Cell Name:    PIC
+* View Name:    schematic
+************************************************************************
+
+.SUBCKT PIC PAD VDD VSS Y
+*.PININFO PAD:I Y:O VDD:B VSS:B
+XI2 net017 Y VDD VSS / INV2
+RR1 PAD net019 $[p2res] m=1 w=4u l=24u
+MM0 net019 VSS VSS VSS nmos4 W=5u L=0.5u m=4
+MNM1 PAD VSS VSS VSS nmos4 W=60u L=700n m=16
+MPM1 PAD VDD VDD VDD pmos4 W=60u L=700n m=16
+XI1 net019 net017 VDD VSS / INV
+.ENDS
+
