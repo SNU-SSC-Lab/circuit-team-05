@@ -337,7 +337,7 @@ deck 식을 유도층(`drc_geometry.py`)과 규칙 표(`drc_ports.py`)로 옮겼
 2. 8개 규칙의 대상 밖 발동이 Calibre golden이 있는 DRC fixture 전부와 pending fixture에서 Calibre와 같다(기록).
 3. 칩 GDS(17-pad·28-pad 코어·칩, v2 두 판)에서 KLayout 153개 규칙 결과가 Calibre DRC와 같다(v2 seal ring 판만 `1.PWL.bad1` 1건, 양쪽 같음).
 4. `check-pending` 통과(303 정의 + 588 moved = 891, 정의 중 4개는 Calibre 거부 제외).
-5. 변형본 두 golden(`check-mutations --kit`)은 이 브랜치에서 로컬로 돌리지 않았다. PR CI의 `reliability-table`이 돌린다.
+5. 변형본 두 golden(`check-mutations --kit`, 2차는 `--core-gds`로 코어 창까지)에서 verified DRC 규칙 153개 모두 불일치 0. 리뷰 전에는 돌리지 않았고, 리뷰 대조에서 `2.ACT.E4` 1건(1차 `0054-CLKBUFX4-v3`)이 KLayout만 위반이라 고친 뒤 끝까지 돌렸다(아래).
 6. 기준점 PR이라 `baseline-guard`가 실패한다(SPEC 0019의 기준점 PR 우회 머지 대상).
 
 ### 실행 결과 (묶음 2, 2026-11-29, 로컬, KLayout 0.28.16)
@@ -359,6 +359,20 @@ deck 식을 유도층(`drc_geometry.py`)과 규칙 표(`drc_ports.py`)로 옮겼
 | 같은 clone: `run_asic.py --target chip --gate` | 종료 0, 상태 incomplete. unsupported는 허용된 3개(`asic-drc`: 코어·칩 위반 가능 2개 `2.ACT.T1`·`T2`, `asic-chip-timing`, `asic-pinmap`). 칩 GDS `b0f6a841…`(C13 Calibre 칩과 같은 파일). 그 코어·칩 `drc_audit.py` 오류 마커 0(7초·26초) |
 | `baseline_guard.py --base origin/main` | 종료 1, 예상 위반 17건(규칙 8개 unported → verified, 기준 파일 추가 4·수정 4, `reliability.py` 수정) |
 | `tests/policy`, `check-docs` | 통과 |
+
+리뷰(C1) 뒤 다시 확인한 것(2026-11-29, WSL 새 clone, KLayout 0.28.16, `--jobs 2`):
+
+| 명령 | 결과 |
+| --- | --- |
+| `2.ACT.E4`·`E5`를 `enclosure_overlapping`으로 옮김 | 변형본 `0054-CLKBUFX4-v3`: 예전 kind `E4` 1건 → 0건(Calibre `E4` 0, `2.ACT.bad2` 1). 줄인 도형의 회귀 시험 `Batch2Tests.test_nmos_wholly_outside_pwell_is_not_measured` |
+| `tests.asic.test_drc_geometry` | 27개 OK(8방향 536회 포함) |
+| `drc_selftest` → `reliability.py check` | fixture 1,137 pass, verified 165개 모두 match(1,133 일치·4 제외) |
+| `check-pending` | 891 = 303 + 588 moved, 4 제외, pass |
+| `check-mutations` 1차 golden | 통과. 609 GDS × 153 = 93,177 판정(둘 다 위반 1,272 · 둘 다 없음 91,905 · 한쪽만 0), 제외 86(Calibre 거부 81 + 빈 셀 5), 882초 |
+| `check-mutations` 2차 golden(키트 셀만, CI와 같음) | 통과. 602 GDS × 153 = 92,106(1,197 · 90,909 · 0), 제외 2(빈 셀), 기준점 전용 196, 884초 |
+| `check-mutations` 2차 golden `--core-gds`(코어 sha256 `fa6ab910…` 일치) | 통과. 798 GDS × 153 = 122,094(3,693 · 118,401 · 0), 제외 2, 1,044초 |
+| 변형본에서 8개 규칙의 발동 | 1차 363회 · 2차 키트 셀 245회 · 코어 창 343회, 모두 Calibre와 같음. `1.NWL.S.1`은 어디서도, `1.NWL.S.2`는 코어 창 1회, `3.PL1.ANT`는 코어 창 6회만 Calibre가 냈다. 이 셋의 위반 쪽 근거는 대부분 fixture다 |
+| 17-pad 칩 `drc_audit.py`(C13 `ternary8_sop28.gds`, `b0f6a841…`) | 오류 마커 0, 구현 153개, 위반 가능 미이식 2개(`2.ACT.T1`·`T2`) |
 
 흐름 변경: 없음
 
