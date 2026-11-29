@@ -76,7 +76,7 @@ python -m json.tool "$TEAM05_OUT/result.json"
 | `pnr/estimated.spef` | 키트 MIPT 층별 RC로 계산한 전역 배선 추정값 |
 | `pnr/extracted.spef` | 상세 배선의 OpenRCX 추출(typical, SPEC 0026) |
 
-## 5. 생성한 GDS에 확장 DRC 적용(2026-11-28 기준 145개 규칙)
+## 5. 생성한 GDS에 확장 DRC 적용(2026-11-29 기준 153개 규칙)
 
 ```bash
 python scripts/asic/drc_audit.py --pdk "$TEAM05_PDK" --gds "$TEAM05_OUT/v_ternary8_top.gds" --top v_ternary8_top --out "$TEAM05_OUT/drc-expanded"

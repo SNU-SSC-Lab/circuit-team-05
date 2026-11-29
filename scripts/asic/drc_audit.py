@@ -33,7 +33,7 @@ def main():
         catalog = validate(args.pdk)
         analysis = drc_vacuity.validate(args.pdk)  # the committed analysis is the kit deck's
         inputs = [Path(__file__).with_name(name) for name in
-                  ['drc.py', 'drc_geometry.py', 'drc_ports.py', 'drc_catalog.py', 'drc_vacuity.py']]
+                  ['drc.py', 'drc_geometry.py', 'drc_antenna.py', 'drc_ports.py', 'drc_catalog.py', 'drc_vacuity.py']]
         inputs += [CATALOG, drc_vacuity.ANALYSIS]
         result['implementation_hashes'] = {p.name: sha(p.read_bytes()) for p in inputs}
         result['source_hashes'] = {name: value['sha256'] for name,value in catalog['sources'].items()}

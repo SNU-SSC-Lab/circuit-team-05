@@ -2048,4 +2048,456 @@ def cases():
              ANT05 + 'two gates (Ag 0.32 each) share M1 with 15 VIA1 (9.6 um2): one gate 30 > 20, both 15 -> clean',
              'G1', deck='ANT')
     c10()
+
+    # ---- Batch 2 of the unported DRC deck rules (SPEC 0021, batch 2): well, tap and poly-antenna rules. The 56 C1a
+    # fixtures Calibre judged on 2026-11-28 (golden/drc-fixtures-20261128h), moved from drc_cases_pending_c1a.py
+    # when drc_ports.py ported 1.NWL.S.1/S.2/bad2, 1.PWL.bad1/bad2, 2.ACT.E4/E5 and 3.PL1.ANT. The code is that
+    # file's helpers and the sections of these rules, in their order, with names changed for this file's rules
+    # (no import: floor(v*100+1e-6)/100 is (v*100+1e-6)//1/100, the same float), so every case_sha256 is the one
+    # Calibre read. Every fixture gets the CHIPBOUNDARY frame 10 um around its shapes, as Calibre ran it.
+    # The 2.ACT.T1/T2 fixtures stay pending (SIZE ... INSIDE OF ... STEP, SPEC 0021, batch 2).
+    def c1a_wells():
+        CB, KEY, NW, PW, ACT, P1, P2, NSD, PSD = 0, 1, 2, 3, 11, 12, 13, 14, 15
+        CONT, M1, RES, CAP, BJT, DIODE, LVSD = 31, 32, 51, 53, 56, 57, 60
+
+        def r(v):
+            return round(v+0.0, 3)+0.0
+
+        def snap(v):
+            """Round down to the 0.01 um grid (centres of odd widths such as 100.01)."""
+            return (v*100+1e-6)//1/100
+
+        def R(layer, x1, y1, x2, y2):
+            return [layer, [r(x1), r(y1), r(x2), r(y2)]]
+
+        def cont(x, y, metal=True):
+            """0.6 um contact with lower-left (x, y) and MET1 enclosing it by 0.6."""
+            shapes = [R(CONT, x, y, x+.6, y+.6)]
+            if metal:
+                shapes.append(R(M1, x-.6, y-.6, x+1.2, y+1.2))
+            return shapes
+
+        def sides(value):
+            return tuple(value) if isinstance(value, (tuple, list)) else (value,)*4
+
+        def tap(kind, x, y, w=1.6, h=1.6, imp=.5, contacted=True, cx=None, cy=None):
+            """ACT (x..x+w, y..y+h) with NSD ('n') or PSD ('p'); imp = margin or (l, b, r, t)."""
+            il, ib, ir, it = sides(imp)
+            shapes = [R(ACT, x, y, x+w, y+h), R(NSD if kind == 'n' else PSD, x-il, y-ib, x+w+ir, y+h+it)]
+            if contacted:
+                shapes += cont(x+w/2-.3 if cx is None else cx, y+h/2-.3 if cy is None else cy)
+            return shapes
+
+        def mos(kind, x, y, W=2.0, L=.5, sdl=2.0, sdr=2.0, endcap=.5, pad='top', pad_gap=1.1,
+                pad_dx=0., imp=.5, cl=True, cr=True, implant=True):
+            """Transistor, ACT lower-left (x, y), vertical gate. Source/drain contacts sit 0.5
+            inside the outer ACT edges. pad='top'/'bottom' adds a contacted 1.6-wide poly pad
+            pad_gap away from the ACT; `endcap` is the opposite gate end-cap."""
+            xg, yt = x+sdl, y+W
+            xr = xg+L+sdr
+            shapes = [R(ACT, x, y, xr, yt)]
+            if implant:
+                il, ib, ir, it = sides(imp)
+                shapes.append(R(NSD if kind == 'n' else PSD, x-il, y-ib, xr+ir, yt+it))
+            cy = snap(y+W/2-.3)
+            if cl:
+                shapes += cont(x+.5, cy)
+            if cr:
+                shapes += cont(xr-1.1, cy)
+            xc = snap(xg+L/2+pad_dx)
+            reach = max(pad_gap, 1.1)+1.6
+            if pad == 'top':
+                shapes.append(R(P1, xg, y-endcap, xg+L, yt+pad_gap))
+                shapes.append(R(P1, xc-.8, yt+pad_gap, xc+.8, yt+reach))
+                shapes += cont(xc-.3, yt+reach-1.1)
+            elif pad == 'bottom':
+                shapes.append(R(P1, xg, y-pad_gap, xg+L, yt+endcap))
+                shapes.append(R(P1, xc-.8, y-reach, xc+.8, y-pad_gap))
+                shapes += cont(xc-.3, y-reach+.5)
+            else:
+                shapes.append(R(P1, xg, y-endcap, xg+L, yt+endcap))
+            return shapes
+
+        def act_right(sdl=2.0, L=.5, sdr=2.0, x=0.):
+            return x+sdl+L+sdr
+
+        def nmos_cell(x=0., y=0., W=2.0, ptap=True, **kw):
+            """NMOS plus a contacted PTAP 2.4 um to its left (both in the substrate PWELL)."""
+            shapes = mos('n', x, y, W=W, **kw)
+            if ptap:
+                shapes += tap('p', x-4.0, snap(y+W/2-.8))
+            return shapes
+
+        def pmos_cell(x=0., y=0., W=2.0, ntap=True, outer_ptap=True, margin=2.0, **kw):
+            """PMOS + contacted NTAP in one NWELL (margin 2.0) + PTAP outside the NWELL."""
+            xr = act_right(kw.get('sdl', 2.0), kw.get('L', .5), kw.get('sdr', 2.0), x)
+            shapes = mos('p', x, y, W=W, **kw)
+            if ntap:
+                shapes += tap('n', x-4.0, snap(y+W/2-.8))
+            shapes.append(R(NW, x-6.0, y-margin, xr+margin, y+W+margin))
+            if outer_ptap:
+                shapes += tap('p', x-9.6, snap(y+W/2-.8))
+            return shapes
+
+        def nwell_with_tap(x1, y1, x2, y2, tx, ty):
+            return [R(NW, x1, y1, x2, y2)]+tap('n', tx, ty)
+
+        def nwell_ring(x, y, size=20., bar=4.):
+            """Closed NWELL ring (4 rectangles) with a contacted NTAP in the bottom bar."""
+            return [R(NW, x, y, x+size, y+bar), R(NW, x, y+size-bar, x+size, y+size),
+                    R(NW, x, y+bar, x+bar, y+size-bar), R(NW, x+size-bar, y+bar, x+size, y+size-bar)
+                    ]+tap('n', x+size/2-.8, y+bar/2-.8)
+
+        def c1a(rule, label, shapes, fail, why, hierarchy=False, uncertain=False):
+            xs = [v for layer, s in shapes for v in ([p[0] for p in s] if isinstance(s[0], list) else [s[0], s[2]])]
+            ys = [v for layer, s in shapes for v in ([p[1] for p in s] if isinstance(s[0], list) else [s[1], s[3]])]
+            frame = R(CB, min(xs)-10, min(ys)-10, max(xs)+10, max(ys)+10)
+            emit(rule, label, shapes+[frame], fail, hierarchy)
+
+        # ---------------- 1.NWL.S.1 / 1.NWL.S.2 : NWELL space by potential -------------
+        def nwell_pair(g, net, res=False):
+            """Two 6-wide NWELLs gap g, one NTAP each. net: 'same' (MET1 strap), 'diff', 'none' (no taps)."""
+            h = 20 if res else 8
+            ty = 17 if res else 3.2
+            b = 6+g
+            shapes = [R(NW, 0, 0, 6, h), R(NW, b, 0, b+6, h)]+tap('p', -4.0, ty)
+            if net != 'none':
+                shapes += tap('n', 2.2, ty)+tap('n', b+2.2, ty)
+            if net == 'same':
+                shapes.append(R(M1, 2.1, ty-.1, b+3.9, ty+1.7))
+            if res:
+                shapes += [R(RES, -.5, 4, 6.5, 16), R(RES, b-.5, 4, b+6.5, 16)]
+            return shapes
+        S1 = 'EXT NWELL < 1.25 CONNECTED: same-net NWELLs (NTAPs strapped by MET1; SCONNECT NTAP NWELL BY CONT) gap '
+        for g, fail in [(1.24, True), (1.25, False), (1.26, False)]:
+            c1a('1.NWL.S.1', f'same-net-gap-{g:.2f}', nwell_pair(g, 'same'), fail, S1+f'{g}')
+        c1a('1.NWL.S.1', 'same-net-gap-1.24-child-rotated', nwell_pair(1.24, 'same'), True, S1+'1.24', hierarchy=True)
+        c1a('1.NWL.S.1', 'different-net-gap-1.24', nwell_pair(1.24, 'diff'), False,
+             'separate MET1 per NTAP -> different nets; S.1 is CONNECTED only (S.2 fires instead)')
+        c1a('1.NWL.S.1', 'untapped-gap-1.24', nwell_pair(1.24, 'none'), False,
+             'untapped NWELLs are separate nets (assumed), so CONNECTED does not apply', uncertain=True)
+        S2 = 'EXT NWELL < 4 NOT CONNECTED: different-net NWELLs (separate MET1 per NTAP) gap '
+        for g, fail in [(3.99, True), (4.0, False), (4.01, False)]:
+            c1a('1.NWL.S.2', f'different-net-gap-{g:.2f}', nwell_pair(g, 'diff'), fail, S2+f'{g}')
+        c1a('1.NWL.S.2', 'different-net-gap-3.99-child-rotated', nwell_pair(3.99, 'diff'), True, S2+'3.99', hierarchy=True)
+        c1a('1.NWL.S.2', 'same-net-gap-3.99', nwell_pair(3.99, 'same'), False,
+             'NOT CONNECTED excludes same-net NWELLs; gap 3.99 >= 1.25 so S.1 is also clean')
+        c1a('1.NWL.S.2', 'same-net-gap-1.25', nwell_pair(1.25, 'same'), False,
+             'same-potential NWELLs at the S.1 minimum do not trigger the 4 um rule')
+        c1a('1.NWL.S.2', 'untapped-gap-3.99', nwell_pair(3.99, 'none'), True,
+             'untapped NWELL polygons are assumed to be distinct nets -> NOT CONNECTED < 4 fires', uncertain=True)
+        RN = 'second statement OneSpace_check RESNW 4 (RESNW = NWELL AND RES); NWELLs strapped to one net so the first statement is silent; gap '
+        for g, fail in [(3.99, True), (4.0, False)]:
+            c1a('1.NWL.S.2', f'nwell-resistors-same-net-gap-{g:.2f}', nwell_pair(g, 'same', res=True), fail, RN+f'{g}')
+
+        # ---------------- 1.NWL.bad2 : PACT without poly inside NWELL -----------------
+        def nwell_island(px, marker=None):
+            shapes = nwell_with_tap(0, 0, 10, 6, 1.5, 2.2)+tap('p', -4.0, 2.2)+tap('p', px, 2.2)
+            if marker:
+                shapes.append(R(marker, px-1, 1.2, px+2.6, 4.8))
+            return shapes
+        B2 = 'AND NWELL ((PACT NOT INTERACT POLY1) NOT BJT NOT DIODE): '
+        c1a('1.NWL.bad2', 'p-plus-island-in-nwell', nwell_island(6.0), True, B2+'contacted P+ ACT (no poly) fully inside NWELL')
+        c1a('1.NWL.bad2', 'p-plus-island-straddles-nwell-edge', nwell_island(9.2), True, B2+'P+ ACT half inside NWELL (x 9.2..10.8, edge 10)')
+        c1a('1.NWL.bad2', 'p-plus-island-touches-nwell-from-outside', nwell_island(10.0), False, B2+'P+ ACT abuts NWELL from outside: AND area is zero')
+        c1a('1.NWL.bad2', 'p-plus-island-under-diode', nwell_island(6.0, DIODE), False, B2+'DIODE marker removes the P+ ACT')
+        c1a('1.NWL.bad2', 'p-plus-island-under-bjt', nwell_island(6.0, BJT), False, B2+'BJT marker removes the P+ ACT')
+        c1a('1.NWL.bad2', 'pmos-in-nwell', pmos_cell(), False, B2+'PMOS ACT interacts POLY1, so it is not a P+ island')
+        c1a('1.NWL.bad2', 'p-plus-island-in-nwell-child-rotated', nwell_island(6.0), True, B2+'as p-plus-island-in-nwell', hierarchy=True)
+
+        # ---------------- 1.PWL.bad1 : PWELL must have a contacted PTAP ----------------
+        PB1 = 'NOT INTERACT (PWELL NOT BJT-without-PNP NOT DIODE) (PTAP INTERACT CONT); PWELL = BULK NOT NWELL: '
+        c1a('1.PWL.bad1', 'contacted-ptap', nmos_cell(), False, PB1+'substrate PWELL holds a contacted PTAP')
+        c1a('1.PWL.bad1', 'uncontacted-ptap', mos('n', 0, 0)+tap('p', -4.0, .2, contacted=False), True, PB1+'PTAP without CONT does not count')
+        c1a('1.PWL.bad1', 'no-ptap', mos('n', 0, 0), True, PB1+'NMOS only, no PTAP')
+        c1a('1.PWL.bad1', 'ptap-inside-nwell-does-not-count',
+             nwell_with_tap(0, 0, 10, 6, 1.5, 2.2)+tap('p', 6.0, 2.2), True, PB1+'P+ tap inside NWELL is not PTAP (PACT NOT NWELL)')
+        ring = nwell_ring(0, 0)+tap('p', -4.0, 9.2)
+        c1a('1.PWL.bad1', 'isolated-island-without-tap', ring, True, PB1+'NWELL ring cuts a 12x12 PWELL island with no tap; outer PWELL is tapped')
+        c1a('1.PWL.bad1', 'isolated-island-with-nmos-no-tap', ring+mos('n', 5.75, 9.0), True, PB1+'island holds an NMOS but no tap')
+        c1a('1.PWL.bad1', 'isolated-island-with-tap', ring+tap('p', 9.2, 9.2), False, PB1+'both PWELL pieces tapped')
+        c1a('1.PWL.bad1', 'isolated-island-under-diode', ring+[R(DIODE, 4, 4, 16, 16)], False, PB1+'DIODE exactly covers the untapped island')
+        c1a('1.PWL.bad1', 'isolated-island-under-bjt', ring+[R(BJT, 4, 4, 16, 16)], False,
+             PB1+'BJT without PNP emitter exactly covers the untapped island', uncertain=True)
+
+        # ---------------- 1.PWL.bad2 : NACT without poly in PWELL ---------------------
+        def n_island(marker=None):
+            shapes = tap('p', -4.0, 0)+tap('n', 2.0, 0)
+            if marker:
+                shapes.append(R(marker, 1.0, -1.0, 4.6, 2.6))
+            return shapes
+        PB2 = 'AND (PWELL NOT BJT NOT DIODE) (NACT NOT INTERACT POLY1): '
+        c1a('1.PWL.bad2', 'n-plus-island-in-pwell', n_island(), True, PB2+'contacted N+ ACT outside any NWELL')
+        c1a('1.PWL.bad2', 'n-plus-island-under-diode', n_island(DIODE), False, PB2+'DIODE marker removes it')
+        c1a('1.PWL.bad2', 'n-plus-island-under-bjt', n_island(BJT), False, PB2+'BJT marker removes it')
+        c1a('1.PWL.bad2', 'nmos', nmos_cell(), False, PB2+'NMOS ACT interacts POLY1')
+        c1a('1.PWL.bad2', 'ntap-in-nwell', nwell_with_tap(0, 0, 6, 6, 2.2, 2.2)+tap('p', -4.0, 2.2), False, PB2+'NTAP inside NWELL')
+        c1a('1.PWL.bad2', 'ntap-straddles-nwell-edge', [R(NW, 0, 0, 6, 6)]+tap('n', 5.2, 2.2)+tap('p', -4.0, 2.2), True,
+             PB2+'N+ ACT x 5.2..6.8 with NWELL edge at 6: outside part is in PWELL')
+        c1a('1.PWL.bad2', 'n-plus-island-child-rotated', n_island(), True, PB2+'as n-plus-island-in-pwell', hierarchy=True)
+
+        # ---------------- 2.ACT.E4 : PWELL enclosure of NMOS 1.4 ----------------------
+        def nmos_nwell(d):
+            x = 4.5+d
+            return nmos_cell()+nwell_with_tap(x, -3, x+6, 5, max(x+2.2, 6.5), .2)
+        E4 = 'ENC NMOS PWELL < 1.4; PWELL edge is the NWELL edge; NMOS ACT right edge to NWELL = '
+        for d, fail in [(1.39, True), (1.4, False), (1.41, False)]:
+            c1a('2.ACT.E4', f'nwell-at-{d:.2f}', nmos_nwell(d), fail, E4+f'{d}')
+        c1a('2.ACT.E4', 'nwell-at-1.39-child-rotated', nmos_nwell(1.39), True, E4+'1.39', hierarchy=True)
+        c1a('2.ACT.E4', 'nwell-overlaps-nmos', nmos_nwell(-1.0), True, E4+'-1.0 (NWELL covers the drain)')
+        c1a('2.ACT.E4', 'drawn-pwell-1.0-merges-with-psub', nmos_cell()+[R(PW, -1, -1, 5.5, 3)], False,
+             'PWELL = PWELLi OR PSUB: a tight drawn PWELL merges with the substrate, so enclosure is set by the extent')
+
+        # ---------------- 2.ACT.E5 : PWELL enclosure of PTAP 0.5 ----------------------
+        def ptap_nwell(d):
+            x = 1.6+d
+            return tap('p', 0, 0)+nwell_with_tap(x, -3, x+6, 4.6, x+2.2, 0)
+        E5 = 'ENC PTAP PWELL < 0.5; PTAP ACT right edge to NWELL = '
+        for d, fail in [(.49, True), (.5, False), (.51, False)]:
+            c1a('2.ACT.E5', f'nwell-at-{d:.2f}', ptap_nwell(d), fail, E5+f'{d}')
+        c1a('2.ACT.E5', 'nwell-at-0.49-child-rotated', ptap_nwell(.49), True, E5+'0.49', hierarchy=True)
+
+        # ---------------- 3.PL1.ANT : poly area / gate area <= 200 --------------------
+        def ant(kind, h, endcap=.5, x=0.):
+            """W=2, L=0.5 gate (area 1.0) + 5-wide poly plate of height h: poly area 0.5*(3.0+endcap) + 5h."""
+            shapes = mos(kind, x, 0, pad=None, endcap=endcap)
+            shapes = [s for s in shapes if s[0] != P1]
+            shapes += [R(P1, x+2.0, -endcap, x+2.5, 3.0), R(P1, x-.25, 3.0, x+4.75, 3.0+h)]+cont(x+1.95, 3.0+h-1.1)
+            if kind == 'n':
+                shapes += tap('p', x-4.0, .2)
+            else:
+                shapes += [R(NW, x-6, -2, x+6.5, 3.5)]+tap('n', x-4.0, .2)+tap('p', x-9.6, .2)
+            return shapes
+        PA = 'NET AREA RATIO NAREA/PAREA (whole poly on the net) over NGATE/PGATE (1.0 um2) > 200: ratio '
+        c1a('3.PL1.ANT', 'nmos-ratio-199.90', ant('n', 39.63), False, PA+'(1.75+198.15)/1 = 199.90')
+        c1a('3.PL1.ANT', 'nmos-ratio-200.00', ant('n', 39.65), False, PA+'(1.75+198.25)/1 = 200.00')
+        c1a('3.PL1.ANT', 'nmos-ratio-200.01', ant('n', 39.65, endcap=.52), True, PA+'(1.76+198.25)/1 = 200.01')
+        c1a('3.PL1.ANT', 'nmos-ratio-300', ant('n', 59.65), True, PA+'(1.75+298.25)/1 = 300')
+        c1a('3.PL1.ANT', 'pmos-ratio-200.00', ant('p', 39.65), False, PA+'200.00')
+        c1a('3.PL1.ANT', 'pmos-ratio-200.01', ant('p', 39.65, endcap=.52), True, PA+'200.01')
+        c1a('3.PL1.ANT', 'nmos-ratio-200.01-child-rotated', ant('n', 39.65, endcap=.52), True, PA+'200.01', hierarchy=True)
+        shared = ant('n', 59.65)+mos('n', 12.0, 0)+[R(M1, 1.35, 3.0+59.65-1.7, 15.15, 3.0+59.65-.1), R(M1, 13.35, 3.0, 15.15, 3.0+59.65-.1)]
+        c1a('3.PL1.ANT', 'ratio-300-strapped-to-second-gate', shared, False,
+             'the 300 um2 plate is MET1-strapped (CONNECT MET1 NAREA BY CONT) to a second W=2 gate: net ratio ~(300+4.4)/2 ~ 152',
+             uncertain=True)
+
+    c1a_wells()
+
+    # ---- Batch 2 C10 fixtures (SPEC 0021, 2026-11-28 C10 run): EXTENT (layers Calibre reads, CHIPBOUNDARY
+    # frame), the NWELL ring as the extent, one corner tap for a large substrate, and a MET1 strap that only
+    # abuts a tap contact. Golden: golden/drc-fixtures-20261128i, moved unchanged from the pending
+    # golden/drc-unported-20261128b. The definitions are the C10 generator's output written out (case_sha256 =
+    # the GDS Calibre read; scripts/asic/drc_cases_pending_c10.py keeps the generator). Calibre agreed with
+    # every hypothesis here.
+    for c10 in (
+        [{'dbu': 0.001,
+          'fail': True,
+          'hierarchy': False,
+          'label': 'b2-extent-nmos-at-shape-edge-no-frame',
+          'raises': False,
+          'rule': '2.ACT.E4',
+          'shapes': [[11, [0.0, 0.0, 4.5, 2.0]],
+                     [14, [-0.5, -0.5, 5.0, 2.5]],
+                     [31, [0.5, 0.7, 1.1, 1.3]],
+                     [32, [-0.1, 0.1, 1.7, 1.9]],
+                     [31, [3.4, 0.7, 4.0, 1.3]],
+                     [32, [2.8, 0.1, 4.6, 1.9]],
+                     [12, [2.0, -0.5, 2.5, 3.1]],
+                     [12, [1.45, 3.1, 3.05, 4.7]],
+                     [31, [1.95, 3.6, 2.55, 4.2]],
+                     [32, [1.35, 3.0, 3.15, 4.8]],
+                     [11, [-4.0, 0.2, -2.4, 1.8]],
+                     [15, [-4.5, -0.3, -1.9, 2.3]],
+                     [31, [-3.5, 0.7, -2.9, 1.3]],
+                     [32, [-4.1, 0.1, -2.3, 1.9]]]},
+         {'dbu': 0.001,
+          'fail': False,
+          'hierarchy': False,
+          'label': 'b2-extent-nmos-chipboundary-frame',
+          'raises': False,
+          'rule': '2.ACT.E4',
+          'shapes': [[11, [0.0, 0.0, 4.5, 2.0]],
+                     [14, [-0.5, -0.5, 5.0, 2.5]],
+                     [31, [0.5, 0.7, 1.1, 1.3]],
+                     [32, [-0.1, 0.1, 1.7, 1.9]],
+                     [31, [3.4, 0.7, 4.0, 1.3]],
+                     [32, [2.8, 0.1, 4.6, 1.9]],
+                     [12, [2.0, -0.5, 2.5, 3.1]],
+                     [12, [1.45, 3.1, 3.05, 4.7]],
+                     [31, [1.95, 3.6, 2.55, 4.2]],
+                     [32, [1.35, 3.0, 3.15, 4.8]],
+                     [11, [-4.0, 0.2, -2.4, 1.8]],
+                     [15, [-4.5, -0.3, -1.9, 2.3]],
+                     [31, [-3.5, 0.7, -2.9, 1.3]],
+                     [32, [-4.1, 0.1, -2.3, 1.9]],
+                     [0, [-14.5, -10.5, 15.0, 14.8]]]},
+         {'dbu': 0.001,
+          'fail': True,
+          'hierarchy': False,
+          'label': 'b2-extent-nmos-far-boxes-undeclared-layer-63',
+          'raises': False,
+          'rule': '2.ACT.E4',
+          'shapes': [[11, [0.0, 0.0, 4.5, 2.0]],
+                     [14, [-0.5, -0.5, 5.0, 2.5]],
+                     [31, [0.5, 0.7, 1.1, 1.3]],
+                     [32, [-0.1, 0.1, 1.7, 1.9]],
+                     [31, [3.4, 0.7, 4.0, 1.3]],
+                     [32, [2.8, 0.1, 4.6, 1.9]],
+                     [12, [2.0, -0.5, 2.5, 3.1]],
+                     [12, [1.45, 3.1, 3.05, 4.7]],
+                     [31, [1.95, 3.6, 2.55, 4.2]],
+                     [32, [1.35, 3.0, 3.15, 4.8]],
+                     [11, [-4.0, 0.2, -2.4, 1.8]],
+                     [15, [-4.5, -0.3, -1.9, 2.3]],
+                     [31, [-3.5, 0.7, -2.9, 1.3]],
+                     [32, [-4.1, 0.1, -2.3, 1.9]],
+                     [63, [-15.5, -11.5, -14.5, -10.5]],
+                     [63, [15.0, 14.8, 16.0, 15.8]]]},
+         {'dbu': 0.001,
+          'fail': True,
+          'hierarchy': False,
+          'label': 'b2-extent-nmos-far-boxes-unused-deck-layer-42',
+          'raises': False,
+          'rule': '2.ACT.E4',
+          'shapes': [[11, [0.0, 0.0, 4.5, 2.0]],
+                     [14, [-0.5, -0.5, 5.0, 2.5]],
+                     [31, [0.5, 0.7, 1.1, 1.3]],
+                     [32, [-0.1, 0.1, 1.7, 1.9]],
+                     [31, [3.4, 0.7, 4.0, 1.3]],
+                     [32, [2.8, 0.1, 4.6, 1.9]],
+                     [12, [2.0, -0.5, 2.5, 3.1]],
+                     [12, [1.45, 3.1, 3.05, 4.7]],
+                     [31, [1.95, 3.6, 2.55, 4.2]],
+                     [32, [1.35, 3.0, 3.15, 4.8]],
+                     [11, [-4.0, 0.2, -2.4, 1.8]],
+                     [15, [-4.5, -0.3, -1.9, 2.3]],
+                     [31, [-3.5, 0.7, -2.9, 1.3]],
+                     [32, [-4.1, 0.1, -2.3, 1.9]],
+                     [42, [-15.5, -11.5, -14.5, -10.5]],
+                     [42, [15.0, 14.8, 16.0, 15.8]]]},
+         {'dbu': 0.001,
+          'fail': True,
+          'hierarchy': False,
+          'label': 'b2-extent-ptap-at-shape-edge-no-frame',
+          'raises': False,
+          'rule': '2.ACT.E5',
+          'shapes': [[11, [0.0, 0.0, 1.6, 1.6]],
+                     [15, [0.0, 0.0, 1.6, 1.6]],
+                     [31, [0.5, 0.5, 1.1, 1.1]],
+                     [32, [-0.1, -0.1, 1.7, 1.7]]]},
+         {'dbu': 0.001,
+          'fail': False,
+          'hierarchy': False,
+          'label': 'b2-extent-ptap-chipboundary-frame',
+          'raises': False,
+          'rule': '2.ACT.E5',
+          'shapes': [[11, [0.0, 0.0, 1.6, 1.6]],
+                     [15, [0.0, 0.0, 1.6, 1.6]],
+                     [31, [0.5, 0.5, 1.1, 1.1]],
+                     [32, [-0.1, -0.1, 1.7, 1.7]],
+                     [0, [-10.1, -10.1, 11.7, 11.7]]]},
+         {'dbu': 0.001,
+          'fail': True,
+          'hierarchy': False,
+          'label': 'b2-nwell-ring-is-extent-tap-inside',
+          'raises': False,
+          'rule': '1.PWL.bad1',
+          'shapes': [[2, [0.0, 0.0, 20.0, 4.0]],
+                     [2, [0.0, 16.0, 20.0, 20.0]],
+                     [2, [0.0, 4.0, 4.0, 16.0]],
+                     [2, [16.0, 4.0, 20.0, 16.0]],
+                     [11, [9.2, 1.2, 10.8, 2.8]],
+                     [14, [8.7, 0.7, 11.3, 3.3]],
+                     [31, [9.7, 1.7, 10.3, 2.3]],
+                     [32, [9.1, 1.1, 10.9, 2.9]],
+                     [11, [9.2, 9.2, 10.8, 10.8]],
+                     [15, [8.7, 8.7, 11.3, 11.3]],
+                     [31, [9.7, 9.7, 10.3, 10.3]],
+                     [32, [9.1, 9.1, 10.9, 10.9]]]},
+         {'dbu': 0.001,
+          'fail': False,
+          'hierarchy': False,
+          'label': 'b2-single-corner-ptap-large-substrate',
+          'raises': False,
+          'rule': '1.PWL.bad1',
+          'shapes': [[11, [0.0, 0.0, 1.6, 1.6]],
+                     [15, [-0.5, -0.5, 2.1, 2.1]],
+                     [31, [0.5, 0.5, 1.1, 1.1]],
+                     [32, [-0.1, -0.1, 1.7, 1.7]],
+                     [11, [150.0, 150.0, 154.5, 152.0]],
+                     [14, [149.5, 149.5, 155.0, 152.5]],
+                     [31, [150.5, 150.7, 151.1, 151.3]],
+                     [32, [149.9, 150.1, 151.7, 151.9]],
+                     [31, [153.4, 150.7, 154.0, 151.3]],
+                     [32, [152.8, 150.1, 154.6, 151.9]],
+                     [12, [152.0, 149.5, 152.5, 153.1]],
+                     [12, [151.45, 153.1, 153.05, 154.7]],
+                     [31, [151.95, 153.6, 152.55, 154.2]],
+                     [32, [151.35, 153.0, 153.15, 154.8]],
+                     [0, [-10.0, -10.0, 200.0, 200.0]]]},
+         {'dbu': 0.001,
+          'fail': False,
+          'hierarchy': False,
+          'label': 'b2-strap-abuts-contact-gap-1.24',
+          'raises': False,
+          'rule': '1.NWL.S.1',
+          'shapes': [[2, [0.0, 0.0, 6.0, 8.0]],
+                     [2, [7.24, 0.0, 13.24, 8.0]],
+                     [11, [-4.0, 3.2, -2.4, 4.8]],
+                     [15, [-4.5, 2.7, -1.9, 5.3]],
+                     [31, [-3.5, 3.7, -2.9, 4.3]],
+                     [32, [-4.1, 3.1, -2.3, 4.9]],
+                     [11, [2.2, 3.2, 3.8, 4.8]],
+                     [14, [1.7, 2.7, 4.3, 5.3]],
+                     [31, [2.7, 3.7, 3.3, 4.3]],
+                     [32, [2.1, 3.1, 3.9, 4.9]],
+                     [11, [9.44, 3.2, 11.04, 4.8]],
+                     [14, [8.94, 2.7, 11.54, 5.3]],
+                     [31, [9.94, 3.7, 10.54, 4.3]],
+                     [32, [2.1, 3.1, 9.94, 4.9]],
+                     [0, [-14.5, -10.0, 23.24, 18.0]]]},
+         {'dbu': 0.001,
+          'fail': True,
+          'hierarchy': False,
+          'label': 'b2-strap-abuts-contact-gap-1.24',
+          'raises': False,
+          'rule': '1.NWL.S.2',
+          'shapes': [[2, [0.0, 0.0, 6.0, 8.0]],
+                     [2, [7.24, 0.0, 13.24, 8.0]],
+                     [11, [-4.0, 3.2, -2.4, 4.8]],
+                     [15, [-4.5, 2.7, -1.9, 5.3]],
+                     [31, [-3.5, 3.7, -2.9, 4.3]],
+                     [32, [-4.1, 3.1, -2.3, 4.9]],
+                     [11, [2.2, 3.2, 3.8, 4.8]],
+                     [14, [1.7, 2.7, 4.3, 5.3]],
+                     [31, [2.7, 3.7, 3.3, 4.3]],
+                     [32, [2.1, 3.1, 3.9, 4.9]],
+                     [11, [9.44, 3.2, 11.04, 4.8]],
+                     [14, [8.94, 2.7, 11.54, 5.3]],
+                     [31, [9.94, 3.7, 10.54, 4.3]],
+                     [32, [2.1, 3.1, 9.94, 4.9]],
+                     [0, [-14.5, -10.0, 23.24, 18.0]]]},
+         {'dbu': 0.001,
+          'fail': True,
+          'hierarchy': False,
+          'label': 'b2-strap-abuts-contact-gap-3.99',
+          'raises': False,
+          'rule': '1.NWL.S.2',
+          'shapes': [[2, [0.0, 0.0, 6.0, 8.0]],
+                     [2, [9.99, 0.0, 15.99, 8.0]],
+                     [11, [-4.0, 3.2, -2.4, 4.8]],
+                     [15, [-4.5, 2.7, -1.9, 5.3]],
+                     [31, [-3.5, 3.7, -2.9, 4.3]],
+                     [32, [-4.1, 3.1, -2.3, 4.9]],
+                     [11, [2.2, 3.2, 3.8, 4.8]],
+                     [14, [1.7, 2.7, 4.3, 5.3]],
+                     [31, [2.7, 3.7, 3.3, 4.3]],
+                     [32, [2.1, 3.1, 3.9, 4.9]],
+                     [11, [12.19, 3.2, 13.79, 4.8]],
+                     [14, [11.69, 2.7, 14.29, 5.3]],
+                     [31, [12.69, 3.7, 13.29, 4.3]],
+                     [32, [2.1, 3.1, 12.69, 4.9]],
+                     [0, [-14.5, -10.0, 25.99, 18.0]]]}]
+    ):
+        emit(c10['rule'], c10['label'], c10['shapes'], c10['fail'], c10['hierarchy'], c10['dbu'], c10['raises'])
     return result

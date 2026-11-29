@@ -2,7 +2,7 @@
 
 원본 전체를 목록화한 결과다. 구현·시험 수는 공정 정확도나 제출 승인 비율이 아니다.
 
-활성 209개 / 원본 비활성 7개 / 상태 {'geometry_port': 145, 'unported': 64}
+활성 209개 / 원본 비활성 7개 / 상태 {'geometry_port': 153, 'unported': 56}
 
 | 원본 규칙 | 줄 | 이전 routing 검사 | 확장 검사 | Assura 동일 ID | 공개 변환본 동일 ID | 부족한 조건·다음 작업 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -50,13 +50,13 @@
 | OFFGRID_LVSD | 197 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | SKEW | 202 | 미실행 | 기하 검사·Calibre 일치(verified) | False | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 1.NWL.W | 486 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
-| 1.NWL.S.1 | 491 | 미실행 | 미구현 | True | True | 전위·net 연결을 구분하는 추출과 원본 도구 기준 결과 필요 |
-| 1.NWL.S.2 | 496 | 미실행 | 미구현 | True | True | 전위·net 연결을 구분하는 추출과 원본 도구 기준 결과 필요 |
+| 1.NWL.S.1 | 491 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
+| 1.NWL.S.2 | 496 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 1.NWL.R | 502 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 1.NWL.bad1 | 507 | 미실행 | 기하 검사·Calibre 일치(verified) | False | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
-| 1.NWL.bad2 | 513 | 미실행 | 미구현 | True | False | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
-| 1.PWL.bad1 | 518 | 미실행 | 미구현 | True | False | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
-| 1.PWL.bad2 | 525 | 미실행 | 미구현 | True | False | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
+| 1.NWL.bad2 | 513 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
+| 1.PWL.bad1 | 518 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
+| 1.PWL.bad2 | 525 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 2.ACT.W1 | 534 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 2.ACT.W2 | 540 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 2.ACT.W3 | 547 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
@@ -64,10 +64,10 @@
 | 2.ACT.E1 | 558 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 2.ACT.E2 | 564 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 2.ACT.E3 | 569 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
-| 2.ACT.E4 | 574 | 미실행 | 미구현 | True | False | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
-| 2.ACT.E5 | 579 | 미실행 | 미구현 | True | False | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
-| 2.ACT.T1 | 585 | 미실행 | 미구현 | True | False | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
-| 2.ACT.T2 | 595 | 미실행 | 미구현 | True | False | 원본 유도 도형·edge·영역 조건 이식과 항목별 시험 필요 |
+| 2.ACT.E4 | 574 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
+| 2.ACT.E5 | 579 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
+| 2.ACT.T1 | 585 | 미실행 | 미구현 | True | False | SIZE … INSIDE OF … STEP 0.3 TRUNCATE 0.3 BEVEL 4의 한 단계 성장 모양(팔각·16각·원)을 2026-11-28 fixture 26개가 가르지 못함(정사각형만 배제). 축·대각선 밖 방향과 꺾인 well 문턱의 Calibre 판정(C15) 필요(SPEC 0021 묶음 2 절) |
+| 2.ACT.T2 | 595 | 미실행 | 미구현 | True | False | SIZE … INSIDE OF … STEP 0.3 TRUNCATE 0.3 BEVEL 4의 한 단계 성장 모양(팔각·16각·원)을 2026-11-28 fixture 26개가 가르지 못함(정사각형만 배제). 축·대각선 밖 방향과 꺾인 well 문턱의 Calibre 판정(C15) 필요(SPEC 0021 묶음 2 절) |
 | 2.ACT.bad1 | 605 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 2.ACT.bad2 | 612 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 2.ACT.bad3 | 617 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
@@ -80,7 +80,7 @@
 | 3.PL1.S3 | 659 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 3.PL1.S4 | 664 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 3.PL1.O | 671 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
-| 3.PL1.ANT | 679 | 미실행 | 미구현 | True | False | 전위·net 연결을 구분하는 추출과 원본 도구 기준 결과 필요 |
+| 3.PL1.ANT | 679 | 미실행 | 기하 검사·Calibre 일치(verified) | True | False | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 3.PL1.bad1 | 686 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 3.PL1.bad3 | 700 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |
 | 4.PL2.W | 708 | 미실행 | 기하 검사·Calibre 일치(verified) | True | True | fixture·변형본 판정이 Calibre golden과 일치(verified). fixture를 바꾸거나 더하면 기준점에서 Calibre 판정 필요 |

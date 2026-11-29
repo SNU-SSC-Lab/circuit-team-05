@@ -1,0 +1,685 @@
+{
+ "meta": {
+  "calibre_version": "v2023.4_17.10",
+  "deck_sha256": "6c01207311236d148dc183576fa8f5156e1a21d40a19609322c810fa919c4f0f",
+  "fixture_tarball_sha256": "c1a-fixtures.tar.gz 69f0e00051546ae97619ad0ab61ffc9f8fe5c8fed8b7a7b1dd620bef4a21a10f",
+  "generator_commit": "none: 저장소 밖에서 만든 정의 파일을 이 기준점 커밋에서 scripts/asic/drc_cases_pending_c1a.py·_c1b.py·_c1c.py로 그대로 옮김",
+  "run_date": "2026-11-28",
+  "case_sha256_from": "drc_cases",
+  "header": "키트 drc_header.cal·ant_header.cal에서 최상위 셀 이름만 fixture로 바꿈. DRC MAXIMUM RESULTS ALL. fixture GDS 하나마다 한 번씩 실행",
+  "moved_from": "drc-unported-20261128/golden.json",
+  "moved_from_sha256": "cd3c3c67a37b82dc131a2e80a747c28a3fd1c8dc0176d936f21d01a0c12e02c1",
+  "moved": "DRC deck 묶음 2(SPEC 0021) 8개 규칙의 C1a 항목 56개를 순서·내용 그대로 옮김(원본 파일은 고치지 않음)"
+ },
+ "fixtures": [
+  {
+   "group": "C1a",
+   "gds": "0000-1.NWL.S.1-same-net-gap-1.24.gds",
+   "rule": "1.NWL.S.1",
+   "deck": "DRC",
+   "case_sha256": "4e9bc19b1447fc59f0c375afc5325fc702abd51fbf8cf549b614a3fc38536870",
+   "calibre": "fired",
+   "target_count": 1,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0001-1.NWL.S.1-same-net-gap-1.25.gds",
+   "rule": "1.NWL.S.1",
+   "deck": "DRC",
+   "case_sha256": "82dba17088f54f31bd3792e246ab1723823bafa722b017eabdcc411cbe619809",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0002-1.NWL.S.1-same-net-gap-1.26.gds",
+   "rule": "1.NWL.S.1",
+   "deck": "DRC",
+   "case_sha256": "486ee10b2453b31a615578aa46f0b8ecb30f4b284d53aea71c1a473c88c4cb42",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0003-1.NWL.S.1-same-net-gap-1.24-child-rotated.gds",
+   "rule": "1.NWL.S.1",
+   "deck": "DRC",
+   "case_sha256": "1ce02163813181079ad76a888c3df2f46b5c2682fbf0112375feb0b506d8e440",
+   "calibre": "fired",
+   "target_count": 1,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0004-1.NWL.S.1-different-net-gap-1.24.gds",
+   "rule": "1.NWL.S.1",
+   "deck": "DRC",
+   "case_sha256": "f5ba9015274b45f54e93dacb527479334898c013d83e39f8ff12c904ee170772",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {
+    "1.NWL.S.2": 1
+   },
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0005-1.NWL.S.1-untapped-gap-1.24.gds",
+   "rule": "1.NWL.S.1",
+   "deck": "DRC",
+   "case_sha256": "a4f4f66b6135360fb4c9769444d62665054dda452f92a5a38700b67f395c10c3",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {
+    "1.NWL.S.2": 1,
+    "1.NWL.bad1": 2
+   },
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0006-1.NWL.S.2-different-net-gap-3.99.gds",
+   "rule": "1.NWL.S.2",
+   "deck": "DRC",
+   "case_sha256": "8e5ee4b680c5d5f630c15047298acc01613323988a51df6a60d82371d0a5b7aa",
+   "calibre": "fired",
+   "target_count": 1,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0007-1.NWL.S.2-different-net-gap-4.00.gds",
+   "rule": "1.NWL.S.2",
+   "deck": "DRC",
+   "case_sha256": "40020377d32c3b578e25ba3e6e9d591dd22b1050cd183771ea3435e81f4d4014",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0008-1.NWL.S.2-different-net-gap-4.01.gds",
+   "rule": "1.NWL.S.2",
+   "deck": "DRC",
+   "case_sha256": "cee1d85c7490321349cd84ac58b5233ccc4ae528cb08022364ce43cb19c70524",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0009-1.NWL.S.2-different-net-gap-3.99-child-rotated.gds",
+   "rule": "1.NWL.S.2",
+   "deck": "DRC",
+   "case_sha256": "36236015725c3cf22a8fbe455ac341856683ebdcdfba5a128176f8e71bb13796",
+   "calibre": "fired",
+   "target_count": 1,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0010-1.NWL.S.2-same-net-gap-3.99.gds",
+   "rule": "1.NWL.S.2",
+   "deck": "DRC",
+   "case_sha256": "dfed85ab5ad1322eb6e5946bd04e0b82ca3896376b911c88a5ee62b75f306454",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0011-1.NWL.S.2-same-net-gap-1.25.gds",
+   "rule": "1.NWL.S.2",
+   "deck": "DRC",
+   "case_sha256": "ad88fcffdaea608cad9361640214f1caacc995dc5ec7e7624aaa97185963844d",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0012-1.NWL.S.2-untapped-gap-3.99.gds",
+   "rule": "1.NWL.S.2",
+   "deck": "DRC",
+   "case_sha256": "55b24b2cbcaade4a26e2645da61db3dad5ae53d38fe08c65cace4ba18522e9c0",
+   "calibre": "fired",
+   "target_count": 1,
+   "other_rules": {
+    "1.NWL.bad1": 2
+   },
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0013-1.NWL.S.2-nwell-resistors-same-net-gap-3.99.gds",
+   "rule": "1.NWL.S.2",
+   "deck": "DRC",
+   "case_sha256": "bb887f4a6fff6e07c3a0066c21d4c39faba3e2dc3764b9ebb6c631972eaec215",
+   "calibre": "fired",
+   "target_count": 1,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0014-1.NWL.S.2-nwell-resistors-same-net-gap-4.00.gds",
+   "rule": "1.NWL.S.2",
+   "deck": "DRC",
+   "case_sha256": "3d5d1d30a329d9b85627191b1e76e21c303c19c2e335584b1af298065a7c4b0f",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0015-1.NWL.bad2-p-plus-island-in-nwell.gds",
+   "rule": "1.NWL.bad2",
+   "deck": "DRC",
+   "case_sha256": "3dd3c1bb467f3cd6658c717408e4ece193adf1cac974bf6241046406c6f89b52",
+   "calibre": "fired",
+   "target_count": 1,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0016-1.NWL.bad2-p-plus-island-straddles-nwell-edge.gds",
+   "rule": "1.NWL.bad2",
+   "deck": "DRC",
+   "case_sha256": "7a0f13b8aedb88b5b67eb471af35a05bcb5011c42491e9313f6e1f2a77b1b08f",
+   "calibre": "fired",
+   "target_count": 1,
+   "other_rules": {
+    "2.ACT.E5": 1
+   },
+   "refused_reason": null,
+   "runtime_warnings": [
+    "SCONNECT conflict. Multiple stamping occurred."
+   ]
+  },
+  {
+   "group": "C1a",
+   "gds": "0017-1.NWL.bad2-p-plus-island-touches-nwell-from-outside.gds",
+   "rule": "1.NWL.bad2",
+   "deck": "DRC",
+   "case_sha256": "f149166e0f5aad485645783ac88a32b69a900505940952bc1a28729996f231ca",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {
+    "2.ACT.E5": 1
+   },
+   "refused_reason": null,
+   "runtime_warnings": [
+    "SCONNECT conflict. Multiple stamping occurred."
+   ]
+  },
+  {
+   "group": "C1a",
+   "gds": "0018-1.NWL.bad2-p-plus-island-under-diode.gds",
+   "rule": "1.NWL.bad2",
+   "deck": "DRC",
+   "case_sha256": "a8f44d604f0254805f0e1783265636ea4afd4c9456b20d6f606a082bc1375497",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {
+    "22.PNW.W1": 1,
+    "22.PNW.S": 4,
+    "22.PNW.E2": 4,
+    "22.PNW.bad1": 4
+   },
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0019-1.NWL.bad2-p-plus-island-under-bjt.gds",
+   "rule": "1.NWL.bad2",
+   "deck": "DRC",
+   "case_sha256": "e8fde0f50acb7510e5af4252e4cf19a261a0e0c2e53f472f380d617ce6cd75b1",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {
+    "16.PNP.W1": 1,
+    "16.PNP.S": 4,
+    "16.PNP.E3": 1,
+    "16.PNP.E4": 1
+   },
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0020-1.NWL.bad2-pmos-in-nwell.gds",
+   "rule": "1.NWL.bad2",
+   "deck": "DRC",
+   "case_sha256": "4e17188fc83a6a2b540bb2b6f73c128d57852fad3bf1eea026f580eab0fb9741",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0021-1.NWL.bad2-p-plus-island-in-nwell-child-rotated.gds",
+   "rule": "1.NWL.bad2",
+   "deck": "DRC",
+   "case_sha256": "4d869ef158470cd45a665b467ce6c23fa60c6a010ff58eb09b5fb221d828d451",
+   "calibre": "fired",
+   "target_count": 1,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0022-1.PWL.bad1-contacted-ptap.gds",
+   "rule": "1.PWL.bad1",
+   "deck": "DRC",
+   "case_sha256": "b3d458d3cc8986ac071b1aaee876ea3fdbfbca9b61ecb5a7c70d0d933c368e9f",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0023-1.PWL.bad1-uncontacted-ptap.gds",
+   "rule": "1.PWL.bad1",
+   "deck": "DRC",
+   "case_sha256": "8f31cf865aa9df9666c2d831625620779ea0b1463806067ef2d6ee043ecfcc61",
+   "calibre": "fired",
+   "target_count": 1,
+   "other_rules": {
+    "2.ACT.bad4": 1
+   },
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0024-1.PWL.bad1-no-ptap.gds",
+   "rule": "1.PWL.bad1",
+   "deck": "DRC",
+   "case_sha256": "0904e6bad34ad403855c7156e4a9afe78583178e730c32b1bfa74f6beeefc4ed",
+   "calibre": "fired",
+   "target_count": 1,
+   "other_rules": {
+    "2.ACT.T2": 1
+   },
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0025-1.PWL.bad1-ptap-inside-nwell-does-not-count.gds",
+   "rule": "1.PWL.bad1",
+   "deck": "DRC",
+   "case_sha256": "5710d8d110a7c728043394f44d3206f22d2c77a73b2c6817f53e9a0469328ce2",
+   "calibre": "fired",
+   "target_count": 1,
+   "other_rules": {
+    "1.NWL.bad2": 1
+   },
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0026-1.PWL.bad1-isolated-island-without-tap.gds",
+   "rule": "1.PWL.bad1",
+   "deck": "DRC",
+   "case_sha256": "e8c742134c6440a367d53255f556d50eeb7122fb9672119a867c36aea284dfe4",
+   "calibre": "fired",
+   "target_count": 1,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0027-1.PWL.bad1-isolated-island-with-nmos-no-tap.gds",
+   "rule": "1.PWL.bad1",
+   "deck": "DRC",
+   "case_sha256": "51805642268caf70fc1a134af25d7ce4560d4028c0e0c4142c9580d512ad5c6b",
+   "calibre": "fired",
+   "target_count": 1,
+   "other_rules": {
+    "2.ACT.T2": 1
+   },
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0028-1.PWL.bad1-isolated-island-with-tap.gds",
+   "rule": "1.PWL.bad1",
+   "deck": "DRC",
+   "case_sha256": "aa4f538bcd286e2c8752338f5ff964406dcca563e2153d12f048765586775836",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0029-1.PWL.bad1-isolated-island-under-diode.gds",
+   "rule": "1.PWL.bad1",
+   "deck": "DRC",
+   "case_sha256": "ee4e93cb652711fcab48fd8963d61fcfed01b712df4dd22d5ed8955c30a8d31a",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {
+    "22.PNW.bad1": 4
+   },
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0030-1.PWL.bad1-isolated-island-under-bjt.gds",
+   "rule": "1.PWL.bad1",
+   "deck": "DRC",
+   "case_sha256": "d3d32d8939de46b29af5e34da42a16c40ce78a33cccef23517b3e4d0737b8dc0",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0031-1.PWL.bad2-n-plus-island-in-pwell.gds",
+   "rule": "1.PWL.bad2",
+   "deck": "DRC",
+   "case_sha256": "593c12addf9d4ee8a6133feeffd0409577bc4539ce5cfef5fcbf8c32b43c6f1a",
+   "calibre": "fired",
+   "target_count": 1,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0032-1.PWL.bad2-n-plus-island-under-diode.gds",
+   "rule": "1.PWL.bad2",
+   "deck": "DRC",
+   "case_sha256": "d3bbd20c58e644d86a4e1d3d079e546efdb1283329d361b6681bc6d0bf531ef5",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {
+    "23.NPW.W1": 1,
+    "23.NPW.S": 4,
+    "23.NPW.E": 4
+   },
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0033-1.PWL.bad2-n-plus-island-under-bjt.gds",
+   "rule": "1.PWL.bad2",
+   "deck": "DRC",
+   "case_sha256": "afffa856827d5b6279b4b64ea8067738691baa30d865e7da6706186d05cab88c",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {
+    "17.NPN.W1": 1,
+    "17.NPN.S": 4,
+    "17.NPN.E4": 1
+   },
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0034-1.PWL.bad2-nmos.gds",
+   "rule": "1.PWL.bad2",
+   "deck": "DRC",
+   "case_sha256": "102072ef061763d91f008a6bfa5460055072a270d58d243ae9a807f8474f1e90",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0035-1.PWL.bad2-ntap-in-nwell.gds",
+   "rule": "1.PWL.bad2",
+   "deck": "DRC",
+   "case_sha256": "95121f5b79b8f9a73f240707e853c6ba3f6617d5a73efe0992f22f73f2c229e2",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0036-1.PWL.bad2-ntap-straddles-nwell-edge.gds",
+   "rule": "1.PWL.bad2",
+   "deck": "DRC",
+   "case_sha256": "a4af8499d87b379f7c50c5684ed0a0963e2af9de845347a1e58698b88f82bdc7",
+   "calibre": "fired",
+   "target_count": 1,
+   "other_rules": {
+    "2.ACT.E3": 1
+   },
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0037-1.PWL.bad2-n-plus-island-child-rotated.gds",
+   "rule": "1.PWL.bad2",
+   "deck": "DRC",
+   "case_sha256": "3ee19e0da15313f82f4cb0bc176d53f27fbd39480b4346fcbf699cf08ac325bc",
+   "calibre": "fired",
+   "target_count": 1,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0052-2.ACT.E4-nwell-at-1.39.gds",
+   "rule": "2.ACT.E4",
+   "deck": "DRC",
+   "case_sha256": "e00c92655a4e943381320bbad599ca78cf190133d94d172f67d79b3b62c070cc",
+   "calibre": "fired",
+   "target_count": 1,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0053-2.ACT.E4-nwell-at-1.40.gds",
+   "rule": "2.ACT.E4",
+   "deck": "DRC",
+   "case_sha256": "7cbb90ec62524f75962dd48f92eebee6437cc3d4adad649d071c4401390b50cb",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0054-2.ACT.E4-nwell-at-1.41.gds",
+   "rule": "2.ACT.E4",
+   "deck": "DRC",
+   "case_sha256": "a618447519dc832805d012875c6a6a2bde8a17f10f95222048a485fecb51eb23",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0055-2.ACT.E4-nwell-at-1.39-child-rotated.gds",
+   "rule": "2.ACT.E4",
+   "deck": "DRC",
+   "case_sha256": "d28a76ccd3df59e8ce1c6678356a87379298748dfc2fa83b6ecc2f1a61badc2d",
+   "calibre": "fired",
+   "target_count": 1,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0056-2.ACT.E4-nwell-overlaps-nmos.gds",
+   "rule": "2.ACT.E4",
+   "deck": "DRC",
+   "case_sha256": "f62e62d2efeb8a7889fd0b91af082aaa4afc1ea515416419b6106e67495d4957",
+   "calibre": "fired",
+   "target_count": 2,
+   "other_rules": {
+    "2.ACT.E3": 1,
+    "2.ACT.bad2": 1
+   },
+   "refused_reason": null,
+   "runtime_warnings": [
+    "SCONNECT conflict. Multiple stamping occurred."
+   ]
+  },
+  {
+   "group": "C1a",
+   "gds": "0057-2.ACT.E4-drawn-pwell-1.0-merges-with-psub.gds",
+   "rule": "2.ACT.E4",
+   "deck": "DRC",
+   "case_sha256": "c3f243b7957dd606669ba9b03fafaeb15f387c8c6f0869c4108f06c85d2e41d1",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0058-2.ACT.E5-nwell-at-0.49.gds",
+   "rule": "2.ACT.E5",
+   "deck": "DRC",
+   "case_sha256": "7115dbd285bc9f8818b283a4faca6ef885e404dbe2731255ce28349c6e149e99",
+   "calibre": "fired",
+   "target_count": 1,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0059-2.ACT.E5-nwell-at-0.50.gds",
+   "rule": "2.ACT.E5",
+   "deck": "DRC",
+   "case_sha256": "b55bfebf0db773701f45779247225fce7fc0ec728a51a185b541b1efe153707b",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0060-2.ACT.E5-nwell-at-0.51.gds",
+   "rule": "2.ACT.E5",
+   "deck": "DRC",
+   "case_sha256": "eb2d416e0b2c1459df3a2f2ca14c1bb7ac4b5a2ed52f26d9279467353d2578ea",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0061-2.ACT.E5-nwell-at-0.49-child-rotated.gds",
+   "rule": "2.ACT.E5",
+   "deck": "DRC",
+   "case_sha256": "c5c6892c69aa51742f0f936a15ad1a3a143d823ea2bc719e1a644671770997e0",
+   "calibre": "fired",
+   "target_count": 1,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0139-3.PL1.ANT-nmos-ratio-199.90.gds",
+   "rule": "3.PL1.ANT",
+   "deck": "DRC",
+   "case_sha256": "052bcd9f75982a5d763b9c078d74fa530ed1ae5da9c568807af3a8434e6e5099",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0140-3.PL1.ANT-nmos-ratio-200.00.gds",
+   "rule": "3.PL1.ANT",
+   "deck": "DRC",
+   "case_sha256": "f6b3fefccda75ebf80b042d429f211769fa6c0467601421d92bfb2186992eda2",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0141-3.PL1.ANT-nmos-ratio-200.01.gds",
+   "rule": "3.PL1.ANT",
+   "deck": "DRC",
+   "case_sha256": "9560cbfd2776ffa804b3dac25768951301cf1d174dcb2c6525261cb1d7fda5d6",
+   "calibre": "fired",
+   "target_count": 1,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0142-3.PL1.ANT-nmos-ratio-300.gds",
+   "rule": "3.PL1.ANT",
+   "deck": "DRC",
+   "case_sha256": "a72e68da7900778a68764b5afe52ab35782b2aa4f480fb41399fee3445e70d85",
+   "calibre": "fired",
+   "target_count": 1,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0143-3.PL1.ANT-pmos-ratio-200.00.gds",
+   "rule": "3.PL1.ANT",
+   "deck": "DRC",
+   "case_sha256": "ef71293e0bfc341011ce931cc2b8d0a0698bf4c918cce69037427f1bfefc444a",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0144-3.PL1.ANT-pmos-ratio-200.01.gds",
+   "rule": "3.PL1.ANT",
+   "deck": "DRC",
+   "case_sha256": "a08f649fba166f02e4d018419b9384a61aa681ef237754d7b41bdb3c5d148119",
+   "calibre": "fired",
+   "target_count": 1,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0145-3.PL1.ANT-nmos-ratio-200.01-child-rotated.gds",
+   "rule": "3.PL1.ANT",
+   "deck": "DRC",
+   "case_sha256": "e60af4b3247464f66631ba9f20e7920324ec770d74d45ac0d290ea52aabda48b",
+   "calibre": "fired",
+   "target_count": 1,
+   "other_rules": {},
+   "refused_reason": null
+  },
+  {
+   "group": "C1a",
+   "gds": "0146-3.PL1.ANT-ratio-300-strapped-to-second-gate.gds",
+   "rule": "3.PL1.ANT",
+   "deck": "DRC",
+   "case_sha256": "b1f808bd6e4f0d34ec2e3de0902855961570ac8fbbfb7da22811d1a395a871dd",
+   "calibre": "clean",
+   "target_count": 0,
+   "other_rules": {},
+   "refused_reason": null
+  }
+ ]
+}

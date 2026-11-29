@@ -376,18 +376,13 @@ def _regions(layout, top):
     return {name: region.merged(True, 0) for name, region in reg.items()}
 
 
-def check(layout, top, selected=None):
-    """{'rules': {RULECHECK: {'errors': violating nets, 'first_boxes_um', 'first_values', ...}}, 'errors': n}."""
-    import pya
-    if top is None or top.is_empty():
-        raise ValueError('missing or empty DRC top')
-    scale = precision(layout.dbu)
-    reg = _regions(layout, top)
-    names = sorted(RULES if selected is None else selected)
-    direct, by = set(), set()
-    for name in names:
-        direct |= connected_pairs(RULES[name]['connect'], direct=True)
-        by |= connected_pairs(RULES[name]['connect'], direct=False)
+def touch_links(reg, connections, dbu):
+    """Check the touches of `connections` against the Calibre evidence above and return the `linked` pairs
+    for _Nets (CONT-MET1 where a CONT only touches a MET1). Raises AntennaInputError where no Calibre result
+    fixes whether a touch joins. reg: regions merged with minimum coherence. The DRC deck's net rules
+    (drc_geometry.py, 1.NWL.S.* and 3.PL1.ANT) use this too."""
+    direct = connected_pairs(connections, direct=True)
+    by = connected_pairs(connections, direct=False)
     linked = set()  # CONT-MET1 with a touch-only contact: Calibre does not join it (C10)
     for a, b in sorted(direct | by):
         for one, other in ((a, b), (b, a)):
@@ -403,9 +398,21 @@ def check(layout, top, selected=None):
                 why = 'at a vertex only', '`CONNECT`'
             if not found.is_empty():
                 box = found.bbox()
-                where = [round(v*layout.dbu, 6) for v in [box.left, box.bottom, box.right, box.top]]
+                where = [round(v*dbu, 6) for v in [box.left, box.bottom, box.right, box.top]]
                 raise AntennaInputError(f'{other} touches {one} {why[0]} ({found.count()} places, first near '
                                         f'{where} um): no Calibre result fixes whether {why[1]} joins there')
+    return linked
+
+
+def check(layout, top, selected=None):
+    """{'rules': {RULECHECK: {'errors': violating nets, 'first_boxes_um', 'first_values', ...}}, 'errors': n}."""
+    import pya
+    if top is None or top.is_empty():
+        raise ValueError('missing or empty DRC top')
+    scale = precision(layout.dbu)
+    reg = _regions(layout, top)
+    names = sorted(RULES if selected is None else selected)
+    linked = touch_links(reg, [connection for name in names for connection in RULES[name]['connect']], layout.dbu)
     cache, prepared = {}, {}
 
     def nets(connections, regions):

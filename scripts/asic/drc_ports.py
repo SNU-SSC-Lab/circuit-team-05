@@ -119,3 +119,13 @@ for name, layers in [('5.NSD.E', 'NSD ACT'), ('6.PSD.E', 'PSD ACT')]:
 for name, layers in [('5.NSD.bad1', 'NSD NSD_HOLDER'), ('6.PSD.bad1', 'PSD PSD_HOLDER')]:
     add(name, 'not_interacting_strict', layers)
 add('7.CONT.E4', 'enclosure', 'CONT_NOT_PL1_PL2 POLY2_NOT_RES', .5)
+# Batch 2 (SPEC 0021, batch 2): well, tap and poly-antenna rules on the deck's PWELL (substrate up to the
+# EXTENT of the read layers), its tap layers and its CONNECT nets (drc_geometry.py).
+add('1.NWL.bad2', 'overlap', 'NWELL PACT_BARE_NO_DEVICE')
+add('1.PWL.bad2', 'overlap', 'PWELL_NO_DEVICE NACT_BARE')
+add('1.PWL.bad1', 'not_interacting_apart', 'PWELL_TAP_AREA PTAP_CONTACTED')
+add('2.ACT.E4', 'enclosure', 'NMOS_DECK PWELL', 1.4)
+add('2.ACT.E5', 'enclosure', 'PTAP_DECK PWELL', .5)
+add('1.NWL.S.1', 'nwell_space_same_net', 'NWELL', 1.25)
+add('1.NWL.S.2', 'nwell_space_other_net', 'NWELL RESNW', 4)
+add('3.PL1.ANT', 'net_area_ratio', 'PAREA PGATE NAREA NGATE', 200)
