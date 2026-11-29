@@ -220,7 +220,7 @@ flowchart LR
 - **배치 단계 RC.** 배치·CTS 단계의 `set_wire_rc -signal -resistance 0.08 -capacitance 0.0002`(`core_flow.tcl`)는 바꾸지 않았다. 이 PR에서 배치·CTS를 바꾸지 않으려는 결정이다. 이 값은 kΩ/µm 단위라 80 Ω/µm로, MIPT MET1(0.08 Ω/□, 폭 1 µm → 0.08 Ω/µm)보다 약 1000배 크다. 이 값이 배치·CTS에 계속 쓰인다. 다음 작업에서 `set_wire_rc -layer`로 바꾸는 것을 제안한다. 또한 게이트의 slack은 Calibre로 직접 대조한 코어(11-28 코어, `final.def` `77e823d0…`)가 아니라 main 16c6f59 코어(`final.def` `7d4972d4…`)의 값이다.
 - **조립 배선.** GPIO와 코어 사이 조립 배선(KLayout에서 추가)은 추출하지 않는다. 칩 단위 타이밍은 미검증 `pnr-sta-vs-innovus-tempus`다.
 - **2-D 해석.** 규칙은 긴 평행선의 단면(2-D)으로 만든다. 끝·모서리·교차의 3-D 효과는 OpenRCX가 자체 모델로 더한다. bench 문맥선(직교선)은 꽉 찬 판으로 바꿔 풀었다(구현 판단).
-- **흐름 재현성.** 규칙 생성(`rcx_rules.py`)은 오프라인 도구라 CI에서 다시 만들지 않는다. CI는 커밋된 규칙 파일이 manifest와 같은지 본다. 2026-11-29 `requirements-ci.txt`에 numpy·scipy를 고정해 넣어, 풀이 시험(Sakurai–Tamaru, 격자 수렴 < 0.5 %)이 CI에서도 돈다. 리뷰에서 보관한 `mkrules.tcl`로 `write_rules`를 다시 돌리면 OpenROAD가 `bench_read_spef` 뒤에 Signal 11로 죽었다는 보고가 있었다. 규칙 파일 해시 재현은 아직 확인하지 못했다.
+- **흐름 재현성.** 규칙 생성(`rcx_rules.py`)은 오프라인 도구라 CI에서 다시 만들지 않는다. CI는 커밋된 규칙 파일이 manifest와 같은지 본다. 2026-11-29 `requirements-ci.txt`에 numpy·scipy를 고정해 넣어, 풀이 시험(Sakurai–Tamaru, 격자 수렴 < 0.5 %)이 CI에서도 돈다. 리뷰에서 보관한 `mkrules.tcl`로 `write_rules`를 다시 돌리면 OpenROAD가 `bench_read_spef` 뒤에 Signal 11로 죽었다는 보고가 있었다. 같은 날 `bench.lef`·`typical.spef`가 있는 폴더에서 `SPEF=typical.spef RULES=rcx_typical.rules openroad -no_init -exit mkrules.tcl`로 다시 돌려 종료 0, 규칙 파일 sha256 `c0757fc3…`(저장소 파일과 같음)을 얻었다. 리뷰의 실패 원인(작업 폴더·환경 변수 차이로 추정)은 확인하지 못했다.
 
 ## 2026-11-29 리뷰 반영
 
