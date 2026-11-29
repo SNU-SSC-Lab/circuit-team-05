@@ -100,6 +100,8 @@ def read_dspf(path, supplies=('VSS', 'VDD', '0')):
     for line in lines:
         if line.startswith('*|NET '):
             _, name, tot = line.split()[:3]
+            if name.upper() in nets:
+                raise ValueError(f'{path}: net names collide in upper case: {name}')
             cur = nets[name.upper()] = Net(name.upper())
             cur.total = num(tot) * 1e15
             node_net[name.upper()] = cur.name
@@ -193,6 +195,8 @@ def read_spef(path, upper=True):
         if not t:
             continue
         if t[0] == '*D_NET':
+            if nm(t[1]) in nets:
+                raise ValueError(f'{path}: net names collide after upper case / unescaping: {t[1]}')
             cur = nets[nm(t[1])] = Net(nm(t[1]))
             cur.total = float(t[2]) * cunit
             sec = None

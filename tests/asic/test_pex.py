@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts'))
 sys.path.insert(0, str(ROOT/'scripts/asic'))
-from asic.flow import stage_log, estimated_sta, pex_sta, spef_rc, RCX  # noqa: E402
+from asic.flow import stage_log, estimated_sta, pex_sta, pex_scope, lef_widths, spef_rc, RCX  # noqa: E402
 
 try:
     import numpy  # noqa: F401
@@ -46,55 +46,138 @@ LOG = '''SSC_STAGE asic-estimated-timing 100
 worst slack max 49.100
 worst slack min 1.600
 SSC_STAGE asic-pex 200
+Found {un} unannotated drivers.
+Found 0 partially unannotated drivers.
 worst slack max {setup}
 worst slack min {hold}
 SSC_STAGE complete 300
 '''
 
+DEF = '''VERSION 5.8 ;
+DESIGN t ;
+UNITS DISTANCE MICRONS 1000 ;
+{ndr}NETS 1 ;
+- n1 ( u1 A ) ( u2 Y ) + USE SIGNAL {netrule}
+  + ROUTED MET1 ( 1000 1000 ) ( 9000 * ){rect} ;
+END NETS
+END DESIGN
+'''
 
-def write(text):
-    f = tempfile.NamedTemporaryFile('w', suffix='.spef', delete=False)
+LEF = '''LAYER MET1
+  TYPE ROUTING ;
+  WIDTH 1.0 ;
+END MET1
+LAYER VIA1
+  TYPE CUT ;
+  WIDTH 0.8 ;
+END VIA1
+LAYER MET2
+  TYPE ROUTING ;
+  WIDTH 1.0 ;
+END MET2
+'''
+
+
+def write(text, suffix='.spef'):
+    f = tempfile.NamedTemporaryFile('w', suffix=suffix, delete=False)
     f.write(text)
     f.close()
     return Path(f.name)
 
 
+def pex_log(setup='48.0', hold='1.5', un=0):
+    return stage_log(LOG.format(setup=setup, hold=hold, un=un), 'asic-pex')
+
+
+GOOD = SPEF.format(ca='0.002', cb='0.001', ra='2.0')
+
+
 class FlowPexTests(unittest.TestCase):
     def test_stage_log_splits_the_two_timing_reports(self):
-        log = LOG.format(setup='48.000', hold='1.500')
+        log = LOG.format(setup='48.000', hold='1.500', un=0)
         self.assertIn('49.100', stage_log(log, 'asic-estimated-timing'))
         self.assertNotIn('48.000', stage_log(log, 'asic-estimated-timing'))
         self.assertIn('48.000', stage_log(log, 'asic-pex'))
         self.assertEqual(stage_log(log, 'absent'), '')
 
     def test_spef_totals(self):
-        rc = spef_rc(write(SPEF.format(ca='0.002', cb='0.001', ra='2.0')))
+        rc = spef_rc(write(GOOD))
         self.assertEqual(rc, {'d_nets': 2, 'zero_c_nets': 0, 'zero_c_wired_nets': 0, 'total_c': 0.003, 'resistors': 3,
                               'resistance_sum': 5.5})
 
     def test_estimated_spef_without_rc_fails(self):
         # wire-rc-zero: the 2026-11-28 flow wrote estimated.spef with every C and R at 0
-        log = stage_log(LOG.format(setup='1', hold='1'), 'asic-estimated-timing')
+        log = stage_log(LOG.format(setup='1', hold='1', un=0), 'asic-estimated-timing')
         zero = estimated_sta(log, write(SPEF.format(ca='0', cb='0', ra='0')))
         self.assertEqual(zero['status'], 'fail')
         self.assertIn('no wire RC', zero['detail'])
-        good = estimated_sta(log, write(SPEF.format(ca='0.002', cb='0.001', ra='2.0')))
+        # one wired net with C, another wired net without C (review 2026-11-29 I1)
+        self.assertEqual(estimated_sta(log, write(SPEF.format(ca='0.002', cb='0', ra='2.0')))['status'], 'fail')
+        good = estimated_sta(log, write(GOOD))
         self.assertEqual(good['status'], 'pass')
         self.assertEqual(good['slacks_ns'], [49.1, 1.6])
 
     def test_pex_check(self):
         rules = RCX/'rcx_typical.rules'
-        ok = pex_sta(stage_log(LOG.format(setup='48.0', hold='1.5'), 'asic-pex'), write(SPEF.format(ca='0.002', cb='0.001', ra='2.0')), rules)
-        self.assertEqual(ok['status'], 'pass')
+        ok = pex_sta(pex_log(), write(GOOD), rules)
+        self.assertEqual(ok['status'], 'pass', ok.get('detail'))
         self.assertEqual(ok['slacks_ns'], [48.0, 1.5])
+        self.assertEqual(ok['unannotated_drivers'], (0, 0))
         self.assertEqual(ok['rules_sha256'], hashlib.sha256(rules.read_bytes()).hexdigest())
-        neg = pex_sta(stage_log(LOG.format(setup='48.0', hold='-0.1'), 'asic-pex'), write(SPEF.format(ca='0.002', cb='0.001', ra='2.0')), rules)
-        self.assertEqual(neg['status'], 'fail')
-        zero_net = pex_sta(stage_log(LOG.format(setup='48.0', hold='1.5'), 'asic-pex'), write(SPEF.format(ca='0.002', cb='0', ra='2.0')), rules)
+        self.assertEqual(pex_sta(pex_log(hold='-0.1'), write(GOOD), rules)['status'], 'fail')
+        zero_net = pex_sta(pex_log(), write(SPEF.format(ca='0.002', cb='0', ra='2.0')), rules)
         self.assertEqual(zero_net['status'], 'fail')
         self.assertIn('1 of 2 wired nets without C', zero_net['detail'])
-        missing = pex_sta('', Path(tempfile.gettempdir())/'no-such.spef', rules)
-        self.assertEqual(missing['status'], 'fail')
+        self.assertEqual(pex_sta('', Path(tempfile.gettempdir())/'no-such.spef', rules)['status'], 'fail')
+
+    def test_review_counterexamples_fail(self):
+        # review 2026-11-29 I1: a one-net SPEF read into a 468-net design leaves 467 drivers unannotated
+        rules = RCX/'rcx_typical.rules'
+        one_net = '*SPEF "x"\n*C_UNIT 1 PF\n*R_UNIT 1 OHM\n*D_NET a 0.002\n*CONN\n*P a I\n*CAP\n1 a:1 0.002\n*RES\n1 a a:1 2.0\n*END\n'
+        partial = pex_sta(pex_log(un=467), write(one_net), rules)
+        self.assertEqual(partial['status'], 'fail')
+        self.assertIn('467 unannotated', partial['detail'])
+        # every resistor value 0
+        r_zero = pex_sta(pex_log(), write(SPEF.format(ca='0.002', cb='0.001', ra='0').replace('1.5', '0')), rules)
+        self.assertEqual(r_zero['status'], 'fail')
+        self.assertIn('resistance sum 0', r_zero['detail'])
+        # annotation report missing from the log
+        self.assertEqual(pex_sta('worst slack max 48.0\nworst slack min 1.5\n', write(GOOD), rules)['status'], 'fail')
+
+    def test_lef_widths(self):
+        self.assertEqual(lef_widths(write(LEF, '.lef')), {'MET1': 1.0, 'MET2': 1.0})
+
+    def test_scope_fails_closed_on_ndr_taper_and_wide_wires(self):
+        # review 2026-11-29 I2: structures where OpenRCX was not shown to match Calibre must not pass silently
+        widths = {'MET1': 1.0, 'MET2': 1.0}
+        clean = DEF.format(ndr='', netrule='', rect='')
+        self.assertEqual(pex_scope(write(clean, '.def'), widths), [])
+        rules = RCX/'rcx_typical.rules'
+        self.assertEqual(pex_sta(pex_log(), write(GOOD), rules, write(clean, '.def'), widths)['status'], 'pass')
+        cases = {
+            'non-default rules': DEF.format(ndr='NONDEFAULTRULES 1 ;\n- W2 + LAYER MET1 WIDTH 2000 ;\nEND NONDEFAULTRULES\n',
+                                            netrule='', rect=''),
+            'non-default or taper': DEF.format(ndr='', netrule='+ NONDEFAULTRULE W2', rect=''),
+            'taper': DEF.format(ndr='', netrule='', rect='').replace('ROUTED MET1', 'ROUTED MET1 TAPERRULE W2'),
+            'wider than': DEF.format(ndr='', netrule='', rect=' NEW MET1 ( 5000 1000 ) RECT ( -1500 -1500 1500 1500 )'),
+        }
+        for word, text in cases.items():
+            with self.subTest(word=word):
+                problems = pex_scope(write(text, '.def'), widths)
+                self.assertTrue(any(word.split()[0] in p for p in problems), problems)
+                self.assertEqual(pex_sta(pex_log(), write(GOOD), rules, write(text, '.def'), widths)['status'], 'fail')
+        # a min-area patch no wider than the default width is routing, not a wide wire
+        patch = DEF.format(ndr='', netrule='', rect=' NEW MET1 ( 5000 1000 ) RECT ( -500 -900 500 900 )')
+        self.assertEqual(pex_scope(write(patch, '.def'), widths), [])
+
+    def test_kit_mipt_must_match_the_manifest(self):
+        # review 2026-11-29 M3: rules made from one kit must not be used with another kit's stack
+        rules = RCX/'rcx_typical.rules'
+        other = pex_sta(pex_log(), write(GOOD), rules, mipt=write('process = OTHER\n', '.mipt'))
+        self.assertEqual(other['status'], 'fail')
+        self.assertIn('MIPT differs', other['detail'])
+        missing = pex_sta(pex_log(), write(GOOD), rules, mipt=Path(tempfile.gettempdir())/'no-such.mipt')
+        self.assertIn('MIPT missing', missing['detail'])
 
 
 class RulesFilesTests(unittest.TestCase):
@@ -189,6 +272,12 @@ dielectric = TOP { measured_from = D1 thickness_type = relative diel_type = plan
         C, _ = self.r.solve(self.stack, [('MET1', 0, 1.0)], hmin=0.01, ratio=1.2)
         st = 4 * self.r.EPS0_FF_PER_UM * (1.15 * 1.0 / 0.9 + 2.8 * (0.6 / 0.9) ** 0.222)
         self.assertAlmostEqual(C[0, 0], st, delta=st * 0.02)
+
+    def test_grid_refinement_converges(self):
+        # review 2026-11-29 M2: halving the edge spacing changes a single line by < 0.5 %
+        coarse, _ = self.r.solve(self.stack, [('MET1', 0, 1.0)], hmin=0.02, ratio=1.2)
+        fine, _ = self.r.solve(self.stack, [('MET1', 0, 1.0)], hmin=0.01, ratio=1.2)
+        self.assertLess(abs(coarse[0, 0] / fine[0, 0] - 1), 0.005)
 
     def test_symmetric_and_coupling_positive(self):
         C, _ = self.r.solve(self.stack, [('MET1', 0, 1.0), ('MET1', 2.0, 3.0)], hmin=0.02, ratio=1.3)

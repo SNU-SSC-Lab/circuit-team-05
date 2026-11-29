@@ -94,6 +94,8 @@ define_process_corner -ext_model_index 0 typical
 extract_parasitics -ext_model_file rcx_typical.rules -lef_res
 write_spef extracted.spef
 read_spef extracted.spef
+# asic-pex requires 0 unannotated and 0 partially unannotated drivers (a partly extracted SPEF fails).
+report_parasitic_annotation
 report_worst_slack -max -digits 3
 report_worst_slack -min -digits 3
 stage complete

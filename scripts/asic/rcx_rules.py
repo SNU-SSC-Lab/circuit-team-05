@@ -9,8 +9,9 @@ into a rules file (the OpenRCX calibration flow with this solver as the referenc
   python rcx_rules.py layer-rc --mipt typical.mipt          # values for verification/asic/rcx/layer_rc.tcl
 
 Solver: substrate (z=0) grounded, Neumann on the other walls, every conductor and dielectric edge is a grid line,
-spacing hmin at edges growing by `ratio`. Checked against Sakurai-Tamaru (single line within 2 %) and grid refinement
-(0.3 % between hmin 0.02 and 0.01). Bench context lines (cntxM*, perpendicular lines standing for a lower or upper
+spacing hmin at edges growing by `ratio`. Checked against Sakurai-Tamaru (kit typical stack, MET1 width 1.0: -0.9 %;
+tests/asic/test_pex.py allows 2 % on a uniform-dielectric stack) and grid refinement (hmin 0.04 -> 0.01 um: 0.3 %;
+the test requires < 0.5 % between 0.02 and 0.01). Bench context lines (cntxM*, perpendicular lines standing for a lower or upper
 metal) are replaced by a solid grounded plane over the same extent; write_rules adds their coupling to ground anyway.
 """
 import argparse

@@ -1,9 +1,9 @@
 # OpenRCX ↔ Calibre xRC 대조 (2026-11-29)
 
-키트 MIPT 공정 단면으로 만든 OpenRCX 규칙(`verification/asic/rcx/`, SPEC 0026)을 Calibre xRC 기준 자료(`../pex-reference-20261128/`)와 같은 입력에서 맞대 본 기록이다. 대응표(`../../table.json`)의 `pex` 칸과 `pnr-sta` 칸 근거다.
+키트 MIPT 공정 단면으로 만든 OpenRCX 규칙(`verification/asic/rcx/`, SPEC 0026)을 Calibre xRC 기준 자료(`../pex-reference-20261128/`)와 같은 입력에서 맞대 본 기록이다. 대응표(`../../table.json`)의 `pex-sta`(끝점 slack 영향)·`pex`(R·C 값)·`pnr-sta` 칸 근거다.
 
 - Calibre 값은 상용 출력(`pex-reference-20261128`의 DSPF·SPEF)에서, OpenRCX·OpenSTA 값은 같은 날 로컬 실행에서 옮겼다. `summary.json`이 요약, `patterns.csv`·`core.csv`가 넷별 총 C·R(3 corner)이다.
-- OpenRCX 규칙은 Calibre 값으로 계수를 맞추지 않았다. Calibre 결과는 검증에만 썼다. 그래서 보정용·검증용으로 패턴을 나누지 않고 전부 검증에 썼다.
+- OpenRCX 규칙은 Calibre 값으로 계수를 맞추지 않았다. 다만 via 넓이 환산 방식(corner별 `min_width`)과 bench 표 범위(폭 ×8·×25, MET1 간격 0.8)는 Calibre 결과를 보고 정했다. 그래서 via 사슬 6개는 독립 검증이 아니라 보정에 쓴 자료다. 나머지 패턴은 보정에 쓰지 않았고 나누지 않았다.
 - 수치는 기록만 한다. 허용 오차는 팀이 정할 때까지 게이트에 쓰지 않는다(SPEC 0019). 제안은 SPEC 0026에 있다.
 - OpenRCX가 쓴 SPEF(패턴·코어·추정, 3 corner)는 저장소에 넣지 않았다. sha256은 `summary.json`의 `meta.openrcx_spef_sha256`에 있다.
 
@@ -28,7 +28,7 @@
 | worstRC | 14.3 % / +62.8 % | 11564 → 13127 fF (+13.5 %) | 3555 → 1533 fF | 5.3 % / +30.3 % |
 | typical, 전역 배선 추정(`estimated.spef` 방식) | 25.3 % / +325.7 % | 10232 → 10635 fF (+3.9 %) | - | 66.3 % / +316.9 % |
 
-- OpenRCX는 총 C를 넷마다 약 10~14 % 크게, 넷 사이 결합 C는 절반 이하로 낸다. 결합 0.1 fF 미만을 접지로 돌리는 OpenRCX 기본 문턱과, 아래 패턴의 교차·판 위 결과와 같은 방향이다.
+- OpenRCX는 총 C를 넷마다 약 10~14 % 크게, 넷 사이 결합 C는 절반 이하로 낸다. 아래 패턴의 교차 결합 0과 같은 방향이다. 교차 결합 0의 원인은 확인하지 못했다(결합 문턱 0.001 fF로도 같음).
 - R은 넷의 단자 쌍(셀 핀·포트) 가운데 Calibre R이 가장 큰 쌍의 두 단자 저항이다.
 - 마지막 줄은 흐름이 PR마다 만드는 `estimated.spef`와 같은 방식(같은 DEF의 배선을 지우고 전역 배선 + `layer_rc.tcl`)이다. 넷별로는 거칠지만 총 C 합은 +3.9 %다. 이전 흐름은 이 값이 모두 0이었다.
 
@@ -92,8 +92,8 @@ typical, 종류별·층별(총 C 중앙 / 최악, R 중앙 / 최악):
 | over_plane/MET3 | 35.3 % / +106.5 % | 34.4 % / +101.2 % | 36.1 % / +112.5 % | 23.1 % / −53.3 % |
 
 - 단위 길이 R은 모든 corner·층·폭에서 Calibre와 같다(오차 0.0 %, 면저항 × 길이 / 폭). 넷별 R 차이(중앙 약 6 %)는 끝 구조에서 온다. Calibre 단자는 끝 NMOS gate 핀이고 OpenRCX 단자는 같은 pad 위 DEF 핀이다.
-- via 하나 + 연결선 한 칸(VIA 사슬 N50 − N10, ÷ 40): typical VIA1 1.245 → 1.325 Ω(+6.4 %), VIA2 0.941 → 1.006 Ω(+6.9 %), bestRC +7.8 %·+11.0 %, worstRC +6.6 %·+6.3 %. MIPT via 저항을 corner의 최소 cut에서 LEF cut(0.8 µm)으로 넓이 환산한 값이다.
-- 교차 1개당 결합(N10 − N1, ÷ 9): Calibre 0.13~0.34 fF, OpenRCX 0(0.1 fF 문턱 아래로 접지에 들어감). 교차 패턴 총 C는 중앙 8.6 %.
+- via 하나 + 연결선 한 칸(VIA 사슬 N50 − N10, ÷ 40, **보정에 쓴 자료**): typical VIA1 1.245 → 1.325 Ω(+6.4 %), VIA2 0.941 → 1.006 Ω(+6.9 %), bestRC +7.8 %·+11.0 %, worstRC +6.6 %·+6.3 %. MIPT via 저항을 corner의 최소 cut에서 LEF cut(0.8 µm)으로 넓이 환산한 값이다.
+- 교차 1개당 결합(N10 − N1, ÷ 9): Calibre 0.13~0.34 fF, OpenRCX 0. 교차 1개당 결합은 OpenRCX에서 0이다. `-coupling_threshold`를 기본 0.1 fF에서 0.001 fF로 낮춰도 0이었다(2026-11-29 리뷰와 재실행). 그래서 원인은 결합 문턱이 아니다. 원인은 확인하지 못했다(OpenRCX 26Q2-1164 규칙 모델이 다른 층 교차를 결합이 아니라 접지로 계산하는 것으로 추정). 교차 패턴 총 C는 중앙 8.6 %.
 - POLY1 6개: Calibre도 POLY1 배선을 추출하지 않는다(키트 deck PEX MAP에 POLY1이 없음). 총 C 1.11 fF(양 끝 pad), R 0.02 Ω.
 
 ### 주어진 DEF의 OpenRCX 문제 (OpenRCX 판 26Q2-1164)
@@ -114,9 +114,10 @@ typical, 종류별·층별(총 C 중앙 / 최악, R 중앙 / 최악):
 
 ## 이 결과로 말할 수 있는 것과 없는 것
 
+- 결과 전에 정한 기준(C5 계획: 단위 길이 총 C ±5 %, 결합 ±10 %, R ±3 %)으로는 R만 맞고 C는 넘는다(단위 길이 총 C 최대 +7.3/+7.4/+10.6 %, 같은 층 결합 최대 +23 %, 교차 결합 −100 %, 코어 결합 합 −56 %). 대응표 `pex` 행은 불일치다.
 - 같은 코어 DEF에서 OpenRCX 규칙(키트 MIPT에서 만듦)과 Calibre xRC의 SPEF로 계산한 끝점 slack은 setup 최대 0.19 ns, hold 최대 0.15 ns 안에서 같다(3 corner). 최악 끝점은 bestRC setup 하나만 다르다(차 36 ps 안의 순위 차).
 - 넷별 총 C는 OpenRCX가 약 10~14 % 크고, 결합 C는 절반 이하다. 결합 C로 판단하는 검사(누화)는 이 규칙으로 하면 안 된다.
-- 판 위 선, 층마다 폭이 다른 넷은 OpenRCX가 크게 틀린다. 흐름 코어에는 지금 없는 구조다.
+- 판 위 선, 층마다 폭이 다른 넷은 OpenRCX가 크게 틀린다. 흐름 코어에는 지금 없는 구조이고, 생기면 `asic-pex`가 실패한다(2026-11-29 리뷰 반영).
 - PR마다 도는 판정은 typical 한 corner다. bestRC·worstRC 규칙은 저장소에 있지만 흐름 판정에는 쓰지 않는다.
 
 서버 이름·주소·계정·경로와 원본 로그는 공개 저장소에 넣지 않는다(SPEC 0019).

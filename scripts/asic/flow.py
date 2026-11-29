@@ -117,7 +117,8 @@ def spef_rc(path):
 
 def estimated_sta(log, spef=None):
     """asic-estimated-sta from the OpenROAD log: setup and hold worst slack must both be >= 0.
-    With `spef` (estimated.spef), the estimate must also carry wire RC: total C and resistance above 0 (SPEC 0026)."""
+    With `spef` (estimated.spef), the estimate must also carry wire RC: total C and resistance above 0 and no net
+    with resistors but zero C (SPEC 0026)."""
     slacks = worst_slacks(log)
     check = {'status': 'pass' if len(slacks) == 2 and min(slacks) >= 0 else 'fail',
              'slacks_ns': slacks, 'clock': 'propagated', 'corner': 'TT 5V 25C',
@@ -125,29 +126,99 @@ def estimated_sta(log, spef=None):
              'rc': 'global-route estimate with layer RC from the kit MIPT (verification/asic/rcx/layer_rc.tcl)'}
     if spef is not None:
         check['spef'] = spef_rc(spef)
-        if not (check['spef']['total_c'] > 0 and check['spef']['resistance_sum'] > 0):
-            check.update(status='fail', detail='estimated.spef has no wire RC')
+        rc = check['spef']
+        if not (rc['total_c'] > 0 and rc['resistance_sum'] > 0) or rc['zero_c_wired_nets']:
+            check.update(status='fail',
+                         detail=f"estimated.spef has no wire RC or {rc['zero_c_wired_nets']} wired nets without C")
     return check
 
 
-def pex_sta(log, spef, rules):
-    """asic-pex: OpenRCX extraction with the MIPT rules (SPEC 0026). Pass when the SPEF has nets, resistors and C, no
-    net has resistors (a wire) but zero C, and STA on that SPEF gives setup and hold worst slack >= 0. Accuracy against Calibre is recorded in
-    verification/reliability/golden/pex-openrcx-20261129 and is not a gate condition (SPEC 0019)."""
+def annotation(log):
+    """(unannotated, partially unannotated) driver counts from report_parasitic_annotation; None if not reported."""
+    full = re.findall(r'^Found (\d+) unannotated drivers', log, re.M)
+    part = re.findall(r'^Found (\d+) partially unannotated drivers', log, re.M)
+    return (int(full[-1]), int(part[-1])) if full and part else None
+
+
+def lef_widths(lef):
+    """Default WIDTH (um) of each routing layer in a LEF."""
+    out, layer, routing = {}, None, False
+    for line in Path(lef).read_text(errors='replace').splitlines():
+        t = line.replace(';', ' ').split()
+        if t[:1] == ['LAYER'] and len(t) == 2:
+            layer, routing = t[1], False
+        elif t[:2] == ['TYPE', 'ROUTING']:
+            routing = True
+        elif t[:1] == ['WIDTH'] and layer and routing and layer not in out:
+            out[layer] = float(t[1])
+        elif t[:1] == ['END'] and len(t) == 2 and t[1] == layer:
+            layer = None
+    return out
+
+
+def pex_scope(def_path, widths):
+    """Structures the OpenRCX rules were not shown to handle (SPEC 0026, unverified `pex`). Fail closed on any
+    non-default rule or taper rule, and on a signal-net RECT wider than its layer's default width."""
+    text = Path(def_path).read_text(errors='replace')
+    problems = []
+    m = re.search(r'^\s*NONDEFAULTRULES\s+(\d+)', text, re.M)
+    if m and int(m[1]):
+        problems.append(f'final.def has {m[1]} non-default rules')
+    nets = re.search(r'^\s*NETS\s+\d+\s*;(.*?)^\s*END NETS', text, re.M | re.S)
+    body = nets[1] if nets else ''
+    if re.search(r'\+\s*NONDEFAULTRULE\b|\bTAPERRULE\b', body):
+        problems.append('a signal net uses a non-default or taper rule')
+    dbu = re.search(r'^\s*UNITS DISTANCE MICRONS (\d+)', text, re.M)
+    dbu = int(dbu[1]) if dbu else 1000
+    wide = 0
+    for layer, x0, y0, x1, y1 in re.findall(
+            r'(\w+)\s+\(\s*-?\d+\s+-?\d+[^)]*\)\s+RECT\s+\(\s*(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)\s*\)', body):
+        side = min(abs(int(x1) - int(x0)), abs(int(y1) - int(y0))) / dbu
+        if side > widths.get(layer, 0) + 1e-9:
+            wide += 1
+    if wide:
+        problems.append(f'{wide} signal-net RECT shapes wider than the layer default width')
+    return problems
+
+
+def pex_sta(log, spef, rules, def_path=None, widths=None, mipt=None):
+    """asic-pex: OpenRCX extraction with the MIPT rules (SPEC 0026). Pass when
+    - the kit MIPT at `mipt` is the one the rules were made from (verification/asic/rcx/manifest.json),
+    - final.def has no structure outside the rules' compared range (`pex_scope`),
+    - extracted.spef has nets, C and resistance (sum > 0) and no wired net without C,
+    - report_parasitic_annotation after read_spef finds 0 unannotated and 0 partially unannotated drivers,
+    - setup and hold worst slack on that SPEF are >= 0.
+    Accuracy against Calibre is recorded in verification/reliability/golden/pex-openrcx-20261129 and is not a gate
+    condition (SPEC 0019)."""
     slacks = worst_slacks(log)
     rc = spef_rc(spef) if Path(spef).is_file() else None
     problems = []
+    if mipt is not None:
+        expect = json.loads((RCX/'manifest.json').read_text(encoding='utf-8'))['mipt_sha256']['typical']
+        if not Path(mipt).is_file():
+            problems.append(f'kit MIPT missing: {mipt}')
+        elif sha(mipt) != expect:
+            problems.append('kit MIPT differs from the one the rules were made from (manifest.json)')
+    if def_path is not None:
+        problems += pex_scope(def_path, widths or {})
     if rc is None:
         problems.append('extracted.spef missing')
-    elif not rc['d_nets'] or rc['zero_c_wired_nets'] or not rc['resistors'] or rc['total_c'] <= 0:
+    elif (not rc['d_nets'] or rc['zero_c_wired_nets'] or not rc['resistors'] or rc['total_c'] <= 0
+          or rc['resistance_sum'] <= 0):
         problems.append(f"extracted.spef: {rc['zero_c_wired_nets']} of {rc['d_nets']} wired nets without C, "
-                        f"{rc['resistors']} resistors")
+                        f"{rc['resistors']} resistors, resistance sum {rc['resistance_sum']}")
+    found = annotation(log)
+    if found is None:
+        problems.append('parasitic annotation not reported')
+    elif any(found):
+        problems.append(f'{found[0]} unannotated and {found[1]} partially unannotated drivers after read_spef')
     if len(slacks) != 2:
         problems.append('worst setup/hold slack not reported')
     elif min(slacks) < 0:
         problems.append('negative slack')
     check = {'status': 'fail' if problems else 'pass', 'slacks_ns': slacks, 'spef': rc, 'corner': 'typical',
-             'rules': 'verification/asic/rcx/rcx_typical.rules', 'rules_sha256': sha(rules) if Path(rules).is_file() else None}
+             'unannotated_drivers': found, 'rules': 'verification/asic/rcx/rcx_typical.rules',
+             'rules_sha256': sha(rules) if Path(rules).is_file() else None}
     if problems:
         check['detail'] = '; '.join(problems)
     return check
@@ -307,7 +378,9 @@ set_load 0.5 [all_outputs]
             checks['asic-route'] = {'status': 'pass', 'router_drc': 0}
         timing = (out/'asic-pnr.log').read_text()
         checks['asic-estimated-sta'] = estimated_sta(stage_log(timing, 'asic-estimated-timing'), road/'estimated.spef')
-        checks['asic-pex'] = pex_sta(stage_log(timing, 'asic-pex'), road/'extracted.spef', road/'rcx_typical.rules')
+        checks['asic-pex'] = pex_sta(stage_log(timing, 'asic-pex'), road/'extracted.spef', road/'rcx_typical.rules',
+                                     road/'final.def', lef_widths(road/'technology.lef'),
+                                     args.pdk.resolve()/'Calibre/PEX/MIPT/typical.mipt')
         sink_counts = re.findall(r'Total number of Sinks:\s*(\d+)', timing)
         sinks = int(sink_counts[-1]) if sink_counts else None
         checks['asic-cts'] = {'status': 'pass' if sinks == checks['asic-synth']['flops'] else 'fail',

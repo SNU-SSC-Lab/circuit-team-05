@@ -505,7 +505,8 @@
         "scripts/asic/pex_compare.py",
         "verification/asic/rcx/**",
         "verification/reliability/**",
-        "tests/asic/**"
+        "tests/asic/**",
+        "requirements-ci.txt"
       ],
       "rfcs": [
         {

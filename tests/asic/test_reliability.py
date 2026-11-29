@@ -376,12 +376,12 @@ class TableTests(unittest.TestCase):
         rows = {r['id']: r for r in self.table['rows']}
         self.assertEqual([r['id'] for r in self.table['rows']], [
             'drc-fixtures', 'drc-mutations', 'drc-unported', 'drc-chip-v2', 'drc-chip-openflow', 'lvs-core', 'lvs-cells', 'lvs-chip',
-            'spice', 'synth', 'pnr-sta', 'pex', 'antenna'])
+            'spice', 'synth', 'pnr-sta', 'pex-sta', 'pex', 'antenna'])
         verdicts = {key: row['verdict'] for key, row in rows.items()}
         self.assertEqual(verdicts, {
             'drc-fixtures': 'match', 'drc-mutations': 'match', 'drc-unported': 'no_evidence', 'drc-chip-v2': 'match',
             'drc-chip-openflow': 'match', 'lvs-core': 'match', 'lvs-cells': 'match', 'lvs-chip': 'match',
-            'spice': 'match', 'synth': 'match', 'pnr-sta': 'match', 'pex': 'match',
+            'spice': 'match', 'synth': 'match', 'pnr-sta': 'match', 'pex-sta': 'match', 'pex': 'mismatch',
             'antenna': 'match'})
         self.assertEqual(rows['lvs-core']['scope'], '오픈소스 흐름 코어 1건')
         self.assertIn('오픈소스 쪽 패드 내부 소자 LVS는 아직 없음', rows['lvs-chip']['scope'])
@@ -403,6 +403,11 @@ class TableTests(unittest.TestCase):
         self.assertIn('34/34 일치', rows['lvs-cells']['note'])
         self.assertIn('golden/lvs-20261128/README.md', rows['lvs-cells']['evidence'])
         self.assertEqual(rows['pex']['unverified'], ['pex'])
+        # review 2026-11-29 C1: endpoint slack agreement is its own row; R·C values do not meet the criterion set
+        # before the results (C5 plan: unit C ±5 %, coupling ±10 %)
+        self.assertTrue(rows['pex-sta']['scope'].startswith('끝점 slack만:'))
+        self.assertIn('결과 전에 정한 기준', rows['pex']['scope'])
+        self.assertIn('non-default rule', rows['pex']['scope'])
         self.assertIn('golden/pex-openrcx-20261129/summary.json', rows['pex']['evidence'])
         self.assertIn('golden/ant-fixtures-20261128/golden.json', rows['antenna']['evidence'])
         self.assertEqual(rows['antenna']['unverified'], [])
