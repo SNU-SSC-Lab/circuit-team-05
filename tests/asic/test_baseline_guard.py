@@ -308,7 +308,7 @@ class SnapshotTests(unittest.TestCase):
     def test_snapshot_at_reads_git(self):
         at = baseline_guard.snapshot_at('HEAD', ROOT, run_fixtures=True)
         self.assertEqual(at['rules'], baseline_guard.snapshot(ROOT)['rules'])
-        self.assertEqual(len(at['fixtures']), 451+102+228+49+142+33+65)
+        self.assertEqual(len(at['fixtures']), 451+102+228+49+142+33+65+56+11)
         self.assertIsNone(baseline_guard.snapshot_at('HEAD', ROOT)['fixtures'])  # data only by default
         with self.assertRaises(ValueError):
             baseline_guard.snapshot_at('no-such-ref-0019', ROOT)
