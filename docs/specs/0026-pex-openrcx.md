@@ -271,6 +271,76 @@ C5의 `X_MET1xMET2_N10_V`(ID 287)를 OpenRCX 실행 로그로 추적했다. 0.00
 
 서버 데이터로 표준 보정을 다시 해도 C5 개발 기준을 충족하지 못했다. 임의 계수를 더하지 않고 기본 규칙을 유지하며 `pex`는 불일치로 남긴다. 독립 검증을 소모할 후보가 아니므로 C17은 열지 않았다. K3/K4의 과거 코어 타이밍과 C13의 DRC·LVS 근거도 구분한다(SPEC 0017).
 
+## 2.5D 교차 결합 후보와 보존 재분배 도구 (2026-11-30 후속)
+
+### What·Why
+
+기본 `core_flow.tcl`의 OpenRCX 규칙과 `pex` 불일치 판정은 유지한다. 기존 규칙의 교차 결합 0을 진단하기 위한 독립 보조 도구를 추가한다. `rcx_field.py`는 기존 MIPT 기반 유한체적 계산기를 옮기며, `rcx_crossing.py`는 두 방향 선–평면 결합에서 겹친 평행판 성분을 한 번 뺀다. `rcx_redistribute.py`는 이미 계산된 명시적 node-pair의 C를 SPEF에 전달하고 R·포트·각 net 총 C 보존을 별도 재독해로 검사한다. 이 전달 검사는 물리 정확도 시험을 대신하지 않는다.
+
+교차 결합 후보식은 다음과 같다. 폭·높이는 µm, 선–평면 용량은 fF/µm다.
+
+```text
+Cc = Clower_to_upper_plane * upper_width
+   + Cupper_to_lower_plane * lower_width
+   - eps0 * lower_width * upper_width / integral_gap(dz / epsilon_r)
+```
+
+계수를 적합하지 않는다. `integral_gap`은 해당 corner MIPT 유전체에서 직접 구한다. 2D 계산에서는 상대층 판을 기판 ground에 합치지 않고 별도 도체로 두어 두 도체 사이의 비대각 용량을 읽는다. 이 식은 개발 중인 2.5D 근사이며 상용 추출기의 내부 구현을 증명한 식이 아니다.
+
+### How·검증 계획
+
+- 구현: `scripts/asic/rcx_field.py`, `rcx_crossing.py`, `rcx_redistribute.py`; 시험: `tests/asic/test_rcx_crossing.py`, `test_rcx_field.py`, `test_rcx_redistribute.py`.
+- 순수 함수는 평행판 중복 제거·상호성·유전체 분할 불변·서로 다른 유전체의 직렬 적분·비유한 값/틈/겹침 거절을 시험한다. FV2D의 격자·경계 오차는 별도로 기록한다. 단일 계산의 확률 표준오차가 0인 것을 수치 오차 0으로 쓰지 않는다.
+- 합성 stack으로 유전율에 따른 전체 행렬의 비례·대칭·양의 접지 C, 별도 평면 전극, cache 격리, 겹친 도체/mesh budget 거절, 입력 해시를 남기는 JSON 명령의 왕복·덮어쓰기 금지를 검사한다. 실행에는 `requirements-ci.txt`의 NumPy/SciPy가 필요하다.
+- `verification/asic/rcx/crossing-development.json`에 개발 대조의 요약·원본 해시·미채택 후보를 보관한다. 기존 golden·실사용 rules와 대응표는 바꾸지 않는다. 원본 PDK·상용 DSPF·다른 조 자료는 포함하지 않는다.
+- 재분배는 입력 SHA·단위·node 소유·중복 pair·해당 node의 누적 ground budget을 검사한다. 음수가 되면 멀리 있는 node의 C를 가져오거나 값을 자르지 않고 중단한다. 기존 파일을 덮어쓰지 않으며, 모든 R·단자·기존 결합·net 총 C 보존을 독립 SPEF 재독해로 확인한다.
+- C5/C19는 개발 대조다. C17은 **코드·규칙 해시 및 지원 범위가 고정되고 개발 기준을 만족한 후보**에서만 독립 확인에 사용한다. 현재 같은 층 C/총 C가 기준을 넘는 후보는 C17을 소비하지 않는다.
+- 기존 typical 단위 R ±3%, 접지/총 C ±5%, 결합 C(0.5 fF 이상) ±10% 제안을 유지한다. 결과 일부가 좋아져도 `pex` 전체를 합격으로 올리지 않는다. 기본 흐름·게이트·RTL·GDS·실사용 규칙은 바꾸지 않는다.
+
+흐름 변경: 없음
+
+시각화 생략 이유: 기존 RTL→GDS와 판정 순서는 유지하며, 별도 오프라인 계산·보존 검사 명령을 추가한다. 모델의 핵심 변경은 위 수식이고 SPEF 전달 전후는 다음과 같다.
+
+```diff
+ net A: node a -> ground Cga       net B: node b -> ground Cgb
++net A: node a -> ground Cga-Cc    net B: node b -> ground Cgb-Cc
++node a <---- coupling Cc ----> node b
+ # R·포트·각 net 총 C는 보존. 이 변환은 Cc 추정의 정확도를 뜻하지 않는다.
+```
+
+### 현재 개발 관측
+
+C5 6방향 교차의 3코너에서 계수 적합 없이 계산한 최대 상대 오차는 0.88% 미만이고, FSV의 수치 3σ를 더한 보수 상한은 1.74% 미만이었다. plane 반폭 100→200 µm 차이는 최대 0.16%였다. C19의 이웃 선을 보존한 6쌍에서도 최대 오차 0.96%였다. 이는 관측 뒤 고른 후보식의 개발 대조이며 독립 합격 판정이 아니다.
+
+직접 2D 계산의 C5 55단면·106 net 전체는 여전히 미달이다(typical 최대 총 C 11.39%, 접지 C 7.79%, 같은 층 결합 C 18.09%). C19-only 회귀와 lookup 후보도 별도 개발 비교에서 미달해 채택하지 않았다. 따라서 교차 근사식의 개선을 전체 PEX·제출 검증의 완성으로 쓰지 않는다. 새 서버 실행과 C17 개봉은 하지 않았다.
+
+저장소의 portable FV2D 구현을 실제 MIPT 세 코너, 기본 최소 폭의 3층 쌍·양 방향과 다시 대조했다. 격자 0.02 µm·plane 반폭 100 µm·상부 경계 40 µm에서 최대 오차 0.585%였다. 이전 FSV 후보 수치와 이 구현의 수치는 구분한다. C5 typical 66개 교차를 실제 node 좌표에 분배한 별도 연구에서는 264개 node-pair와 368 net의 보존 검사를 통과했다. 이는 양 끝 node를 쓰는 집중 근사이며 자동 geometry-to-node 추출 기능은 이번 코드에 포함하지 않는다.
+
+C19 같은 층 216그룹의 중앙·양 바깥 master 총 648행 중 통계 수렴은 634행이다. 미수렴 14행과 수치 불확실성을 보존했다. C19만으로 선택·해시 고정한 잔차 모델을 C5에 한 번 평가했으나, 최대 ground/결합/총 C 오차가 11.63%/51.29%/16.55%로 오히려 커져 미채택했다. C19 유한 길이·끝단이 포함된 값과 C5의 길이 차분으로 끝단을 없앤 값은 동일한 보정 목표가 아니고, 다섯 선과 한두세 선의 배치도 다르다. 이 진단을 근거로 C5에 다시 계수를 맞추지 않았다.
+
+### 보조 도구 실행
+
+아래는 사용 형식이다. `typical.mipt`는 로컬 키트 파일이며 저장소에 복사하지 않는다. 입력 폭은 µm다. 요청은 명시적으로 고립된 직교 교차여야 하며, 실제 routed design에서 주변 차폐가 없는지 자동 판단하지 않는다.
+
+```json
+{
+  "scope": "isolated_orthogonal_crossing",
+  "scenes": [
+    {"id": "M1_M2", "lower_layer": "MET1", "upper_layer": "MET2", "lower_width": 0.8, "upper_width": 1.0}
+  ],
+  "numerical": {"hmin": 0.02, "plane_halfwidth": 100, "margin": 15, "air_top": 40}
+}
+```
+
+```sh
+python scripts/asic/rcx_crossing.py typical.mipt request.json crossing.json
+python scripts/asic/rcx_redistribute.py source.spef explicit-node-plan.json candidate.spef
+```
+
+재분배 plan의 schema는 `rcx-explicit-crossing/v1`이다. `source_spef_sha256`, 원본 `c_unit` 객체(`multiplier`, `unit`), `pairs`를 요구한다. 각 pair는 `net_a`, `net_b`, `node_a`, `node_b`, `capacitance_fF`를 갖는다. node는 원본 SPEF에 이미 존재하고 해당 net에 속해야 한다. 기하 좌표를 SPEF node에 대응하는 작업은 이 명령에 포함하지 않는다. 기존 ground C를 node별로 차감해 결합 C로 전달하므로, 보존 검사를 통과해도 원래 총 C 정확도가 좋아졌다는 뜻은 아니다.
+
+출력은 물리 정확도 미평가·기본 흐름 미변경을 명시한다. 수치 수렴 확인에는 격자 간격과 경계 크기를 바꾼 별도 계산이 필요하다. `candidate.spef.audit.json`은 R·단자·기존 결합·각 net 총 C 보존과 입력/출력 해시를 남긴다. 기존 출력이 있으면 중단한다.
+
 ## RFC 확인
 
 RFC 0001의 연산·통신·오류·리셋 규칙과 정답 모델은 바꾸지 않는다. RTL과 배치·배선 결과(GDS)를 바꾸지 않고, 배선 뒤 RC 계산과 검사만 더한다.
