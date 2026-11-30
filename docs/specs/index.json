@@ -560,6 +560,7 @@
         "scripts/asic/core_flow.tcl",
         "scripts/asic/flow.py",
         "scripts/asic/rcx_rules.py",
+      "scripts/asic/rcx_reference.py",
         "scripts/asic/pex_compare.py",
         "verification/asic/rcx/**",
         "verification/reliability/**",
