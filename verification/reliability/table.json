@@ -164,11 +164,19 @@
       "commercial": "Calibre xRC v2023.4_17.10 (Quantus는 키트 기술 파일로 실행 불가)",
       "verdict": "mismatch",
       "scope": "결과 전에 정한 기준(C5 계획: 단위 길이 총 C ±5 %, 결합 C ±10 %, R ±3 %) 대비. 패턴 단위 길이 R 0.0 %(맞음), 단일·평행·세 선 단위 길이 총 C 최대 +7.3 %(typical)·+7.4 %(bestRC)·+10.6 %(worstRC), 같은 층 결합 C 최대 +23 %, 교차 결합 −100 %, 코어 넷 사이 결합 C 합 −56 %(3310 → 1468 fF). 패턴 368개 넷은 모두 non-default rule 넷(넷별 총값은 그 영향을 받음, 단위 길이 값은 본선만 남긴 DEF)",
-      "note": "코어 넷 468개(typical): 넷별 총 C 중앙 +12.4 %(최악 +57 %), 합 +11.5 %, 최대 단자 쌍 R 중앙 +5.3 %. 패턴 넷별 총 C 중앙 11.2 %(최악 판 위 선 +381 %), R 중앙 5.8 %. 교차 결합 0의 원인은 미확인(결합 문턱 0.001 fF로도 0). via 사슬은 via 환산 방식을 고르는 데 쓴 자료. 관측 뒤 만든 허용 오차 제안은 SPEC 0026(판정에 쓰지 않음). Calibre 기준 자료는 golden/pex-reference-20261128(키트 PEX deck 사본 62행에 XRC 한 단어 추가)",
+      "note": "코어 넷 468개(typical): 넷별 총 C 중앙 +12.4 %(최악 +57 %), 합 +11.5 %, 최대 단자 쌍 R 중앙 +5.3 %. 패턴 넷별 총 C 중앙 11.2 %(최악 판 위 선 +381 %), R 중앙 5.8 %. 2026-11-30 C5의 한 교차 victim 실행을 추적하자 이웃 없음 경로에서 O/U fringe를 접지 C에 더하고 결합은 0으로 남았다(0.001 fF 문턱, 평행선은 결합 양수). 이 관측을 모든 형상·버전의 보편적 동등성 증명으로 쓰지 않는다. via 사슬은 via 환산 방식을 고르는 데 쓴 자료. 관측 뒤 만든 허용 오차 제안은 SPEC 0026(판정에 쓰지 않음). Calibre 기준 자료는 golden/pex-reference-20261128(키트 PEX deck 사본 62행에 XRC 한 단어 추가) 2026-11-30 C19 상용 표준 bench 42,444 net을 보존 변환해 v1/v2를 재생성하고 C5로 개발 대조했다. v1은 같은 층 결합이 개선됐지만 typical 단위 총 C 최대 8.50%·결합 16.73%로 기준 미달이고 교차 결합은 여전히 0이다. 후보 규칙은 미채택, 기본 흐름 규칙은 그대로다. C17은 후보 고정 전 봉인 유지. 서버 사용 종료로 C20 상용 실행은 하지 못했다.",
       "pr_check": "R·C 값은 PR마다 Calibre와 대조하지 않음(기준점에서만). 흐름은 NDR·넓은 신호선·2 µm보다 넓은 전원선이 생기면 asic-pex 실패(fail-closed)",
-      "evidence": ["golden/pex-reference-20261128/README.md", "golden/pex-openrcx-20261129/summary.json", "golden/pex-openrcx-20261129/README.md"],
-      "unverified": ["pex"],
-      "updated": "2026-11-29"
+      "evidence": [
+        "golden/pex-reference-20261128/README.md",
+        "golden/pex-openrcx-20261129/summary.json",
+        "golden/pex-openrcx-20261129/README.md",
+        "golden/pex-offline-20261130/summary.json",
+        "golden/pex-offline-20261130/README.md"
+      ],
+      "unverified": [
+        "pex"
+      ],
+      "updated": "2026-11-30"
     },
     {
       "id": "antenna",

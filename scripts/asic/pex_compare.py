@@ -96,7 +96,8 @@ class Net:
 def read_dspf(path, supplies=('VSS', 'VDD', '0')):
     nets, node_net, cc_lines = {}, {}, []
     cur = None
-    lines = open(path, errors='replace').read().replace('\n+', ' ').splitlines()
+    with open(path, errors='replace') as stream:
+        lines = stream.read().replace('\n+', ' ').splitlines()
     for line in lines:
         if line.startswith('*|NET '):
             _, name, tot = line.split()[:3]
@@ -109,7 +110,7 @@ def read_dspf(path, supplies=('VSS', 'VDD', '0')):
         if cur is None:
             continue
         if line.startswith('*|P ') or line.startswith('*|I ') or line.startswith('*|S '):
-            node = line[line.index('(') + 1:].split()[0]
+            node = line[line.index('(') + 1:].split()[0].rstrip(')')
             node_net[node.upper()] = cur.name
             if line.startswith('*|P '):
                 cur.ports.append(node.upper())
@@ -156,7 +157,8 @@ def read_dspf(path, supplies=('VSS', 'VDD', '0')):
 
 
 def read_spef(path, upper=True):
-    text = open(path, errors='replace').read()
+    with open(path, errors='replace') as stream:
+        text = stream.read()
     cunit = UNIT[re.search(r'\*C_UNIT\s+\S+\s+(\w+)', text)[1].upper()] * float(re.search(r'\*C_UNIT\s+(\S+)', text)[1])
     runit = UNIT[re.search(r'\*R_UNIT\s+\S+\s+(\w+)', text)[1].upper()] * float(re.search(r'\*R_UNIT\s+(\S+)', text)[1])
     names = {}

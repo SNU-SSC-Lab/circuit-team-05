@@ -1,0 +1,1261 @@
+{
+  "meta": {
+    "run_date": "2026-11-30",
+    "spec": "docs/specs/0026-pex-openrcx.md",
+    "commercial_version": "Calibre xRC v2023.4_17.10",
+    "openroad": "26Q2-1164-g08f67ee5ec",
+    "pdk_archive_sha256": "2e49115a08f6af96c1f8433130ad4316551b5eba9001a3133905b544166af954",
+    "pex_deck_sha256": "bd605b58e450ad173a32afebbde067a37a85562501b4b0e26680f7a87bbf57cc",
+    "c19_bundle_sha256": "9edf6d31eb7881a77dd01eaaedc5ee277ffc38b4e93fbc899cafeb92c6ad84a4",
+    "c19_manifest_sha256": "1b33cd633ed218740cb8304111fc1a1f9369ec169ef1d6124b6e7505d09001a0",
+    "c19_odb_sha256": "d1340ec03c8c502c120338084b96e5566b179282fbb452b731c43b3edee2a827",
+    "c19_gds_sha256": "3901b37a651dea4d3adb724dc0c1d37637cd196c76220db0642d8c6ed4ce82c5",
+    "c5_inputs_sha256": {
+      "c5_patterns.def": "41f5eb72bfff9643dd5775912c2cfb5ac6e0530f6ab32aa04e1389db04046533",
+      "c5_patterns.json": "be8b5b8ea59dfc1d453543bdf7869f90f14ae8617c98f2760fd2f77ec1713839",
+      "technology.lef": "3c809607338e1f58e19f4dc40ebbc9ca60f681dd19d964fec5c16fb4b225e505"
+    },
+    "c5_main_def_sha256": "d7c8a6902b40fcd86fe258de9e2100fd3b4ec1b9b527a3489a8b1e3dca26d685",
+    "c5_dspf_sha256": {
+      "typical": "9a774d46610ef03d3a7878b4c8459ee63bcaafebaea12e5456ad31bc68c2f203",
+      "bestRC": "217889ad6254e7f6d18b69f664748fcb4480afc698f9604a42f7a76cadbf13d9",
+      "worstRC": "a52346966fcb17e92934b2914e6eb004f55da21e7cfd0064da52c8ca69861c4c"
+    },
+    "comparison_script_sha256": "b1201e7d5e02f2910c81d4111f4b597a58ead757602a94d054af63a953eb4600",
+    "reference_converter_sha256": "facf92c91547b8b2e143c3293d238be638c8398507855d09c23fc3fd3cccf034",
+    "calibration_command": "bench_wires -len 100 -all -w_list \"1 1.25 2 4 8 25\"",
+    "cpp_commit": "08f67ee5ec",
+    "crossing_debug_command": "extract_parasitics -ext_model_file rcx_typical.rules -lef_res -coupling_threshold 0.001 -debug_net_id 287 -dbg 1"
+  },
+  "commercial_calibration": {
+    "typical": {
+      "dspf_sha256": "d87a322abddda521bfd2f0aa980013ecfa2ed4ae1b7eac4bdc4bb5bee25cca86",
+      "nets": 42444,
+      "ports": 84888,
+      "resistors": 53320,
+      "physical_capacitors": 312288,
+      "converted_spef_sha256": "64570dee04fb1d32966e914573eec9aa6818eeeafec2840bdf465a1851b7a23d",
+      "max_header_rounding": 6.934438734444047e-06,
+      "independent_cap_difference_fF": 1.1368683772161603e-13,
+      "independent_endpoint_r_difference_ohm": 5.329070518200751e-15,
+      "regenerated_v1_rules_sha256": "a74390244afd85b4c9af408ff4ec813928ecdede7091d12a2d4abb3e6545c40a",
+      "regenerated_v1_identical_to_development": true
+    },
+    "bestRC": {
+      "dspf_sha256": "1067fe0d3fb9e5377a7f447f0d6f4a568e1d542f0223696831322b0b51144117",
+      "nets": 42444,
+      "ports": 84888,
+      "resistors": 53320,
+      "physical_capacitors": 312418,
+      "converted_spef_sha256": "e06aec9a1fe64834e5481cd4a8a4822902d0deb9ac924fe49eaa5dfa5b4a5f4d",
+      "max_header_rounding": 7.878310405514053e-06,
+      "independent_cap_difference_fF": 5.684341886080802e-14,
+      "independent_endpoint_r_difference_ohm": 3.552713678800501e-15,
+      "regenerated_v1_rules_sha256": "abd4841321dbd8f0a3c8ca28b89d1a6dfa73049c795c4eb90c2b18686a3d3194",
+      "regenerated_v1_identical_to_development": true
+    },
+    "worstRC": {
+      "dspf_sha256": "a55853e99d0d48b3c196de1922ce6f4aa92e71670de456393f407218bf2d9fe8",
+      "nets": 42444,
+      "ports": 84888,
+      "resistors": 53320,
+      "physical_capacitors": 312150,
+      "converted_spef_sha256": "2971522770c4eb38d1a364e240a4db5a6fb6f0228304dafff4230c1818d4fbb5",
+      "max_header_rounding": 7.808467775409933e-06,
+      "independent_cap_difference_fF": 1.1368683772161603e-13,
+      "independent_endpoint_r_difference_ohm": 1.0658141036401503e-14,
+      "regenerated_v1_rules_sha256": "ccdc479a8c87e7499bc6f5c7e7b85d9f0d11b6ef91f4c4ea6a5ea654d2980488",
+      "regenerated_v1_identical_to_development": true
+    }
+  },
+  "development_comparisons": [
+    {
+      "corner": "typical",
+      "model": "baseline",
+      "geometry": "original",
+      "comparison_sha256": "c2a2e2058054a85eb2042040ab5db0eae3b4b6a7cc9b0da151914fe520eea7d6",
+      "openrcx_spef_sha256": "a9056008a5c29a0cdfc928a47ed4e6f0ff219bda0d262757a8e20862b8607918",
+      "rules_sha256": "ffaab7b1d2e4ea3b0933cfdf5c15a69eee38c4b7558748794b86c1eca5c69dcb",
+      "compared": 368,
+      "unit_wires": 106,
+      "max_unit_total_c_error": 0.9992632311793772,
+      "max_unit_coupling_error": 1.2142962076348232,
+      "max_unit_resistance_error": 6.879985626390027e-06,
+      "crossings": [
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET2_N10_V",
+          "cal": 0.21924400000000005,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET3_N10_V",
+          "cal": 0.13178622222222222,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET3_N10_V",
+          "cal": 0.3368308888888889,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET1_N10_V",
+          "cal": 0.21924400000000005,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET1_N10_V",
+          "cal": 0.131992,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET2_N10_V",
+          "cal": 0.334381,
+          "orx": 0.0,
+          "err": -1.0
+        }
+      ]
+    },
+    {
+      "corner": "typical",
+      "model": "baseline",
+      "geometry": "main",
+      "comparison_sha256": "96ff5d93c22b935c1ed8fdd7b4eab919766409422d54f4f7bfbccc08bba4e141",
+      "openrcx_spef_sha256": "fa71cada843bedaecefb7745e737d8296fae79753717cca30dd5d023b57180ce",
+      "rules_sha256": "ffaab7b1d2e4ea3b0933cfdf5c15a69eee38c4b7558748794b86c1eca5c69dcb",
+      "compared": 368,
+      "unit_wires": 106,
+      "max_unit_total_c_error": 0.0734015877308507,
+      "max_unit_coupling_error": 0.23106805058278077,
+      "max_unit_resistance_error": 6.297046217795415e-14,
+      "crossings": [
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET2_N10_V",
+          "cal": 0.21924400000000005,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET3_N10_V",
+          "cal": 0.13178622222222222,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET3_N10_V",
+          "cal": 0.3368308888888889,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET1_N10_V",
+          "cal": 0.21924400000000005,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET1_N10_V",
+          "cal": 0.131992,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET2_N10_V",
+          "cal": 0.334381,
+          "orx": 0.0,
+          "err": -1.0
+        }
+      ]
+    },
+    {
+      "corner": "typical",
+      "model": "v1",
+      "geometry": "original",
+      "comparison_sha256": "7f46783a5a6638357a627579757114e0eca6f8f03402e49a821a86ac84e16905",
+      "openrcx_spef_sha256": "e40fc045a0b313dc9473a399468ad3ed1cc51b312dd203ef7caa7fb30062d0f2",
+      "rules_sha256": "a74390244afd85b4c9af408ff4ec813928ecdede7091d12a2d4abb3e6545c40a",
+      "compared": 368,
+      "unit_wires": 106,
+      "max_unit_total_c_error": 0.9979453489227704,
+      "max_unit_coupling_error": 1.0927223291244106,
+      "max_unit_resistance_error": 6.879985626390027e-06,
+      "crossings": [
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET2_N10_V",
+          "cal": 0.21924400000000005,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET3_N10_V",
+          "cal": 0.13178622222222222,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET3_N10_V",
+          "cal": 0.3368308888888889,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET1_N10_V",
+          "cal": 0.21924400000000005,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET1_N10_V",
+          "cal": 0.131992,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET2_N10_V",
+          "cal": 0.334381,
+          "orx": 0.0,
+          "err": -1.0
+        }
+      ]
+    },
+    {
+      "corner": "typical",
+      "model": "v1",
+      "geometry": "main",
+      "comparison_sha256": "35a479fd59afabc0bc5042fdd9d460e6503acfdd1bb4b6b33a88d5e129c94b0c",
+      "openrcx_spef_sha256": "8066d56670e9e2bb1e1189ffe4a9d9896fb13cabc4247c329a14a2b2860aeb5d",
+      "rules_sha256": "a74390244afd85b4c9af408ff4ec813928ecdede7091d12a2d4abb3e6545c40a",
+      "compared": 368,
+      "unit_wires": 106,
+      "max_unit_total_c_error": 0.08503497292418744,
+      "max_unit_coupling_error": 0.16732151051012015,
+      "max_unit_resistance_error": 6.297046217795415e-14,
+      "crossings": [
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET2_N10_V",
+          "cal": 0.21924400000000005,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET3_N10_V",
+          "cal": 0.13178622222222222,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET3_N10_V",
+          "cal": 0.3368308888888889,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET1_N10_V",
+          "cal": 0.21924400000000005,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET1_N10_V",
+          "cal": 0.131992,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET2_N10_V",
+          "cal": 0.334381,
+          "orx": 0.0,
+          "err": -1.0
+        }
+      ]
+    },
+    {
+      "corner": "typical",
+      "model": "v2",
+      "geometry": "original",
+      "comparison_sha256": "d7a12415798f860993918f60957afecee9ffb1185ea4c3967b72150e5408a217",
+      "openrcx_spef_sha256": "ed7145a92307d669fecc3dbf3e595a3b2e61e11c9f21b20c9feeb5c4842df418",
+      "rules_sha256": "f09c66076b12fbfe672962d09e525fa72cbf08228f83576a0c64be9107177ea7",
+      "compared": 368,
+      "unit_wires": 106,
+      "max_unit_total_c_error": 0.4814257360281431,
+      "max_unit_coupling_error": 1.2635940304882944,
+      "max_unit_resistance_error": 4799.003072004257,
+      "crossings": [
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET2_N10_V",
+          "cal": 0.21924400000000005,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET3_N10_V",
+          "cal": 0.13178622222222222,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET3_N10_V",
+          "cal": 0.3368308888888889,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET1_N10_V",
+          "cal": 0.21924400000000005,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET1_N10_V",
+          "cal": 0.131992,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET2_N10_V",
+          "cal": 0.334381,
+          "orx": 0.0,
+          "err": -1.0
+        }
+      ]
+    },
+    {
+      "corner": "typical",
+      "model": "v2",
+      "geometry": "main",
+      "comparison_sha256": "bba28508ad0c22c7aaa95b8b40f7e5172899b602fd7ab12b1658ac932276c7c9",
+      "openrcx_spef_sha256": "8467994a368fbada66153d818dc18f882ddeda2587a26c63c83818643bd0a457",
+      "rules_sha256": "f09c66076b12fbfe672962d09e525fa72cbf08228f83576a0c64be9107177ea7",
+      "compared": 368,
+      "unit_wires": 106,
+      "max_unit_total_c_error": 0.481423120689759,
+      "max_unit_coupling_error": 1.2430158693824924,
+      "max_unit_resistance_error": 3199.0000000000014,
+      "crossings": [
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET2_N10_V",
+          "cal": 0.21924400000000005,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET3_N10_V",
+          "cal": 0.13178622222222222,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET3_N10_V",
+          "cal": 0.3368308888888889,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET1_N10_V",
+          "cal": 0.21924400000000005,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET1_N10_V",
+          "cal": 0.131992,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET2_N10_V",
+          "cal": 0.334381,
+          "orx": 0.0,
+          "err": -1.0
+        }
+      ]
+    },
+    {
+      "corner": "bestRC",
+      "model": "baseline",
+      "geometry": "original",
+      "comparison_sha256": "c9870831137550d345966c00be3f8104a7de9df1c8ae47005f18d06255b6a0bf",
+      "openrcx_spef_sha256": "89373e601710431e5014354015b385bf0624a5363d3a8fe48a076a237b1d2dcd",
+      "rules_sha256": "e58b1dfa60fb997739e09fec6c3d71f5bb749104c36985af40b42e3644f20a3c",
+      "compared": 368,
+      "unit_wires": 106,
+      "max_unit_total_c_error": 0.9993473902268356,
+      "max_unit_coupling_error": 1.1856851866270497,
+      "max_unit_resistance_error": 4.444444451010029e-06,
+      "crossings": [
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET2_N10_V",
+          "cal": 0.191693,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET3_N10_V",
+          "cal": 0.11496700000000001,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET3_N10_V",
+          "cal": 0.29185188888888897,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET1_N10_V",
+          "cal": 0.191693,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET1_N10_V",
+          "cal": 0.11527500000000002,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET2_N10_V",
+          "cal": 0.28968400000000005,
+          "orx": 0.0,
+          "err": -1.0
+        }
+      ]
+    },
+    {
+      "corner": "bestRC",
+      "model": "baseline",
+      "geometry": "main",
+      "comparison_sha256": "9323489ba12c4c72d18e2553230ba280943d909a575baf5eb408c68379ca5688",
+      "openrcx_spef_sha256": "76defec3a9d9fd4d3538a60c6ca0e63c63168d7439ded1757061e81b41138eff",
+      "rules_sha256": "e58b1dfa60fb997739e09fec6c3d71f5bb749104c36985af40b42e3644f20a3c",
+      "compared": 368,
+      "unit_wires": 106,
+      "max_unit_total_c_error": 0.07443778993679409,
+      "max_unit_coupling_error": 0.22386040826262893,
+      "max_unit_resistance_error": 1.7777746176490852e-06,
+      "crossings": [
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET2_N10_V",
+          "cal": 0.191693,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET3_N10_V",
+          "cal": 0.11496700000000001,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET3_N10_V",
+          "cal": 0.29185188888888897,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET1_N10_V",
+          "cal": 0.191693,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET1_N10_V",
+          "cal": 0.11527500000000002,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET2_N10_V",
+          "cal": 0.28968400000000005,
+          "orx": 0.0,
+          "err": -1.0
+        }
+      ]
+    },
+    {
+      "corner": "bestRC",
+      "model": "v1",
+      "geometry": "original",
+      "comparison_sha256": "a81ad1fff27c3860ba5d5155e320b1bd77d6112767fea79777999e2242df572e",
+      "openrcx_spef_sha256": "5f9dfb7bea3123aab3689a12201fbf02dd531c3f3d43286cab53ddeb727c70f4",
+      "rules_sha256": "abd4841321dbd8f0a3c8ca28b89d1a6dfa73049c795c4eb90c2b18686a3d3194",
+      "compared": 368,
+      "unit_wires": 106,
+      "max_unit_total_c_error": 0.9979847983927562,
+      "max_unit_coupling_error": 1.0714108105800115,
+      "max_unit_resistance_error": 4.444444451010029e-06,
+      "crossings": [
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET2_N10_V",
+          "cal": 0.191693,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET3_N10_V",
+          "cal": 0.11496700000000001,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET3_N10_V",
+          "cal": 0.29185188888888897,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET1_N10_V",
+          "cal": 0.191693,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET1_N10_V",
+          "cal": 0.11527500000000002,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET2_N10_V",
+          "cal": 0.28968400000000005,
+          "orx": 0.0,
+          "err": -1.0
+        }
+      ]
+    },
+    {
+      "corner": "bestRC",
+      "model": "v1",
+      "geometry": "main",
+      "comparison_sha256": "32815dce4960c2c9d2bbd73c7b89fa6d0b0390af2062e640024f47f8a4533018",
+      "openrcx_spef_sha256": "e5ea860f59d14b2dcbbd3072e861d70ee3a5c035d308a5e00f6d10a8f46234a5",
+      "rules_sha256": "abd4841321dbd8f0a3c8ca28b89d1a6dfa73049c795c4eb90c2b18686a3d3194",
+      "compared": 368,
+      "unit_wires": 106,
+      "max_unit_total_c_error": 0.08769548533447634,
+      "max_unit_coupling_error": 0.17138842952984035,
+      "max_unit_resistance_error": 1.7777746176490852e-06,
+      "crossings": [
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET2_N10_V",
+          "cal": 0.191693,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET3_N10_V",
+          "cal": 0.11496700000000001,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET3_N10_V",
+          "cal": 0.29185188888888897,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET1_N10_V",
+          "cal": 0.191693,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET1_N10_V",
+          "cal": 0.11527500000000002,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET2_N10_V",
+          "cal": 0.28968400000000005,
+          "orx": 0.0,
+          "err": -1.0
+        }
+      ]
+    },
+    {
+      "corner": "bestRC",
+      "model": "v2",
+      "geometry": "original",
+      "comparison_sha256": "a4a99d5499273198a30ded6e7903b87f324fa99ce3a9b6a960e4669072471b94",
+      "openrcx_spef_sha256": "788275758a75a782d55d8a771788861e4b3d92664ffafcf73dc27f16bdca5a46",
+      "rules_sha256": "864318e290aa2f6cefcc4f61a5913d4b45f1a511ab3d1c8b124fdf678bef7dd6",
+      "compared": 368,
+      "unit_wires": 106,
+      "max_unit_total_c_error": 0.474621296909136,
+      "max_unit_coupling_error": 1.3285320051370537,
+      "max_unit_resistance_error": 4798.9999999875245,
+      "crossings": [
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET2_N10_V",
+          "cal": 0.191693,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET3_N10_V",
+          "cal": 0.11496700000000001,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET3_N10_V",
+          "cal": 0.29185188888888897,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET1_N10_V",
+          "cal": 0.191693,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET1_N10_V",
+          "cal": 0.11527500000000002,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET2_N10_V",
+          "cal": 0.28968400000000005,
+          "orx": 0.0,
+          "err": -1.0
+        }
+      ]
+    },
+    {
+      "corner": "bestRC",
+      "model": "v2",
+      "geometry": "main",
+      "comparison_sha256": "ed04168268487b4811a8be885f50e89cf7bcf65c66e6a6bfb3d485db504a81c4",
+      "openrcx_spef_sha256": "92dc32a711cb5a7919a8d40bf37c10579dbb5cbe4c349e9f1bee836f120eee05",
+      "rules_sha256": "864318e290aa2f6cefcc4f61a5913d4b45f1a511ab3d1c8b124fdf678bef7dd6",
+      "compared": 368,
+      "unit_wires": 106,
+      "max_unit_total_c_error": 0.5085964548112728,
+      "max_unit_coupling_error": 1.3079740679089604,
+      "max_unit_resistance_error": 3198.999999999999,
+      "crossings": [
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET2_N10_V",
+          "cal": 0.191693,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET3_N10_V",
+          "cal": 0.11496700000000001,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET3_N10_V",
+          "cal": 0.29185188888888897,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET1_N10_V",
+          "cal": 0.191693,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET1_N10_V",
+          "cal": 0.11527500000000002,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET2_N10_V",
+          "cal": 0.28968400000000005,
+          "orx": 0.0,
+          "err": -1.0
+        }
+      ]
+    },
+    {
+      "corner": "worstRC",
+      "model": "baseline",
+      "geometry": "original",
+      "comparison_sha256": "5189518358c820e1e748ef2397302dac464866c7fb49edbb1be703a2c9bf6dfa",
+      "openrcx_spef_sha256": "6111689b5808c93ce1d018f56b5467ba145090da070a92dca8ef10b5d5614cd7",
+      "rules_sha256": "9d614241916e5425b8596d6712be81b344414d99d5edd7ba23345a27f8684ef7",
+      "compared": 368,
+      "unit_wires": 106,
+      "max_unit_total_c_error": 0.9991824308414397,
+      "max_unit_coupling_error": 1.2493161822761965,
+      "max_unit_resistance_error": 5.333333374657686e-06,
+      "crossings": [
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET2_N10_V",
+          "cal": 0.24959400000000004,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET3_N10_V",
+          "cal": 0.15004911111111113,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET3_N10_V",
+          "cal": 0.387054,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET1_N10_V",
+          "cal": 0.24959400000000004,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET1_N10_V",
+          "cal": 0.150146,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET2_N10_V",
+          "cal": 0.38585800000000003,
+          "orx": 0.0,
+          "err": -1.0
+        }
+      ]
+    },
+    {
+      "corner": "worstRC",
+      "model": "baseline",
+      "geometry": "main",
+      "comparison_sha256": "8a1abdc7fd129e50adaad23cb0ee3b1a8f59ef4a312686f118de750c65bda229",
+      "openrcx_spef_sha256": "b7dc9adcbd4ede8bbaa0dce4b27e1d257079c8a00489ff918703f5c307a0a4a3",
+      "rules_sha256": "9d614241916e5425b8596d6712be81b344414d99d5edd7ba23345a27f8684ef7",
+      "compared": 368,
+      "unit_wires": 106,
+      "max_unit_total_c_error": 0.10628633088516817,
+      "max_unit_coupling_error": 0.24526970342916488,
+      "max_unit_resistance_error": 1.066667804772391e-06,
+      "crossings": [
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET2_N10_V",
+          "cal": 0.24959400000000004,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET3_N10_V",
+          "cal": 0.15004911111111113,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET3_N10_V",
+          "cal": 0.387054,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET1_N10_V",
+          "cal": 0.24959400000000004,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET1_N10_V",
+          "cal": 0.150146,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET2_N10_V",
+          "cal": 0.38585800000000003,
+          "orx": 0.0,
+          "err": -1.0
+        }
+      ]
+    },
+    {
+      "corner": "worstRC",
+      "model": "v1",
+      "geometry": "original",
+      "comparison_sha256": "e4074ff6cc60ae97fa56de5997c39041b1d4dc01c02ad88df6e61ab2c7ffd445",
+      "openrcx_spef_sha256": "5b47e59b6e6864bec2fd88a370d64af60c66581d93323a1e4fbf40c957e1251f",
+      "rules_sha256": "ccdc479a8c87e7499bc6f5c7e7b85d9f0d11b6ef91f4c4ea6a5ea654d2980488",
+      "compared": 368,
+      "unit_wires": 106,
+      "max_unit_total_c_error": 0.997879922374697,
+      "max_unit_coupling_error": 1.1188761890438774,
+      "max_unit_resistance_error": 5.333333374657686e-06,
+      "crossings": [
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET2_N10_V",
+          "cal": 0.24959400000000004,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET3_N10_V",
+          "cal": 0.15004911111111113,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET3_N10_V",
+          "cal": 0.387054,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET1_N10_V",
+          "cal": 0.24959400000000004,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET1_N10_V",
+          "cal": 0.150146,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET2_N10_V",
+          "cal": 0.38585800000000003,
+          "orx": 0.0,
+          "err": -1.0
+        }
+      ]
+    },
+    {
+      "corner": "worstRC",
+      "model": "v1",
+      "geometry": "main",
+      "comparison_sha256": "a877a835c58e969109ddec1e67f9da31c01c064634b3e48c22f51ed931e45e37",
+      "openrcx_spef_sha256": "cd05306575fd596d9e39608f2856997052958adb01578ab7fc52531fd0e2dbe2",
+      "rules_sha256": "ccdc479a8c87e7499bc6f5c7e7b85d9f0d11b6ef91f4c4ea6a5ea654d2980488",
+      "compared": 368,
+      "unit_wires": 106,
+      "max_unit_total_c_error": 0.0831391107869127,
+      "max_unit_coupling_error": 0.16445165953259727,
+      "max_unit_resistance_error": 1.066667804772391e-06,
+      "crossings": [
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET2_N10_V",
+          "cal": 0.24959400000000004,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET3_N10_V",
+          "cal": 0.15004911111111113,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET3_N10_V",
+          "cal": 0.387054,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET1_N10_V",
+          "cal": 0.24959400000000004,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET1_N10_V",
+          "cal": 0.150146,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET2_N10_V",
+          "cal": 0.38585800000000003,
+          "orx": 0.0,
+          "err": -1.0
+        }
+      ]
+    },
+    {
+      "corner": "worstRC",
+      "model": "v2",
+      "geometry": "original",
+      "comparison_sha256": "7a9fa732cb23b574b600782902feaab7915cfc58bb288457200da6d305ed25d9",
+      "openrcx_spef_sha256": "b87a59b02bccb7d9c4f79445858e401014b3605d329ec82d22c4c2f23818f2f2",
+      "rules_sha256": "99edd218725a839b91e4787d1b7d46143c9a49f2e64acf646bf944f89038b7a9",
+      "compared": 368,
+      "unit_wires": 106,
+      "max_unit_total_c_error": 0.48997809157345695,
+      "max_unit_coupling_error": 1.2164319008338325,
+      "max_unit_resistance_error": 4798.999999980262,
+      "crossings": [
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET2_N10_V",
+          "cal": 0.24959400000000004,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET3_N10_V",
+          "cal": 0.15004911111111113,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET3_N10_V",
+          "cal": 0.387054,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET1_N10_V",
+          "cal": 0.24959400000000004,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET1_N10_V",
+          "cal": 0.150146,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET2_N10_V",
+          "cal": 0.38585800000000003,
+          "orx": 0.0,
+          "err": -1.0
+        }
+      ]
+    },
+    {
+      "corner": "worstRC",
+      "model": "v2",
+      "geometry": "main",
+      "comparison_sha256": "e62a159ca419ed6cf379dec35b10c0dbb7ba67ddd523fd258fd2acc574321c11",
+      "openrcx_spef_sha256": "ed42d6d988082ef8900f253e01d37c176553bed1c3f5c847f8c67916a8b18a1d",
+      "rules_sha256": "99edd218725a839b91e4787d1b7d46143c9a49f2e64acf646bf944f89038b7a9",
+      "compared": 368,
+      "unit_wires": 106,
+      "max_unit_total_c_error": 0.48997945276802307,
+      "max_unit_coupling_error": 1.194821188308092,
+      "max_unit_resistance_error": 3199.0034133369754,
+      "crossings": [
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET2_N10_V",
+          "cal": 0.24959400000000004,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET1XMET3_N10_V",
+          "cal": 0.15004911111111113,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET3_N10_V",
+          "cal": 0.387054,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET2XMET1_N10_V",
+          "cal": 0.24959400000000004,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET1_N10_V",
+          "cal": 0.150146,
+          "orx": 0.0,
+          "err": -1.0
+        },
+        {
+          "what": "cc per crossing",
+          "net": "X_MET3XMET2_N10_V",
+          "cal": 0.38585800000000003,
+          "orx": 0.0,
+          "err": -1.0
+        }
+      ]
+    }
+  ],
+  "parser_change_on_C5": [
+    {
+      "corner": "typical",
+      "model": "baseline",
+      "geometry": "original",
+      "reference_nets_changed": 0
+    },
+    {
+      "corner": "typical",
+      "model": "baseline",
+      "geometry": "main",
+      "reference_nets_changed": 0
+    },
+    {
+      "corner": "typical",
+      "model": "v1",
+      "geometry": "original",
+      "reference_nets_changed": 0
+    },
+    {
+      "corner": "typical",
+      "model": "v1",
+      "geometry": "main",
+      "reference_nets_changed": 0
+    },
+    {
+      "corner": "typical",
+      "model": "v2",
+      "geometry": "original",
+      "reference_nets_changed": 0
+    },
+    {
+      "corner": "typical",
+      "model": "v2",
+      "geometry": "main",
+      "reference_nets_changed": 0
+    },
+    {
+      "corner": "bestRC",
+      "model": "baseline",
+      "geometry": "original",
+      "reference_nets_changed": 0
+    },
+    {
+      "corner": "bestRC",
+      "model": "baseline",
+      "geometry": "main",
+      "reference_nets_changed": 0
+    },
+    {
+      "corner": "bestRC",
+      "model": "v1",
+      "geometry": "original",
+      "reference_nets_changed": 0
+    },
+    {
+      "corner": "bestRC",
+      "model": "v1",
+      "geometry": "main",
+      "reference_nets_changed": 0
+    },
+    {
+      "corner": "bestRC",
+      "model": "v2",
+      "geometry": "original",
+      "reference_nets_changed": 0
+    },
+    {
+      "corner": "bestRC",
+      "model": "v2",
+      "geometry": "main",
+      "reference_nets_changed": 0
+    },
+    {
+      "corner": "worstRC",
+      "model": "baseline",
+      "geometry": "original",
+      "reference_nets_changed": 0
+    },
+    {
+      "corner": "worstRC",
+      "model": "baseline",
+      "geometry": "main",
+      "reference_nets_changed": 0
+    },
+    {
+      "corner": "worstRC",
+      "model": "v1",
+      "geometry": "original",
+      "reference_nets_changed": 0
+    },
+    {
+      "corner": "worstRC",
+      "model": "v1",
+      "geometry": "main",
+      "reference_nets_changed": 0
+    },
+    {
+      "corner": "worstRC",
+      "model": "v2",
+      "geometry": "original",
+      "reference_nets_changed": 0
+    },
+    {
+      "corner": "worstRC",
+      "model": "v2",
+      "geometry": "main",
+      "reference_nets_changed": 0
+    }
+  ],
+  "runtime_trace": {
+    "crossing": {
+      "net": "X_MET1xMET2_N10_V",
+      "net_id": 287,
+      "runtime_log_sha256": "426b3fd5ed80e549fe35f0fa2a8a80b4d616c1c44b7bac6856dc2c98f5b83035",
+      "observed_coupling_values_fF": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "open_overunder_path": true,
+      "no_neighbor_substrate_path": true
+    },
+    "parallel": {
+      "net": "P_MET1_W1X_S1X_L200_A",
+      "net_id": 59,
+      "runtime_log_sha256": "084c18da8f22bf0f4076fc9bdc872e4d80ee713ee3c16781930af3ec2bb9d478",
+      "observed_coupling_values_fF": [
+        0.0,
+        0.0,
+        10.543928146362305,
+        10.543928146362305,
+        10.543928146362305,
+        10.543928146362305,
+        10.543928146362305,
+        10.543928146362305,
+        10.543928146362305,
+        10.543928146362305,
+        10.543928146362305,
+        10.543928146362305,
+        10.543928146362305,
+        10.543928146362305,
+        10.543928146362305,
+        10.543928146362305,
+        10.543928146362305,
+        10.543928146362305
+      ],
+      "open_overunder_path": false,
+      "no_neighbor_substrate_path": true
+    }
+  },
+  "qualification": {
+    "verdict": "mismatch",
+    "default_rules_replaced": false,
+    "C17_opened": false,
+    "C17_status": "sealed; development criteria not met",
+    "C20_commercial_run": false,
+    "scope": "Existing C5 development patterns and C19 calibration; not current C13 Calibre PEX or chip signoff"
+  }
+}

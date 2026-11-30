@@ -1,6 +1,6 @@
 # SPEC 0017 RTL부터 GDS·검증·리포트까지 자동 실행
 
-- 상태: 구현 실험 완료·원격 실행 차단(GitHub 결제/한도 안내). PR #8·#9 병합 후 `feat/rtl-to-gds`에서 구현. 공정 전체 검증·제작 제출은 미완료.
+- 상태: 코어·SOP28 GDS 생성과 GitHub 머지 게이트 운영. PR #33까지 main CI 확인 완료. 아래 초기 실험과 현재 결과를 구분하며, 공정 전체 검증·제작 제출은 미완료다.
 - 작성일: 2026-11-24. 기준: PR #8 `feat/magic-netgen-ci`의 `0a8241c`.
 - 관련 규약: RFC 0001 HW01~HW06, RFC 0002 DOC01~DOC04·PR01·AUTO01.
 - 채택 원칙: 1팀 방식과 후보 도구를 비교하고 더 적합한 방식을 고른다. 아래의 후보를 설치 성공만으로 확정하지 않는다.
@@ -230,7 +230,7 @@ flowchart TD
 
 ### 6. 구현 파일과 역할
 
-전체 칩은 원본 `MPW_PAD_28pin.gds`·GPIO GDS와 새 코어 GDS를 조립하는 실험 경로를 추가한다. 공통 13개 신호의 핀맵을 **검토 전 제안**으로 기록하고(배치는 아래 문단), 코어 핀을 GPIO 단자와 같은 높이·가로 위치에 배치해 단순한 경계 배선으로 잇는다. 원본 pad 위치·seal ring·GPIO 소자·필수 전원 레일을 보존한다. 코어의 모든 금속 연결 성분이 조립 후 서로 합쳐지지 않았는지 검사하고, pad·GPIO·코어·전원 탐침점을 대조한다. 이 검사를 GPIO 트랜지스터 전체 LVS라고 부르지 않는다.
+전체 칩은 원본 `MPW_PAD_28pin.gds`·GPIO GDS와 새 코어 GDS를 조립하는 실험 경로를 추가한다. 공통 13개 신호의 핀맵을 **검토 전 제안**으로 기록하고(배치는 아래 문단), 코어 핀을 GPIO 단자와 같은 높이·가로 위치에 배치해 단순한 경계 배선으로 잇는다. 원본 pad 위치·GPIO 소자·필수 전원 레일을 보존한다. seal ring은 아래 2026-11-30 결정에 따라 추가하지 않는다. 코어의 모든 금속 연결 성분이 조립 후 서로 합쳐지지 않았는지 검사하고, pad·GPIO·코어·전원 탐침점을 대조한다. 이 검사를 GPIO 트랜지스터 전체 LVS라고 부르지 않는다.
 
 제안 핀맵(2026-11-28 변경, `verification/asic/pinmap.toml`)은 3팀 후보 A와 같은 배치다. 17개를 쓴다: 신호 13개 + PVDD 2개(1·21번) + PVSS 2개(3·15번). 나머지 11개(10~14·23~28번)는 NC다. NC 자리에는 GPIO 없이 frame의 공식 `PAD80`만 원래 좌표에 남기고 어느 net에도 잇지 않는다. pad ring은 그 자리를 IOFILLER50 2개 + IOFILLER10 2개로 이어 끊기지 않는다. 통합 계약(`SNU-SSC-Lab/circuit-integration`의 `contract/interface.toml`, `max_used_pins = 25`, 전원 포함)의 25핀 조건을 17개로 만족한다. 핀 위치는 계약에 없다. 그래서 같은 13신호 인터페이스인 3팀 배치를 따라 측정 보드를 같이 쓸 수 있게 했다. 번호는 공식 PnR 템플릿 `Util/ICC2_PIN_SETUP`의 반시계 번호이고, 패키지 본딩 번호와 같은지는 확인하지 않았다. 팀장은 이 핀맵을 승인했다(2026-11-29). 남은 것은 NC 11개를 본딩하지 않아도 되는지에 대한 운영기관(ETRI) 답이다(미검증 `pinmap-25`). 필수 전원·ESD 구조는 삭제하지 않았다. 사용하지 않는 자리에 GPIO를 두지 않았을 뿐이다. 코어 전원은 4개 전원 pad에서 MET3 strap으로 코어 ring의 MET2 옆면에 잇고, 나머지는 pad ring이 잇는다. IR drop·EM은 검증하지 않았다. 이 핀맵으로 흐름이 만든 칩·코어 GDS는 2026-11-28 키트 Calibre deck 무수정으로 DRC 0·ANT 0, 코어 LVS CORRECT, 칩 LVS CORRECT(`VIRTUAL CONNECT` 없음, NC `PAD80`은 비교 net에 안 들어감)였다(`verification/reliability/golden/chip-openflow17-20261128/`). 검토 전 조립본은 실험 결과로만 표시하며 제출 준비 판정은 실패한다. GPIO 지연·ESD/저항 소자 추출과 독립 기준 회로가 확인되기 전에는 전체 칩 타이밍·LVS를 완료로 표시하지 않는다.
 
@@ -241,7 +241,9 @@ flowchart TD
 - 키트 pcell(`sealring_unit`·`sealring_corner`)은 `1.PWL.bad1` 0건이다. 대신 `7.CONT.W`·`9.VIA1.W`·`11.VIA2.W`가 걸린다. deck은 이 세 규칙에 "DRC Error Waive : Sealing Region" 주석을 단다. pcell 길이는 `SIZE` µm이고 0.01 µm 격자에 맞추지 않으므로 격자는 쓰는 쪽이 맞춘다(`SIZE` 1780, 모서리 (60, 60)이면 다이 끝에서 정확히 30 µm).
 - "Die to Seal ring 30 µm"를 다이 끝 기준으로 읽으면 37.5 µm 배치는 7.5 µm 안쪽이다. 회로(패드 금속)와 seal ring 사이로 읽으면 지금 배치가 맞다(패드 금속 97.5 µm → seal ring 안쪽 67.5 µm, 30.0 µm).
 
-seal ring을 넣을지, 넣으면 어느 셀을 쓰고 어떤 waiver를 받을지는 운영기관 답을 받은 뒤 정한다. 그때까지 칩 조립(`chip.py`)은 바꾸지 않는다.
+**2026-11-30 오너 결정:** 5팀은 1·3팀과 같이 seal ring 없이 제출한다. 현재 오픈소스 흐름과 C13의 칩에도 seal ring이 없으므로 칩 조립(`chip.py`)과 GDS는 이 결정으로 바뀌지 않는다. 이것은 운영기관의 waiver나 공정 전체 승인 기록이 아니며, ESD 표시층·GPIO/패키지 타이밍·NC 본딩의 열린 항목도 그대로 남긴다.
+
+**제출 검토에 참고할 기존 타이밍 근거.** K3·K4의 이전 코어에 Calibre SPEF를 넣은 Tempus worstRC slack은 setup 48.308 ns, hold 1.888 ns다(`verification/reliability/golden/sta-20261128/`). 같은 코어의 SPEF 없는 값 49.400/1.907 ns에서 setup은 1.092 ns, hold는 0.019 ns 줄었다. 이 기록의 netlist 해시는 `1ffd0df6…`이며 현재 C13 코어의 Calibre PEX·타이밍 결과가 아니다. C13의 DRC·ANT·LVS 근거와 구분한다. 새 상용 실행을 할 수 없어 현재 코어로 이 근거를 갱신하지 못했다.
 
 | 파일·경로 | 구현할 내용 |
 | --- | --- |
