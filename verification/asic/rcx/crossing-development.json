@@ -1,0 +1,200 @@
+{
+  "schema": "rcx-crossing-development/v1",
+  "date": "2026-11-30",
+  "status": "development_diagnostic_only",
+  "independent_validation": false,
+  "C17_read": false,
+  "default_flow_changed": false,
+  "PEX_accuracy_qualified": false,
+  "fitted_crossing_parameters": 0,
+  "formula": "Cc = Clower_to_upper_plane * upper_width + Cupper_to_lower_plane * lower_width - eps0 * lower_width * upper_width / integral_gap(dz/epsilon_r)",
+  "units": {
+    "width": "um",
+    "line_to_plane": "fF/um",
+    "crossing": "fF"
+  },
+  "production_FV2D": {
+    "complete": true,
+    "code_sha256": {
+      "rcx_field.py": "072a41ef231bb08369970cecaa3dde8555b13acc090286df67d8c33a38e5f46e",
+      "rcx_crossing.py": "8e7be5b33cca0a8188e911db7bc6ec9c15024da0ae5d5246ee4d433cccd06e0e"
+    },
+    "evaluations": [
+      {
+        "corner": "typical",
+        "id": "M1_M2",
+        "capacitance_fF": 0.21840867238096026,
+        "development_errors": [
+          -0.003810036393423699,
+          -0.003810036393423699
+        ]
+      },
+      {
+        "corner": "typical",
+        "id": "M1_M3",
+        "capacitance_fF": 0.13211162619460937,
+        "development_errors": [
+          0.0024691805175083292,
+          0.0009063139781908536
+        ]
+      },
+      {
+        "corner": "typical",
+        "id": "M2_M3",
+        "capacitance_fF": 0.33517987068614075,
+        "development_errors": [
+          -0.004901623506663566,
+          0.002389103107355961
+        ]
+      },
+      {
+        "corner": "bestRC",
+        "id": "M1_M2",
+        "capacitance_fF": 0.19089638857763763,
+        "development_errors": [
+          -0.0041556625560785765,
+          -0.0041556625560785765
+        ]
+      },
+      {
+        "corner": "bestRC",
+        "id": "M1_M3",
+        "capacitance_fF": 0.11532918887178477,
+        "development_errors": [
+          0.003150372470228424,
+          0.0004700834680959609
+        ]
+      },
+      {
+        "corner": "bestRC",
+        "id": "M2_M3",
+        "capacitance_fF": 0.2901459064451919,
+        "development_errors": [
+          -0.00584537057543788,
+          0.0015945183206247382
+        ]
+      },
+      {
+        "corner": "worstRC",
+        "id": "M1_M2",
+        "capacitance_fF": 0.24867850111153578,
+        "development_errors": [
+          -0.0036679523084058863,
+          -0.0036679523084058863
+        ]
+      },
+      {
+        "corner": "worstRC",
+        "id": "M1_M3",
+        "capacitance_fF": 0.15036458197248645,
+        "development_errors": [
+          0.002102450717896609,
+          0.0014557961749659398
+        ]
+      },
+      {
+        "corner": "worstRC",
+        "id": "M2_M3",
+        "capacitance_fF": 0.3849932160221216,
+        "development_errors": [
+          -0.00532428027582299,
+          -0.0022411974816601843
+        ]
+      }
+    ],
+    "max_abs_relative_error": 0.00584537057543788,
+    "independent_validation": false,
+    "C17_read": false,
+    "default_flow_changed": false
+  },
+  "mipt_sha256": {
+    "typical": "19aaf1d6909956f11762196d904d04317c88fb2317b6673bb915c219e3196207",
+    "bestRC": "fbd2fab60fe61350607f3431313a910db146150543502317d51f2453933973ba",
+    "worstRC": "2ae0987ff887e5f6ab745b5ab398ee970a60d82aa2127a5684a98313935bc669"
+  },
+  "FSV_development_corners": {
+    "typical": {
+      "max_abs_relative_error": 0.008782502430595196,
+      "max_three_sigma_augmented_error": 0.017331631629339393,
+      "all_plane_rows_converged": true
+    },
+    "bestRC": {
+      "max_abs_relative_error": 0.006043657457266649,
+      "max_three_sigma_augmented_error": 0.014719511291277501,
+      "all_plane_rows_converged": true
+    },
+    "worstRC": {
+      "max_abs_relative_error": 0.007388116906826836,
+      "max_three_sigma_augmented_error": 0.016901957232580003,
+      "all_plane_rows_converged": true
+    }
+  },
+  "dense_C19_development": {
+    "layer_pairs": 6,
+    "line_plane_solves": 12,
+    "max_abs_relative_error": 0.0095297
+  },
+  "SPEF_transport_development": {
+    "corner": "typical",
+    "physical_crossings": 66,
+    "explicit_node_pairs": 264,
+    "nets": 368,
+    "frozen_plan_sha256": "55fe221bc391721ebe4518280e88453c1792ca8286098539b4dd1c62d1f86591",
+    "all_resistors_ports_existing_coupling_and_net_total_C_preserved": true,
+    "geometry_mapping": "Actual RSeg endpoint nodes; bilinear weights preserve crossing position first moment. Lumped approximation; no exact inserted node.",
+    "complete_extractor": false
+  },
+  "rejected_same_layer_residual": {
+    "C19_rows": 648,
+    "statistically_converged": 634,
+    "frozen_model_sha256": "78569f24878ffc62f4bb2ca1259c65456b37fec0522b14efa10d4b901a0005ed",
+    "C5_summary": {
+      "ground": {
+        "n": 106,
+        "max_abs_relative_error": 0.11632128277222487,
+        "point_within": 74,
+        "three_sigma_interval_within": 51,
+        "baseline_max_abs_relative_error": 0.07790754877055672,
+        "baseline_point_within": 103
+      },
+      "coupling": {
+        "n": 96,
+        "max_abs_relative_error": 0.5128859930980627,
+        "point_within": 36,
+        "three_sigma_interval_within": 31,
+        "baseline_max_abs_relative_error": 0.1808538378763891,
+        "baseline_point_within": 55
+      },
+      "total": {
+        "n": 106,
+        "max_abs_relative_error": 0.16549321448982734,
+        "point_within": 63,
+        "three_sigma_interval_within": 54,
+        "baseline_max_abs_relative_error": 0.11391022451820221,
+        "baseline_point_within": 90
+      }
+    },
+    "adopted": false
+  },
+  "source_report_sha256": {
+    "production-crossing-smoke/comparison.json": "0f9c662fc802db460eb7ec024bab0ca72044d2268b685d3f8cded7083d4a683f",
+    "physics-audit-2d-plane-corner-comparison.json": "7a0a2e4ac67d312f2479d9646460d508fb45f3381580247a12a38f3c059d2334",
+    "c19-model-agent-plane-comparison.json": "b0fdad61ebcb1421bc28c8fa98f0f2574d7b4d8069a27dc3aafca5f801a85d76",
+    "rcx-agent-node-typical/crossing-plan.json": "55fe221bc391721ebe4518280e88453c1792ca8286098539b4dd1c62d1f86591",
+    "rcx-agent-node-typical/evaluation-summary.json": "935ee4030dd53e77b2d065ad0d01ae14b287a256f3c4a48067c0c7e9cd08808f",
+    "rcx-agent-node-typical/sources/snapshot-manifest.json": "678f35f7a7a60b21d5aa6c642e100c432828246f3972238e1b21af915243fe6c",
+    "physics-audit-c19-samelayer-central.jsonl": "9c4ccb0bb3b74f92a07fc32266fa347cf7f7af29224bcb1b7954133e5210ba25",
+    "physics-audit-c19-samelayer-outer.jsonl": "249c55ad3e1a312bfa96aa01c8d71194a6fa5db06c5d2edc5eee9e81bae61794",
+    "c19-model-agent-residual-frozen.json": "78569f24878ffc62f4bb2ca1259c65456b37fec0522b14efa10d4b901a0005ed",
+    "c19-model-agent-residual-C5-evaluation.json": "6b48a8b7faeefaaca9232400dd3c5629de1663507c46efe93fdde8372be76ac6"
+  },
+  "limitations": [
+    "Formula selected after observing C5 development results; C19 is calibration material, not independent holdout.",
+    "Production CLI only accepts explicitly isolated orthogonal scenes; dense C19 contexts use a separate research prototype.",
+    "Grid/domain errors need separate convergence checks. FSV statistical sigma is not model accuracy.",
+    "FV and FSV M3-to-M2 projection differ about 1.5%; no correction factor applied.",
+    "SPEF transport conserves original net totals, so it cannot establish or repair total-C accuracy.",
+    "Same-layer, ground and total capacitance criteria remain unmet; PEX mismatch and all existing gates remain unchanged.",
+    "No original PDK, commercial DSPF, other-team private material or server information is included."
+  ]
+}
